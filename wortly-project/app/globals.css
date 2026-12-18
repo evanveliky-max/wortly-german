@@ -986,7 +986,8 @@ html.fx-off .sort-deck *{animation:none!important;transition:none!important}
 .char{--cs:.7s}
 .char.run{--cs:.35s}
 .char-svg .char-body{animation:char-bounce var(--cs) steps(2) infinite}
-.char-svg .char-arm-right{transform-origin:5% 92%;animation:char-wave calc(var(--cs) * .72) steps(2) infinite}
+.char-svg .char-arm-right{transform-origin:5% 92%}
+.char.hop .char-arm-right,.win-char .char-arm-right{animation:char-wave .36s steps(2) infinite}
 .char-svg .char-hat{transform-origin:55% 95%;animation:char-hat-bob var(--cs) steps(2) infinite}
 .char-svg .char-leg-right{transform-origin:45% 0%;animation:char-boot-tap var(--cs) steps(2) infinite}
 @keyframes char-bounce{0%,100%{transform:translate(1px,1px)}50%{transform:translate(1px,-1px)}}
