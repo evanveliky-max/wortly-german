@@ -35,7 +35,8 @@ A German A1 vocabulary trainer (about 696 built-in words, Goethe A1) with an Eng
 | `lib/answers.ts` | Answer checking: `clean`, `matchesGerman`, `matchesMeaning`, `matchesPlural`, `matchesConjugation`, `ENGLISH_EQUIVALENTS`. Pure functions, unit tested. |
 | `lib/locale.ts`, `lib/backup.ts` | `browserLocale`; backup format (`DATA_KEYS`, `isBackupPayload`). Unit tested. |
 | `lib/tutorial.ts` | Intro and tour: `wortly-tutorial-v1` state (`readTutorialState`, `writeTutorialState`, `tutorialEntry`), the 13 `TOUR_STEPS` (target = a `data-tour` attribute in page.tsx, pose, title, text, which tab/mode to show), `TUTORIAL_UI_STRINGS`. Unit tested. |
-| `components/tutorial/` | `Tutorial.tsx`: `IntroScreen` and `TourOverlay` (spotlight, placement below or above the target, scroll, focus, keys). `TutorialMascot.tsx`: Wursti poses from `poses/<pose>.svg` (picked up automatically, drawn with `<img>`, pixelated; missing pose falls back to a close one, then to `Char`). Styles: CSS block `v21`. Plan and pose spec: `TUTORIAL_PLAN.md`. |
+| `components/tutorial/` | `Tutorial.tsx`: `IntroScreen` and `TourOverlay` (spotlight, placement below or above the target, scroll, focus, keys). `TutorialMascot.tsx`: Wursti poses from `poses/<pose>.svg` (picked up automatically, drawn with `<img>`, pixelated; an optional `<pose>-2.svg` is a second frame; missing pose falls back to a close one, then to `Char`). The 10 poses (wave, talk, card, point, point-up, point-down, think, read, thumbs-up, celebrate) are 48x48 pixel art made from the `FRONT` sprite, feet on row 42; render them at multiples of 48 px (96, 144) so pixels stay even. Styles: CSS block `v21`. Plan and pose spec: `TUTORIAL_PLAN.md`. |
+| `tools/gen-wursti-poses.py` | Generates the Wursti pose SVGs from the `FRONT` sprite (`tools/front.json`). Edit the script and rerun it instead of hand-editing the SVGs. |
 | `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
 | `tests/unit/`, `tests/e2e/` | Vitest unit tests and Playwright regression tests (see "Testing"). |
 | `persist.ts` | Mirrors `wortly-*` localStorage keys to the Claude artifact database when running inside Claude. |
@@ -93,7 +94,7 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 - **Short and finite.** No `infinite` animation that can keep running while the user reads or types. A looping keyframe is fine only on a state that ends by itself (run ends with the timer).
 - **Small.** Movements are a few sprite pixels; nothing flashes, grows or changes colour.
 - **Animations off** (Settings or reduced motion) stops all of it (`html.fx-off .char *`), and the header mascot is not drawn at all.
-- **Tutorial (Wursti):** one jump (`tut-hop`, 0.5 s) and a bubble pop each time the user taps Next/Back, then still. No typewriter text. Animations off: no jump, pop or slide.
+- **Tutorial (Wursti):** one jump (`tut-hop`, 0.5 s), a bubble pop and a short pose move (wave and celebrate swap two frames 3-4 times, pointing nudges, think tilts, read bobs, thumbs-up pops; all finite, 3 repeats or fewer) each time the user taps Next/Back, then still. No typewriter text. Animations off: no jump, pop or slide.
 - Check new effects against these rules before shipping; if a request conflicts with them, ask the owner.
 
 ## Constants (one-line rollback switches, top of `app/page.tsx`)

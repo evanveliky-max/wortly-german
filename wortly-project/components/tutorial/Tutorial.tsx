@@ -88,7 +88,7 @@ export function IntroScreen({
       </div>
       <div className="tut-intro-body" key={page}>
         <span className="tut-intro-mascot" role="img" aria-label={t("Wursti, the Wortly mascot")}>
-          <TutorialMascot pose={page === 0 ? "wave" : "card"} size={120} />
+          <TutorialMascot pose={page === 0 ? "wave" : "card"} size={144} />
         </span>
         <SpeechBubble tail="bottom" title={page === 0 ? t("Hallo! I'm Wursti.") : t("How it works")}>
           {page === 0 ? (
@@ -282,7 +282,7 @@ export function TourOverlay({
         data-step={step.id}
       >
         <span className="tut-hop" key={index}>
-          <TutorialMascot pose={pose} size={64} flip={mascotSide === "right"} />
+          <TutorialMascot pose={pose} size={96} flip={mascotSide === "right"} />
         </span>
         <div className="tut-pop" key={`b${index}`}>
           <SpeechBubble
