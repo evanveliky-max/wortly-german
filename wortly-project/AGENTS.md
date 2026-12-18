@@ -1,0 +1,158 @@
+# AGENTS.md
+
+Guide for any AI agent (or human) working on Wortly. Read it fully before changing code.
+
+## Keep this file up to date
+
+This file is part of the code. Update it **in the same change** whenever you:
+
+- add, move or rename an important file, command, localStorage key or constant;
+- learn something fragile or surprising (a bug cause, an iOS quirk, a trap);
+- make a product decision the owner asked for (add it to "Decisions");
+- add or change tests, build or deploy steps.
+
+If a section is wrong, fix it. A stale AGENTS.md is worse than none. Mention in your report what you changed here.
+
+## What Wortly is
+
+A German A1 vocabulary trainer (about 696 words, Goethe A1) with an English and Ukrainian UI. It runs fully in the browser; there is no backend. The owner uses it daily on an **iPhone in Chrome**, mainly from GitHub Pages, sometimes inside a Claude artifact.
+
+## Stack
+
+- Vite 8, React 19, TypeScript, Tailwind 4, shadcn/Radix UI components (`components/ui/`).
+- `vite-plugin-singlefile`: the build is **one file**, `dist/index.html`, with all JS and CSS inlined.
+- No test framework is installed yet (see "Testing").
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `app/page.tsx` | Almost the whole app (6000+ lines): state, practice logic, session window, all screens, Ukrainian strings (`UI_UK`, `UK_MEANINGS`). |
+| `app/globals.css` | All styles. Newer rules are appended in versioned blocks (`/* v5 */` ... `/* v14 */`) that override older ones. |
+| `app/word-data.ts`, `app/verb-forms.ts`, `app/separable-prompts.ts` | Vocabulary and grammar data. |
+| `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Monkey`, `Confetti`. |
+| `lib/answers.ts` | Answer checking: `clean`, `matchesGerman`, `matchesMeaning`, `matchesPlural`, `matchesConjugation`, `ENGLISH_EQUIVALENTS`. Pure functions, unit tested. |
+| `lib/locale.ts`, `lib/backup.ts` | `browserLocale`; backup format (`DATA_KEYS`, `isBackupPayload`). Unit tested. |
+| `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
+| `tests/unit/`, `tests/e2e/` | Vitest unit tests and Playwright regression tests (see "Testing"). |
+| `persist.ts` | Mirrors `wortly-*` localStorage keys to the Claude artifact database when running inside Claude. |
+| `index.html`, `main.tsx` | Entry. The viewport meta includes `interactive-widget=resizes-content`. Keep it. |
+| `README.md` | Deploy and run instructions for humans. |
+
+## Commands
+
+```bash
+npm install          # once
+npx vite             # dev server
+npx vite build       # production build -> dist/index.html (single file)
+```
+
+Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the owner's site is `evanveliky-max.github.io`). For the Claude artifact, the same file is published as `index.html`.
+
+## Working rules (from the owner, non-negotiable)
+
+1. **Stay in scope.** Change only what the task asks for. Before editing, list which areas the change touches (for example "session header, monkey, CSS v15 block"). Do not "improve" unrelated parts. Unrequested side effects have broken things before.
+2. **Never guess about device behaviour.** If a bug depends on the phone (keyboard, scrolling, jumping), ask for facts first: screenshot or screen recording, device, browser, and whether it is GitHub Pages or claude.ai. Do not ship speculative fixes.
+3. **Plan before code when asked.** If the owner asks "what do you think?" or for a plan, answer with an opinion and a plan, then wait for approval.
+4. **No new Settings toggles** unless explicitly requested. Reversibility is done with code constants and rollback copies, not UI switches.
+5. **Say what you could not verify.** Headless Chromium cannot reproduce the iOS keyboard. Say so instead of claiming a fix works on iPhone.
+6. **Every new UI string needs a Ukrainian translation** (add it to `UI_UK`).
+7. Keep a rollback copy of the last shipped `index.html` before shipping a risky change.
+8. Do not use em dashes in messages to the owner.
+
+## How the practice session works (fragile, read before touching)
+
+- **Session window:** when a session is open, `.trainer` gets `session-window` (position fixed, height `var(--vvh)`, top `var(--vvt)` from `visualViewport`). `<html>` gets `session-lock` (page scroll locked). The viewport effect also follows the keyboard every frame for about 0.7 s after focus changes.
+- **Compact mode:** `<html>` gets `session-short` on phones (`COMPACT_ON_PHONES`) or when the visible height is small.
+- **Inline actions:** text-input modes (`TEXT_MODES`: meaning, recall, forms, conjugation, past, separable) render Check/Skip directly under the inputs (`.session-inline`). Tap-only modes (sort new words, reveal) use the pinned `SessionFooter`.
+- **Header:** `.session-header` sits outside the scrolling `.practice-card`: X, progress bar with the monkey, streak fire, counter, "..." menu. Do not move it back into the card (that caused clipping and misalignment).
+- **Keyboard holding:** a hidden `.kbd-proxy` input keeps the iOS keyboard open between questions (`AUTO_KEYBOARD`). Taps on article and haben/sein buttons are prevented from stealing focus. On the complete screen the keyboard is closed on purpose.
+- **Touch lock:** document `touchmove` handlers block page scrolling under the window and allow scrolling only inside the card. If scrolling breaks on iPhone, check here first.
+- **Result:** after Check, Next sits right under the verdict, and the card scrolls to the top of the result.
+- **Refresh known** has its own code path (`refreshIds`, `refreshTotal`, saved snapshots). Always test it separately from the other modes.
+- **Progress and monkey:** the header bar and monkey show overall progress (`sessionProgress`). In very long lists (Sort new words, 696 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The monkey is only drawn when Animations is on (`{animations && ...}` around `.monkey-slot`).
+- **Debug panel:** open the app with `?debug=1` to see live viewport, header, card scroll and touch-lock numbers. Use it to collect facts from the owner's phone.
+
+## Constants (one-line rollback switches, top of `app/page.tsx`)
+
+- `COMPACT_ON_PHONES = true`: always use the compact session layout on phones.
+- `AUTO_KEYBOARD = true`: keep the keyboard open between questions.
+
+## Data and persistence
+
+- All user data lives in localStorage under `wortly-*` keys (progress `wortly-progress-v4`, custom words `wortly-custom-v3`, sessions, queues, hints, locale, animations `wortly-fx-v1`, and more). Inside Claude, `persist.ts` mirrors them to the artifact database.
+- **Never rename or reshape a key without a migration.** Users would lose progress.
+- Backup download and Restore must keep working (`createBackupPayload`, `isBackupPayload`).
+
+## Testing
+
+All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history and findings).
+
+```bash
+npm test            # unit tests (Vitest): 39 tests, about 1 second
+npm run test:e2e    # Playwright regression: 35 tests + 5 test.fixme, about 3.5 minutes
+npm run test:all    # both
+```
+
+**What each layer covers**
+
+| Layer | Files | Covers |
+| --- | --- | --- |
+| Unit | `tests/unit/answers.test.ts`, `locale.test.ts`, `backup.test.ts` | answer checking, language detection, backup file validation (current behaviour; "owner to decide" lines may be unintended, change only with the owner's OK) |
+| Data safety | `tests/unit/word-data.test.ts`, `storage-keys.test.ts` | 696 words (update the count on purpose), articles, verb forms; frozen list of saved `wortly-*` keys (if it fails: migration first, then update the list) |
+| Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no empty, untranslated or non-Cyrillic values (allow-list inside) |
+| Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and monkey, Animations off, small UI fixes |
+| Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
+| Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
+| Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** |
+
+**Known failures, kept as `test.fixme` (owner decides)**
+
+- Ukrainian Check button in Recall, Noun forms, Conjugation, Past tense and Separable verbs reads "Перевірити · до 2 балів" (points label). Cause: key "Check" is defined twice in `lib/i18n.ts`; the later one wins. 5 tests in `ukrainian.spec.ts`.
+
+**Owner to decide (behaviour recorded, not changed)**
+
+- With Animations off, the red wrong-answer field shake (`.answer-input.wrong`) and the session window's opening slide (`sw-open`) still run.
+- Typing "die" before a plural counts as wrong; a double space inside a phrase counts as wrong.
+- A word without a plural: an empty plural answer matches (Check is disabled when empty, so unreachable).
+- A Russian browser gets the Ukrainian interface.
+- 64 duplicate keys in `UI_UK`, 17 with different translations; 7 values with leading or trailing spaces.
+- v3 migration ignores a `known` flag (status is inferred from passed modes and last result).
+- After a restore the app adds missing counters to each item on first load.
+- Spare entry "treffen" in `IRREGULAR_PRESENT`; 21 verb-kind entries without a past form (recorded in `word-data.test.ts`).
+
+**Rules**
+
+- **All tests must pass before shipping** (build, `npm test`, `npm run test:e2e`). A failing test is triaged as test bug or app bug; app bugs are reported to the owner, not silently fixed.
+- A full e2e run exceeds a single shell call's time limit: run it in the background (`nohup ... > log &`) and poll the log. Check `pgrep -fa "playwright test|vite preview"` first and kill leftovers.
+- The suite uses the system Chrome (`/usr/bin/google-chrome`); the sandbox cannot download Playwright browsers.
+- Helpers are in `tests/e2e/helpers.ts`; `fixtures.ts` fails any test on an uncaught page error and makes toasts click-through (under touch emulation they never auto-dismiss and block taps).
+- Timing traps the tests already handle: the counter updates about 150 ms after Next; the card smooth-scrolls after Check (`waitForScrollEnd`); saved progress needs about 0.5 s before a reload; Past tense needs haben/sein before Check.
+
+### Manual iPhone checklist (cannot be automated)
+
+- Keyboard opens on session start and stays open between questions.
+- No jump and no page header visible when the keyboard opens or closes.
+- Check and Next reachable with the keyboard open; the card scrolls.
+- Tapping an article does not close the keyboard.
+- Keyboard closes on the complete screen.
+
+## Definition of done
+
+1. `npx vite build` succeeds.
+2. `npm run test:all` passes (layout tests cover 332 px and 700 px window heights).
+3. Only the requested areas changed.
+4. The report says what was verified, what was not, and what changed in this file.
+
+## Decisions (do not undo without asking)
+
+- Session is a plain full-screen view, not a card.
+- Speaker icon sits inside the word pill; the hint box is light grey.
+- No "points" labels in the UI (scoring stays internal).
+- Next sits at the top of the result, under the verdict.
+- "Skip word" is a small grey underlined link next to Check.
+- Check without an article (Recall, Noun forms) shakes the article picker instead of checking; Check stays tappable.
+- Chosen article: border in its colour plus a small tick. After checking: green outline and check on the correct article, red outline and cross on a wrong pick.
+- Complete screen: no Smart mix button; it only appears inside the session. Outside, the start card shows "Session complete" with "Practice this list again".
+- Animations are on by default (off with reduced motion or the Settings "Animations" item).
+- No German keyboard forcing: `lang="de"` on inputs was tried and reverted.

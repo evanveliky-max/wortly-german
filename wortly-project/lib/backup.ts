@@ -1,0 +1,33 @@
+// Backup format. Moved unchanged from app/page.tsx.
+export const DATA_KEYS = [
+  "wortly-progress-v4",
+  "wortly-progress-v4-backup",
+  "wortly-custom-v3",
+  "wortly-custom-v3-backup",
+  "wortly-word-edits-v1",
+  "wortly-word-edits-v1-backup",
+  "wortly-tips-v2",
+  "wortly-hints-v1",
+  "wortly-view-v1",
+  "wortly-refresh-sessions-v1",
+  "wortly-sort-sessions-v1",
+  "wortly-sort-queues-v1",
+  "wortly-practice-sessions-v1",
+  "wortly-practice-queues-v1",
+  "wortly-order-seeds-v1",
+  "wortly-session-scores-v1",
+  "wortly-session-history-v1",
+  "wortly-session-history-v1-backup",
+] as const;
+export type BackupPayload = {
+  format: "wortly-backup";
+  version: 1;
+  exportedAt: string;
+  data: Partial<Record<(typeof DATA_KEYS)[number], string>>;
+};
+export function isBackupPayload(value: unknown): value is BackupPayload {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<BackupPayload>;
+  return candidate.format === "wortly-backup" && candidate.version === 1 &&
+    !!candidate.data && typeof candidate.data === "object";
+}

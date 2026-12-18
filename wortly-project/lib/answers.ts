@@ -1,0 +1,75 @@
+import type { VocabWord } from "@/app/word-data";
+
+// Answer checking. Moved unchanged from app/page.tsx; covered by tests/unit.
+export const clean = (s: string) =>
+  s
+    .trim()
+    .toLocaleLowerCase("de-DE")
+    .replace(/[.,!?()]/g, "")
+    .replaceAll("ä", "ae")
+    .replaceAll("ö", "oe")
+    .replaceAll("ü", "ue")
+    .replaceAll("ß", "ss");
+export const matchesPlural = (answer: string, w: VocabWord) =>
+  (w.plural || "")
+    .split("/")
+    .map(clean)
+    .some((candidate) => candidate === clean(answer));
+export const matchesConjugation = (answer: string, expected: string) =>
+  clean(answer) === clean(expected);
+export const ENGLISH_EQUIVALENTS = [
+  ["flat", "apartment"],
+  ["lift", "elevator"],
+  ["shop", "store"],
+  ["film", "movie"],
+  ["holiday", "vacation"],
+  ["mobile telephone", "mobile phone", "cell phone", "phone"],
+  ["motorway", "highway", "freeway"],
+  ["hgv", "truck", "lorry"],
+  ["aeroplane", "airplane", "plane"],
+  ["bicycle", "bike"],
+  ["fridge", "refrigerator"],
+  ["till", "checkout", "cash desk", "cash register"],
+  ["postcode", "zip code", "postal code"],
+  ["football", "soccer"],
+  ["chips", "fries", "french fries"],
+  ["bill", "check", "invoice"],
+  ["toilet", "restroom", "bathroom", "lavatory"],
+  ["train station", "railway station"],
+  ["surname", "last name", "family name"],
+  ["first name", "given name"],
+  ["car", "automobile"],
+  ["doctor", "physician"],
+  ["pub", "bar"],
+  ["present", "gift"],
+];
+export function matchesMeaning(answer: string, expected: string, ukrainian = "") {
+  const normalized = (value: string) =>
+    clean(value.replace(/\([^)]*\)/g, "")).replace(/^to\s+/, "");
+  const accepted = new Set(
+    expected
+      .split(/[,;/]|\bor\b/gi)
+      .flatMap((part) => [part, part.replace(/\([^)]*\)/g, "")])
+      .map(normalized)
+      .filter(Boolean),
+  );
+  for (const group of ENGLISH_EQUIVALENTS) {
+    const normalizedGroup = group.map(normalized);
+    if (normalizedGroup.some((item) => accepted.has(item)))
+      normalizedGroup.forEach((item) => accepted.add(item));
+  }
+  ukrainian
+    .split(/[|;]/)
+    .map(normalized)
+    .filter(Boolean)
+    .forEach((item) => accepted.add(item));
+  const value = normalized(answer);
+  return value === normalized(expected) || accepted.has(value);
+}
+export function matchesGerman(answer: string, word: VocabWord) {
+  if (clean(answer) === clean(word.german)) return true;
+  if (!/^\(sich\)\s+/i.test(word.german.trim())) return false;
+  const withoutReflexive = (value: string) =>
+    clean(value).replace(/^sich\s+/, "");
+  return withoutReflexive(answer) === withoutReflexive(word.german);
+}
