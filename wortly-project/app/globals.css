@@ -985,11 +985,14 @@ html.fx-off .sort-deck *{animation:none!important;transition:none!important}
 .char-svg .char-arm-right,.char-svg .char-hat,.char-svg .char-leg-right{transform-box:fill-box}
 .char{--cs:.7s}
 .char.run{--cs:.35s}
-.char-svg .char-body{animation:char-bounce var(--cs) steps(2) infinite}
+/* idle = completely still; he only moves while the bar moves (run), on a perfect answer (hop) and on the win screen */
+.char.run .char-body,.win-char .char-body{animation:char-bounce var(--cs) steps(2) infinite}
 .char-svg .char-arm-right{transform-origin:5% 92%}
 .char.hop .char-arm-right,.win-char .char-arm-right{animation:char-wave .36s steps(2) infinite}
-.char-svg .char-hat{transform-origin:55% 95%;animation:char-hat-bob var(--cs) steps(2) infinite}
-.char-svg .char-leg-right{transform-origin:45% 0%;animation:char-boot-tap var(--cs) steps(2) infinite}
+.char-svg .char-hat{transform-origin:55% 95%}
+.char.run .char-hat,.win-char .char-hat{animation:char-hat-bob var(--cs) steps(2) infinite}
+.char-svg .char-leg-right{transform-origin:45% 0%}
+.char.run .char-leg-right,.win-char .char-leg-right{animation:char-boot-tap var(--cs) steps(2) infinite}
 @keyframes char-bounce{0%,100%{transform:translate(1px,1px)}50%{transform:translate(1px,-1px)}}
 @keyframes char-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
 @keyframes char-hat-bob{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-6deg)}}
