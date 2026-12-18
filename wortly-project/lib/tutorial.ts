@@ -51,7 +51,10 @@ export type MascotPose =
   | "read"
   | "thumbs-up"
   | "celebrate"
-  | "crouch";
+  | "crouch"
+  | "jump"
+  | "sit"
+  | "sit-look";
 
 export type TourStep = {
   id: string;

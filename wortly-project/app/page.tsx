@@ -110,6 +110,7 @@ import { UI_UK } from "@/lib/i18n";
 import { DATA_KEYS, isBackupPayload, type BackupPayload } from "@/lib/backup";
 import { readTutorialState, tutorialEntry, writeTutorialState, type TourStep } from "@/lib/tutorial";
 import { IntroScreen, TourOverlay } from "@/components/tutorial/Tutorial";
+import { Perch } from "@/components/perch/Perch";
 
 type Drill = "meaning" | "recall" | "forms" | "conjugation" | "past" | "separable";
 type Mode = "learn" | Drill | "conjugation_irregular" | "smart" | "refresh";
@@ -171,6 +172,8 @@ const EMPTY_SESSION_SCORE: SessionScore = {
 // AUTO_KEYBOARD: keep the phone keyboard open from question to question.
 const COMPACT_ON_PHONES = true;
 const AUTO_KEYBOARD = true;
+// PERCH_ENABLED: outside a session Wursti jumps onto the tapped element and sits on it (only with Animations on).
+const PERCH_ENABLED = true;
 // Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
 const SWIPE_COMMIT_PX = 90;
 const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
@@ -1639,6 +1642,14 @@ export default function Home() {
       if (saved === "off") return false;
       if (saved === "on") return true;
       return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return true;
+    }
+  });
+  // Separate switch for Wursti jumping around the page (Animations off still hides him too).
+  const [perchOn, setPerchOn] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("wortly-perch-v1") !== "off";
     } catch {
       return true;
     }
@@ -3201,6 +3212,16 @@ export default function Home() {
               <Check style={{ visibility: animations ? "visible" : "hidden" }} /> Animations
             </DropdownMenuItem>
             <DropdownMenuItem
+              disabled={!animations}
+              onSelect={() => {
+                const next = !perchOn;
+                setPerchOn(next);
+                try { localStorage.setItem("wortly-perch-v1", next ? "on" : "off"); } catch {}
+              }}
+            >
+              <Check style={{ visibility: perchOn ? "visible" : "hidden" }} /> Wursti jumps around
+            </DropdownMenuItem>
+            <DropdownMenuItem
               onSelect={() => {
                 // Start after the menu has closed and returned focus to the gear button.
                 if (sessionOpen) return;
@@ -3430,7 +3451,7 @@ export default function Home() {
               )}
               <SessionFooterContext.Provider value={sessionOpen && !inlineActions ? footerEl : null}>
               {!sessionOpen && question ? (
-                <div className="session-start" data-tour="session-start">
+                <div className="session-start" data-tour="session-start" data-perch-home>
                   <span className="eyebrow">Ready</span>
                   <h2>
                     {{
@@ -4060,7 +4081,7 @@ export default function Home() {
                   </div>
                 </div>
               ) : showComplete ? (
-                <div className="session-start" data-tour="session-start">
+                <div className="session-start" data-tour="session-start" data-perch-home>
                   <span className="eyebrow">Done</span>
                   <h2>Session complete</h2>
                   <p>{sessionTotal} words</p>
@@ -4078,7 +4099,7 @@ export default function Home() {
                   </Button>
                 </div>
               ) : (
-                <div className="empty-state">
+                <div className="empty-state" data-perch-home>
                   <BookOpen size={38} />
                   <h2>
                     {mode === "learn"
@@ -4112,7 +4133,7 @@ export default function Home() {
         </TabsContent>
         <TabsContent value="bank">
           <section className="bank">
-            <div className="bank-toolbar" data-tour="bank-toolbar">
+            <div className="bank-toolbar" data-tour="bank-toolbar" data-perch-home>
               <div>
                 <span className="eyebrow">{topic}</span>
                 <h2>{filtered.length} matching words</h2>
@@ -4447,6 +4468,7 @@ export default function Home() {
       {tutorial === "tour" && !sessionOpen && (
         <TourOverlay t={tr} onStepEnter={enterTourStep} onClose={closeTour} />
       )}
+      <Perch active={PERCH_ENABLED && animations && perchOn && !sessionOpen && !tutorial} />
     </LocaleContext.Provider>
   );
 }

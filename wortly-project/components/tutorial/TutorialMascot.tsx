@@ -27,6 +27,9 @@ const SUBSTITUTES: Partial<Record<MascotPose, MascotPose[]>> = {
   celebrate: ["wave", "talk"],
   wave: ["talk"],
   crouch: [],
+  jump: ["celebrate"],
+  sit: [],
+  "sit-look": ["sit"],
 };
 
 export function resolvePose(pose: MascotPose): { url: string; frame2?: string } | undefined {

@@ -35,7 +35,8 @@ A German A1 vocabulary trainer (about 696 built-in words, Goethe A1) with an Eng
 | `lib/answers.ts` | Answer checking: `clean`, `matchesGerman`, `matchesMeaning`, `matchesPlural`, `matchesConjugation`, `ENGLISH_EQUIVALENTS`. Pure functions, unit tested. |
 | `lib/locale.ts`, `lib/backup.ts` | `browserLocale`; backup format (`DATA_KEYS`, `isBackupPayload`). Unit tested. |
 | `lib/tutorial.ts` | Intro and tour: `wortly-tutorial-v1` state (`readTutorialState`, `writeTutorialState`, `tutorialEntry`), the 13 `TOUR_STEPS` (target = a `data-tour` attribute in page.tsx, pose, title, text, which tab/mode to show), `TUTORIAL_UI_STRINGS`. Unit tested. |
-| `components/tutorial/` | `Tutorial.tsx`: `IntroScreen` and `TourOverlay` (spotlight, placement below or above the target, scroll, focus, keys). `TutorialMascot.tsx`: Wursti poses from `poses/<pose>.svg` (picked up automatically, drawn with `<img>`, pixelated; an optional `<pose>-2.svg` is a second frame; missing pose falls back to a close one, then to `Char`). The 10 poses (wave, talk, card, point, point-up, point-down, think, read, thumbs-up, celebrate) are 48x48 pixel art made from the `FRONT` sprite, feet on row 42; render them at multiples of 48 px (96, 144) so pixels stay even. Styles: CSS block `v21`. Plan and pose spec: `TUTORIAL_PLAN.md`. |
+| `components/tutorial/` | `Tutorial.tsx`: `IntroScreen` and `TourOverlay` (spotlight, placement below or above the target, scroll, focus, keys). `TutorialMascot.tsx`: Wursti poses from `poses/<pose>.svg` (picked up automatically, drawn with `<img>`, pixelated; an optional `<pose>-2.svg` is a second frame; missing pose falls back to a close one, then to `Char`). The 10 tour poses (wave, talk, card, point, point-up, point-down, think, read, thumbs-up, celebrate) and the 5 perch poses (crouch, jump, sit, sit-2, sit-look; seat line on canvas row 39) are 48x48 pixel art made from the `FRONT` sprite, feet on row 42; render them at multiples of 48 px (96, 144) so pixels stay even. Styles: CSS block `v21`. Plan and pose spec: `TUTORIAL_PLAN.md`. |
+| `components/perch/Perch.tsx`, `lib/perch.ts` | Wursti perch: outside a session he jumps onto the tapped (or keyboard-focused) element and sits on its top edge. `lib/perch.ts`: pure geometry (seat line = pose canvas row 39, body centre column 22, free-spot probes, jump arc), unit tested. `Perch.tsx`: listeners, free-spot check (`elementFromPoint`: no text, icons, fields or pinned bar under his body), page-absolute layer (no JS per scroll; `position: fixed` only on sticky/fixed elements), home spots `[data-perch-home]` (start card, empty state, bank toolbar). Position and visibility are written to the DOM directly; React only renders the pose. Styles: CSS block `v22`. Plan: `PERCH_PLAN.md`. Traps: menus that open on pointer down (word status, Settings) make the click land on `<html>`, so the pointer-down element is used; some controls are drawn anew on tap (the Refresh known tab), so the element under the tap point is looked up again; the seat is clamped into the screen only after the visibility check; in tests wait for the jump to start before waiting for the landing (`landed()` in `perch.spec.ts`). |
 | `tools/gen-wursti-poses.py` | Generates the Wursti pose SVGs from the `FRONT` sprite (`tools/front.json`). Edit the script and rerun it instead of hand-editing the SVGs. |
 | `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
 | `tests/unit/`, `tests/e2e/` | Vitest unit tests and Playwright regression tests (see "Testing"). |
@@ -95,12 +96,14 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 - **Small.** Movements are a few sprite pixels; nothing flashes, grows or changes colour.
 - **Animations off** (Settings or reduced motion) stops all of it (`html.fx-off .char *`), and the header mascot is not drawn at all.
 - **Tutorial (Wursti):** one jump (`tut-hop`, 0.5 s), a bubble pop and a short pose move (wave and celebrate swap two frames 3-4 times, pointing nudges, think tilts, read bobs, thumbs-up pops; all finite, 3 repeats or fewer) each time the user taps Next/Back, then still. No typewriter text. Animations off: no jump, pop or slide.
+- **Perch (Wursti on the page, outside sessions):** each tap or keyboard focus on an eligible element: crouch, one jump in an arc (320-420 ms, at most 60 px high), land, two leg kicks (`sit`/`sit-2`), then still; about 1 s in total, nothing loops. A tap on the element he sits on: one short kick only. No reaction to typing or scrolling. The jump across the screen is an **exception to "Small" approved by the owner (2026-12-18)**, outside sessions only. Animations off or "Wursti jumps around" off: not drawn, no listeners.
 - Check new effects against these rules before shipping; if a request conflicts with them, ask the owner.
 
 ## Constants (one-line rollback switches, top of `app/page.tsx`)
 
 - `COMPACT_ON_PHONES = true`: always use the compact session layout on phones.
 - `AUTO_KEYBOARD = true`: keep the keyboard open between questions.
+- `PERCH_ENABLED = true`: Wursti sits on the tapped element outside sessions (`false` removes him from the page).
 
 ## Data and persistence
 
@@ -114,8 +117,8 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history and findings).
 
 ```bash
-npm test            # unit tests (Vitest): 45 tests, about 1 second
-npm run test:e2e    # Playwright regression: 53 tests, about 4 minutes
+npm test            # unit tests (Vitest): 56 tests, about 1 second
+npm run test:e2e    # Playwright regression: 69 tests, about 4 minutes
 npm run test:all    # both
 ```
 
@@ -128,6 +131,7 @@ npm run test:all    # both
 | Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no empty, untranslated or non-Cyrillic values (allow-list inside) |
 | Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and char, Animations off, small UI fixes |
 | Tutorial | `tests/unit/tutorial.test.ts`, `tests/e2e/tutorial.spec.ts` | saved state, steps translated; intro, skip, existing user, full tour at 332 and 700 px (target lit, bubble on screen and not covering it, focus), Back/keys/Skip restore, replay from Settings, Animations off, Ukrainian. `fixtures.ts` marks the tutorial as seen for every other test; `test.use({ freshUser: true })` keeps the intro. |
+| Perch | `tests/unit/perch.test.ts`, `tests/e2e/perch.spec.ts` | seat line and side maths, probes, jump arc; home spot at load (still), jump onto a mode with no text under his body, never blocks taps, kick on a second tap and nothing loops, hidden in a session and back after, follows page scroll, drop-in on the Word bank home after a tab switch, Animations off (Settings, saved, reduced motion), own Settings item (off, saved over reload, back on; greyed with Animations off), hidden during the intro, keyboard Tab focus and a tab on desktop, hidden when scrolled out of a sideways strip (the test builds the strip; today's layout has none). |
 | Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
 | Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
 | Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** |
@@ -158,6 +162,7 @@ npm run test:all    # both
 - Check and Next reachable with the keyboard open; the card scrolls.
 - Tapping an article does not close the keyboard.
 - Keyboard closes on the complete screen.
+- Perch: tap tabs, modes, the category picker and word statuses: Wursti lands on the right element; momentum scrolling moves him with it (no lag); the address bar hiding or showing does not shift him; the bank search field opens the keyboard and he stays on the field.
 
 ## Definition of done
 
@@ -181,4 +186,6 @@ npm run test:all    # both
 - Sort new words: German word and details shown at once (no Reveal button); buttons Skip left, Add to learning right; swipe right adds to learning, swipe left skips; every new session (nothing answered yet) is shuffled again.
 - No German keyboard forcing: `lang="de"` on inputs was tried and reverted.
 - Mascot is a pixel sausage in lederhosen (replaced the monkey); it is still when idle and only moves in response to actions (see "Mascot animation rules").
+- Perch has its own Settings item "Wursti jumps around" (owner's request, 2026-12-18; key `wortly-perch-v1` "on"/"off", default on, not in `DATA_KEYS` like `wortly-fx-v1`); Animations off still hides him and greys the item. Earlier rule "no new Settings toggles" was waived for this one.
+- Perch (2026-12-18, owner's defaults): Wursti follows taps as well as keyboard focus (iPhone does not focus buttons on tap); the jump is allowed as an exception to "Small", outside sessions only; before the first tap he sits on the start card; a tap on his own element gives a short kick; Practice and Word bank tabs. Off with Animations; no Settings switch, rollback constant `PERCH_ENABLED`.
 - Mascot name: **Wursti**. Intro on first visit for new and existing users, once, always skippable; EN / UK switch on the intro; Wursti says "Hallo!" (spoken) on the first tap. The tour does not open a real session. One-time tips inside sessions: maybe later.
