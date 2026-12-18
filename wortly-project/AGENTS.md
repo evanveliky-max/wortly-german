@@ -93,7 +93,7 @@ All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history an
 
 ```bash
 npm test            # unit tests (Vitest): 39 tests, about 1 second
-npm run test:e2e    # Playwright regression: 41 tests + 5 test.fixme, about 3.5 minutes
+npm run test:e2e    # Playwright regression: 46 tests, about 3.5 minutes
 npm run test:all    # both
 ```
 
@@ -109,17 +109,13 @@ npm run test:all    # both
 | Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
 | Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** |
 
-**Known failures, kept as `test.fixme` (owner decides)**
-
-- Ukrainian Check button in Recall, Noun forms, Conjugation, Past tense and Separable verbs reads "Перевірити · до 2 балів" (points label). Cause: key "Check" is defined twice in `lib/i18n.ts`; the later one wins. 5 tests in `ukrainian.spec.ts`.
-
 **Owner to decide (behaviour recorded, not changed)**
 
 - With Animations off, the red wrong-answer field shake (`.answer-input.wrong`) and the session window's opening slide (`sw-open`) still run.
 - Typing "die" before a plural counts as wrong; a double space inside a phrase counts as wrong.
 - A word without a plural: an empty plural answer matches (Check is disabled when empty, so unreachable).
 - A Russian browser gets the Ukrainian interface.
-- 64 duplicate keys in `UI_UK`, 17 with different translations; 7 values with leading or trailing spaces.
+- Duplicate keys in `UI_UK` (the later one wins; the second "Check" with a points label was removed at the owner's request), 17 with different translations; 7 values with leading or trailing spaces.
 - v3 migration ignores a `known` flag (status is inferred from passed modes and last result).
 - After a restore the app adds missing counters to each item on first load.
 - Spare entry "treffen" in `IRREGULAR_PRESENT`; 21 verb-kind entries without a past form (recorded in `word-data.test.ts`).

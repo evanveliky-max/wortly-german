@@ -1176,7 +1176,6 @@ export const UI_UK: Record<string, string> = {
   "Compound rule: das Zimmer → das Wohnzimmer.": "Правило складного слова: das Zimmer → das Wohnzimmer.",
   "Compound rule: das Zimmer → das Schlafzimmer.": "Правило складного слова: das Zimmer → das Schlafzimmer.",
   "Compound rule: das Zimmer → das Badezimmer.": "Правило складного слова: das Zimmer → das Badezimmer.",
-  "Check": "Перевірити · до 2 балів",
   "points ·": "балів ·",
   "studied": "вивчено",
   "an + fangen → starts separately": "an + fangen → префікс відокремлюється",
