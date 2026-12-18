@@ -31,7 +31,7 @@ A German A1 vocabulary trainer (about 696 built-in words, Goethe A1) with an Eng
 | `app/page.tsx` | Almost the whole app (6000+ lines): state, practice logic, session window, all screens, Ukrainian strings (`UI_UK`, `UK_MEANINGS`). |
 | `app/globals.css` | All styles. Newer rules are appended in versioned blocks (`/* v5 */` ... `/* v14 */`) that override older ones. |
 | `app/word-data.ts`, `app/verb-forms.ts`, `app/separable-prompts.ts` | Vocabulary and grammar data. |
-| `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Char` (the sausage mascot, one inline pixel SVG with its colours and animations in the CSS v20 block; was the pixel monkey), `Confetti`. |
+| `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Char` (the sausage mascot: front view for idle, hop and win, side view `SIDE` for running; colours and animations in the CSS v20 block; was the pixel monkey), `Confetti`. |
 | `lib/answers.ts` | Answer checking: `clean`, `matchesGerman`, `matchesMeaning`, `matchesPlural`, `matchesConjugation`, `ENGLISH_EQUIVALENTS`. Pure functions, unit tested. |
 | `lib/locale.ts`, `lib/backup.ts` | `browserLocale`; backup format (`DATA_KEYS`, `isBackupPayload`). Unit tested. |
 | `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
@@ -61,6 +61,7 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 6. **Every new UI string needs a Ukrainian translation** (add it to `UI_UK`).
 7. Keep a rollback copy of the last shipped `index.html` before shipping a risky change.
 8. Do not use em dashes in messages to the owner.
+9. **Animations must not distract from learning.** See "Mascot animation rules" below. Any new or changed animation follows them.
 
 ## How the practice session works (fragile, read before touching)
 
@@ -77,6 +78,20 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 - **Refresh known** has its own code path (`refreshIds`, `refreshTotal`, saved snapshots). Always test it separately from the other modes.
 - **Progress and char:** the header bar and char show overall progress (`sessionProgress`). In very long lists (Sort new words, 696 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The char is only drawn when Animations is on (`{animations && ...}` around `.char-slot`).
 - **Debug panel:** open the app with `?debug=1` to see live viewport, header, card scroll and touch-lock numbers. Use it to collect facts from the owner's phone.
+
+## Mascot animation rules (from the owner)
+
+The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pull attention away from the word.
+
+- **Still by default.** When nothing happens, the mascot does not move at all: no idle bobbing, blinking or waving.
+- **Every movement answers a user action**, and the movement matches the action:
+  - word answered and the bar moves: **run** (side view, legs swing) for about 0.9 s (`charRun` timer in `app/page.tsx`);
+  - perfect answer: **hop** with three short waves (front view, about 1 s, `cheer` counter);
+  - session complete: **win** (a few jumps, waves and hat bobs, about 3 s), then still.
+- **Short and finite.** No `infinite` animation that can keep running while the user reads or types. A looping keyframe is fine only on a state that ends by itself (run ends with the timer).
+- **Small.** Movements are a few sprite pixels; nothing flashes, grows or changes colour.
+- **Animations off** (Settings or reduced motion) stops all of it (`html.fx-off .char *`), and the header mascot is not drawn at all.
+- Check new effects against these rules before shipping; if a request conflicts with them, ask the owner.
 
 ## Constants (one-line rollback switches, top of `app/page.tsx`)
 
@@ -159,3 +174,4 @@ npm run test:all    # both
 - Animations are on by default (off with reduced motion or the Settings "Animations" item).
 - Sort new words: German word and details shown at once (no Reveal button); buttons Skip left, Add to learning right; swipe right adds to learning, swipe left skips; every new session (nothing answered yet) is shuffled again.
 - No German keyboard forcing: `lang="de"` on inputs was tried and reverted.
+- Mascot is a pixel sausage in lederhosen (replaced the monkey); it is still when idle and only moves in response to actions (see "Mascot animation rules").

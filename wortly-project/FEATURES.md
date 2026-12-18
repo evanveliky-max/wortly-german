@@ -42,7 +42,7 @@ A menu ("Choose a drill") with focused exercises:
 - **Separable verbs** – separable-verb practice
 
 ### In-session screen
-- Close (**✕**) button, a progress bar with a pixel character walking along it, a streak flame, and a counter (e.g. 0 / 23).
+- Close (**✕**) button, a progress bar with a pixel sausage mascot on it (it stands still, runs along the bar after each answered word and hops and waves on a perfect answer; it celebrates on the complete screen), a streak flame, and a counter (e.g. 0 / 23).
 - Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
 - Answers are checked automatically; the app includes pixel-art effects and a streak indicator for motivation (animations can be turned off in settings).
 

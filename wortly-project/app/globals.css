@@ -983,17 +983,22 @@ html.fx-off .sort-deck *{animation:none!important;transition:none!important}
 .char-svg .u{fill:#7E3E1F}
 .char-svg .v{fill:#A85E36}
 .char-svg .char-arm-right,.char-svg .char-hat,.char-svg .char-leg-right{transform-box:fill-box}
-.char{--cs:.7s}
-.char.run{--cs:.35s}
-/* idle = completely still; he only moves while the bar moves (run), on a perfect answer (hop) and on the win screen */
-.char.run .char-body,.win-char .char-body{animation:char-bounce var(--cs) steps(2) infinite}
-.char-svg .char-arm-right{transform-origin:5% 92%}
-.char.hop .char-arm-right,.win-char .char-arm-right{animation:char-wave .36s steps(2) infinite}
-.char-svg .char-hat{transform-origin:55% 95%}
-.char.run .char-hat,.win-char .char-hat{animation:char-hat-bob var(--cs) steps(2) infinite}
-.char-svg .char-leg-right{transform-origin:45% 0%}
-.char.run .char-leg-right,.win-char .char-leg-right{animation:char-boot-tap var(--cs) steps(2) infinite}
-@keyframes char-bounce{0%,100%{transform:translate(1px,1px)}50%{transform:translate(1px,-1px)}}
+/* Mascot animation rules (AGENTS.md): still when idle; every movement answers a user action, is short and finite. */
+.char-svg .char-body{transform:translate(1px,1px)}
+.char-side .char-body{transform:none}
+/* run: side view, legs swing, a 1px bounce (about 0.9 s, then idle again) */
+.char.run .char-body{animation:char-run-bounce .3s steps(2) infinite}
+.char.run .char-leg-back{animation:char-leg-a .3s steps(2) infinite}
+.char.run .char-leg-front{animation:char-leg-b .3s steps(2) infinite}
+@keyframes char-run-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes char-leg-a{0%,100%{transform:translate(-2px,0)}50%{transform:translate(2px,-1px)}}
+@keyframes char-leg-b{0%,100%{transform:translate(2px,-1px)}50%{transform:translate(-2px,0)}}
+/* hop (perfect answer): one jump (char-hop above) and three waves */
+.char-svg .char-arm-right{transform-box:fill-box;transform-origin:5% 92%}
+.char.hop:not(.run) .char-arm-right{animation:char-wave .3s steps(2) 3}
 @keyframes char-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
+/* win (complete screen): a few jumps and waves, then still */
+.win-char .char{animation-iteration-count:3!important}
+.win-char .char-arm-right{animation:char-wave .36s steps(2) 8}
+.win-char .char-svg .char-hat{transform-box:fill-box;transform-origin:55% 95%;animation:char-hat-bob .7s steps(2) 4}
 @keyframes char-hat-bob{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-6deg)}}
-@keyframes char-boot-tap{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-12deg)}}
