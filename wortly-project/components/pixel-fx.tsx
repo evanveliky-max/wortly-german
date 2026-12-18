@@ -49,10 +49,6 @@ function PixelArt({
 
 const FIRE: Frame[] = [["....R.......", "....RR..R...", "...RRR..RR..", "...RROR.RR..", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], ["...R........", "...RR.......", "..RRR..R....", "..RROR.RR...", "..RROORRRR..", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], [".......R....", "....R..RR...", "....RR.RR...", "...RROORRR..", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], [".....R......", "....RRR.....", "...RRRR.R...", "..RRROORR...", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."]];
 const FIRE_PALETTE = {"R": "#d62d20", "O": "#ff7a1a", "Y": "#ffc933", "W": "#fff2a8"};
-const MONKEY_A: Frame = ["....DDDD....", "..DDSSSSDD..", "..DSHHSSSD..", "..DSHSSSSD..", "..DSESSESD..", "..DSSSSSSD..", "..DSSDDSSD..", "..DSSSSSSD..", "..DSSSSSSD..", "..DDSSSSDD..", "....DDDD....", "...D....D...", "...D....D...", "..DD....DD.."];
-const MONKEY_B: Frame = ["....DDDD....", "..DDSSSSDD..", "..DSHHSSSD..", "..DSHSSSSD..", "..DSESSESD..", "..DSSSSSSD..", "..DSSDDSSD..", "..DSSSSSSD..", "..DSSSSSSD..", "..DDSSSSDD..", "....DDDD....", "....D..D....", "....D..D....", "...DD..DD..."];
-const MONKEY_HOP: Frame = ["....DDDD....", "..DDSSSSDD..", "..DSHHSSSD..", "D.DSHSSSSD.D", "DDDSESSESDDD", "..DSSSSSSD..", "..DSSDDSSD..", "..DSSSSSSD..", "..DSSSSSSD..", "..DDSSSSDD..", "....DDDD....", "...DD..DD...", "...D....D...", "...DD..DD..."];
-const MONKEY_PALETTE = {"S": "#c9573a", "H": "#e8866a", "D": "#7a2a1c", "E": "#1d1a17"};
 
 /** Pixel flame that grows with the current streak of perfect answers. */
 export function StreakFire({ streak, broke }: { streak: number; broke: boolean }) {
@@ -72,8 +68,11 @@ export function StreakFire({ streak, broke }: { streak: number; broke: boolean }
   );
 }
 
-/** Pixel sausage with legs (still named Monkey in code): runs while the bar moves, hops on a perfect answer, celebrates at the end. */
-export function Monkey({
+const BROWN = "#713B1D";
+
+/** The mascot, a pretzel with arms and legs: runs while the bar moves, hops on a perfect answer, celebrates at the end.
+ *  Drawn as one inline SVG. It carries the `px` class so the shared CSS animations (bob, run) apply to it. */
+export function Char({
   pose,
   px = 2,
   hopKey = 0,
@@ -82,10 +81,52 @@ export function Monkey({
   px?: number;
   hopKey?: number;
 }) {
-  const frames = pose === "run" ? [MONKEY_A, MONKEY_B] : pose === "win" ? [MONKEY_HOP, MONKEY_A] : [MONKEY_A];
   return (
-    <span key={hopKey} className={`fx monkey ${pose}${hopKey > 0 ? " hop" : ""}`}>
-      <PixelArt frames={frames} palette={MONKEY_PALETTE} px={px} cycle={pose === "win" ? 0.5 : 0.32} />
+    <span key={hopKey} className={`fx char ${pose}${hopKey > 0 ? " hop" : ""}`}>
+      <svg
+        className="px"
+        viewBox="30 44 180 172"
+        width={Math.round(14 * px * (180 / 172))}
+        height={14 * px}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g stroke={BROWN} strokeWidth="9" strokeLinecap="round" fill="none">
+          <path d="M75 132 L49 148 L39 140" />
+          <path d="M165 132 L191 148 L201 140" />
+          <path d="M99 171 L91 199 L76 204" />
+          <path d="M141 171 L149 199 L164 204" />
+        </g>
+        <g fill={BROWN}>
+          <ellipse cx="70" cy="205" rx="13" ry="7" transform="rotate(-15 70 205)" />
+          <ellipse cx="170" cy="205" rx="13" ry="7" transform="rotate(15 170 205)" />
+        </g>
+        <path
+          d="M120 159 C94 159 56 135 48 104 C40 73 63 48 88 60 C105 68 111 92 120 108 C129 92 135 68 152 60 C177 48 200 73 192 104 C184 135 146 159 120 159Z"
+          fill="#B96829"
+          stroke={BROWN}
+          strokeWidth="9"
+          strokeLinejoin="round"
+        />
+        <path d="M77 91 C78 76 94 77 99 94 L112 125 C96 120 79 108 77 91Z" fill="#F5C17A" />
+        <path d="M163 91 C162 76 146 77 141 94 L128 125 C144 120 161 108 163 91Z" fill="#F5C17A" />
+        <g fill="#3D2419">
+          <ellipse cx="105" cy="126" rx="4" ry="6" />
+          <ellipse cx="135" cy="126" rx="4" ry="6" />
+        </g>
+        <path d="M110 139 Q120 149 130 139" fill="none" stroke="#3D2419" strokeWidth="3.5" strokeLinecap="round" />
+        <g fill="#E88D78" opacity=".8">
+          <ellipse cx="91" cy="137" rx="8" ry="4" />
+          <ellipse cx="149" cy="137" rx="8" ry="4" />
+        </g>
+        <g fill="#FFF1D6">
+          <ellipse cx="83" cy="66" rx="3" ry="5" transform="rotate(-30 83 66)" />
+          <ellipse cx="157" cy="66" rx="3" ry="5" transform="rotate(30 157 66)" />
+          <ellipse cx="120" cy="87" rx="3" ry="5" />
+          <ellipse cx="65" cy="99" rx="3" ry="5" />
+          <ellipse cx="175" cy="99" rx="3" ry="5" />
+        </g>
+      </svg>
     </span>
   );
 }

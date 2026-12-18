@@ -742,18 +742,18 @@ html.session-short .session-window .separable-sentence{line-height:1.2}
 @keyframes pxf2{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
 @keyframes pxf4{0%{opacity:1}25%{opacity:0}100%{opacity:0}}
 
-/* header: progress line with the monkey on it, streak flame */
+/* header: progress line with the char on it, streak flame */
 .session-window .progress-run{position:relative;flex:1 1 auto;min-width:0;align-self:center;padding-top:14px}
 .session-window .progress-run [data-slot=progress]{width:100%}
-.monkey-slot{position:absolute;bottom:3px;width:0;height:0;pointer-events:none;transition:left .7s cubic-bezier(.3,.9,.3,1)}
-.monkey-slot .monkey{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:block}
-.monkey.idle .px{animation:monkey-bob 1.8s ease-in-out infinite}
-.monkey.run .px{animation:monkey-run .32s steps(2,end) infinite}
-.monkey.hop{animation:monkey-hop .62s cubic-bezier(.3,.7,.4,1) 1}
-.monkey.hop .px{filter:none}
-@keyframes monkey-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
-@keyframes monkey-run{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(0)}}
-@keyframes monkey-hop{0%{transform:translateX(-50%) translateY(0)}35%{transform:translateX(-50%) translateY(-9px) rotate(-8deg)}60%{transform:translateX(-50%) translateY(-9px) rotate(8deg)}100%{transform:translateX(-50%) translateY(0)}}
+.char-slot{position:absolute;bottom:3px;width:0;height:0;pointer-events:none;transition:left .7s cubic-bezier(.3,.9,.3,1)}
+.char-slot .char{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:block}
+.char.idle .px{animation:char-bob 1.8s ease-in-out infinite}
+.char.run .px{animation:char-run .32s steps(2,end) infinite}
+.char.hop{animation:char-hop .62s cubic-bezier(.3,.7,.4,1) 1}
+.char.hop .px{filter:none}
+@keyframes char-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes char-run{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(0)}}
+@keyframes char-hop{0%{transform:translateX(-50%) translateY(0)}35%{transform:translateX(-50%) translateY(-9px) rotate(-8deg)}60%{transform:translateX(-50%) translateY(-9px) rotate(8deg)}100%{transform:translateX(-50%) translateY(0)}}
 .streak{display:inline-flex;align-items:center;gap:3px;height:26px;margin-right:4px;font-size:13px;font-weight:900;color:var(--ink)}
 .streak b{min-width:10px;font-variant-numeric:tabular-nums;animation:streak-pop .35s cubic-bezier(.3,1.6,.5,1) both}
 .streak-flame{display:inline-block;transform-origin:50% 100%;animation:streak-pop .35s cubic-bezier(.3,1.6,.5,1) both}
@@ -793,43 +793,43 @@ html.session-short .session-window .separable-sentence{line-height:1.2}
 
 /* end of session */
 .session-complete{position:relative;overflow:hidden}
-.win-monkey{display:flex;justify-content:center;margin-bottom:6px}
-.win-monkey .monkey{display:block;animation:monkey-win 1s cubic-bezier(.3,.7,.4,1) infinite}
-@keyframes monkey-win{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
+.win-char{display:flex;justify-content:center;margin-bottom:6px}
+.win-char .char{display:block;animation:char-win 1s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes char-win{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
 .confetti i{position:absolute;top:-12px;display:block;animation-name:confetti-fall;animation-timing-function:linear;animation-iteration-count:infinite}
 @keyframes confetti-fall{0%{transform:translate(0,-10px) rotate(0)}100%{transform:translate(var(--drift,0),var(--fall,520px)) rotate(360deg)}}
 
 /* off switch and reduced motion: everything above stops, first sprite frame stays */
-html.fx-off .px .pf,html.fx-off .px,html.fx-off .streak *,html.fx-off .monkey,html.fx-off .monkey *,html.fx-off .tick,html.fx-off .win-monkey *,html.fx-off .answer-input.right::after,html.fx-off [data-result] *{animation:none!important}
+html.fx-off .px .pf,html.fx-off .px,html.fx-off .streak *,html.fx-off .char,html.fx-off .char *,html.fx-off .tick,html.fx-off .win-char *,html.fx-off .answer-input.right::after,html.fx-off [data-result] *{animation:none!important}
 html.fx-off .confetti,html.fx-off .answer-input.right::after{display:none}
-html.fx-off .monkey-slot,html.fx-off .session-window .practice-card,html.fx-off .session-window *{transition-duration:.01ms!important}
+html.fx-off .char-slot,html.fx-off .session-window .practice-card,html.fx-off .session-window *{transition-duration:.01ms!important}
 html.fx-off .session-window .practice-card{animation:none!important}
 html.fx-off .px .pf:not(:first-child){opacity:0!important}
 @media(prefers-reduced-motion:reduce){
-  .px .pf,.px,.streak *,.monkey,.monkey *,.win-monkey *,.confetti i{animation:none!important}
+  .px .pf,.px,.streak *,.char,.char *,.win-char *,.confetti i{animation:none!important}
   .confetti{display:none}
   .px .pf:not(:first-child){opacity:0!important}
 }
 .streak{position:relative;margin-right:10px}
 .streak b{position:absolute;right:-9px;bottom:-3px;min-width:15px;height:15px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--ink);color:#fff;font-size:10px;line-height:1;box-shadow:0 0 0 2px var(--cream)}
-.win-monkey{margin-bottom:16px}
+.win-char{margin-bottom:16px}
 
 /* v9.1: header row on one centre line */
 .session-window .session-progress-label{padding:0 0 0 46px;min-height:0;height:50px;align-items:center}
 .session-window .session-close{top:calc(max(10px,env(safe-area-inset-top)) + 5px)}
 .session-window .progress-run{height:26px;padding:0;display:flex;align-items:center}
 .session-window .progress-run [data-slot=progress]{width:100%;margin:0}
-.monkey-slot{bottom:calc(50% + 1px)}
+.char-slot{bottom:calc(50% + 1px)}
 .streak{height:28px;align-items:center}
 .streak-flame{display:flex;align-items:center;justify-content:center;height:28px;transform-origin:50% 75%}
 .streak .px{transform-origin:50% 100%}
 .streak-flame{transform-origin:50% 50%}
 
-/* v9.2: room above the bar for the monkey (card clips what sticks out), speaker keeps its centring when pressed */
+/* v9.2: room above the bar for the char (card clips what sticks out), speaker keeps its centring when pressed */
 .session-window .session-progress-label{height:58px;padding:14px 0 0 46px}
 .session-window .session-close{top:calc(max(10px,env(safe-area-inset-top)) + 16px)}
-@keyframes monkey-hop{0%{transform:translateX(-50%) translateY(0)}35%{transform:translateX(-50%) translateY(-4px) rotate(-8deg)}60%{transform:translateX(-50%) translateY(-4px) rotate(8deg)}100%{transform:translateX(-50%) translateY(0)}}
+@keyframes char-hop{0%{transform:translateX(-50%) translateY(0)}35%{transform:translateX(-50%) translateY(-4px) rotate(-8deg)}60%{transform:translateX(-50%) translateY(-4px) rotate(8deg)}100%{transform:translateX(-50%) translateY(0)}}
 .session-window .speak-in-word:active:not(:disabled){transform:translateY(-50%) scale(.9)}
 
 /* v9.3: the page under the session window must not scroll or pan */
@@ -872,7 +872,7 @@ html.session-short .session-window .practice-card>.practice-answer-actions .prim
 .session-window .session-header .session-progress-label{position:static!important;flex:1 1 auto;min-width:0;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;display:flex;align-items:center;gap:10px;background:none!important}
 .session-window .session-header .progress-run{flex:1 1 auto;min-width:0;height:26px!important;padding:0!important;display:flex;align-items:center;position:relative}
 .session-window .session-header .progress-run [data-slot=progress]{width:100%;margin:0}
-.session-window .session-header .monkey-slot{bottom:calc(50% + 1px)}
+.session-window .session-header .char-slot{bottom:calc(50% + 1px)}
 html.session-short .session-window .practice-card{padding-top:0}
 html.session-short .session-window .session-header .session-close{width:40px;height:40px}
 /* article pick: only a tick and a firmer border */

@@ -24,7 +24,7 @@ This plan is written so any agent can execute it exactly. Follow the steps in or
 - Phase 2: done. Moved unchanged to `lib/answers.ts`, `lib/locale.ts`, `lib/backup.ts` (verified line by line); 25 unit tests green; regression suite still green. Not extracted: the past-tense and separable checks are inline in `check()` and use React state (they call the tested `matchesConjugation`). `roundProgress` no longer exists. Owner to decide: typing "die" before a plural is wrong; for a word without a plural an empty answer matches; a double space inside a phrase is wrong; a Russian browser gets the Ukrainian interface.
 - Phase 3: done. `tests/unit/word-data.test.ts` (9 tests), `tests/unit/storage-keys.test.ts` (1), `tests/e2e/backup.spec.ts` (3: round trip, invalid file, v3 to v4 migration). Totals: 35 unit, 26 e2e planned (new backup spec run on its own: 3 green; app code not changed). Findings: (a) after a restore the app adds missing counters (correct, mistakes, accuracySum, accuracyCount) on first load, so the round trip test compares "everything saved before is still there"; (b) the v3 migration does not carry over a `known` flag, it infers status from passed modes and last result; I could not verify whether real v3 saves ever had `known`; (c) `IRREGULAR_PRESENT` has a spare entry "treffen" that no word uses (the word is "(sich) treffen"), harmless; (d) 21 words of kind verb/modal verb have no past form (for example "an sein", "hinten", "zusammen", and the 7 modals), recorded in the test.
 - Phase 4: done. `UI_UK` moved unchanged to `lib/i18n.ts` (checked line by line, build ok). `tests/unit/i18n.test.ts` (4 tests, 39 unit total), `tests/e2e/ukrainian.spec.ts` (2 green, 5 `test.fixme`). Findings for the owner: (a) in Ukrainian the Check button of Recall, Noun forms, Conjugation, Past tense and Separable verbs reads "Перевірити · до 2 балів" (Check, up to 2 points) although the English UI has no points labels; cause: the key "Check" is defined twice in `UI_UK` and the later value wins; (b) 64 keys are defined twice, 17 of them with different values (for example Known: "Вивчене" vs "Вивчені", Data safety: "Збереження даних" vs "Безпека даних"), the later one wins; (c) 7 Ukrainian values have leading or trailing spaces (for example the "False friend: bald means..." hint); I did not check whether it is visible; no other English labels were seen on Practice, Word bank, mode menu, question, result and complete screens.
-- Phase 5: done. Baselines shown to the owner, who said "continue" (taken as approval; do not update them without the owner's OK). `tests/e2e/visual.spec.ts`: question (Meaning), header only, result after wrong answer, article picker after Check (Noun forms), complete screen. Stable: 10/10 green on repeat. Toasts are hidden in this spec only (under touch emulation they never auto-dismiss and covered the top of the first baselines, which were thrown away before approval). Both things seen in the first baselines were fixed at the owner's request: (a) the Meaning placeholder was hard-coded Ukrainian in the English UI (now "Type the meaning"; the Ukrainian UI still shows "Введіть переклад"); (b) an empty footer on the complete screen kept 18px compact padding and a shadow (CSS v16). Baselines were regenerated once for this (still unapproved). The spec now fixes the shuffle (`crypto.getRandomValues` stub in the test only) and uses `maxDiffPixels: 100, threshold: 0.1`; 15/15 green on repeat. The monkey is not in these shots on purpose: it is only drawn with Animations on.
+- Phase 5: done. Baselines shown to the owner, who said "continue" (taken as approval; do not update them without the owner's OK). `tests/e2e/visual.spec.ts`: question (Meaning), header only, result after wrong answer, article picker after Check (Noun forms), complete screen. Stable: 10/10 green on repeat. Toasts are hidden in this spec only (under touch emulation they never auto-dismiss and covered the top of the first baselines, which were thrown away before approval). Both things seen in the first baselines were fixed at the owner's request: (a) the Meaning placeholder was hard-coded Ukrainian in the English UI (now "Type the meaning"; the Ukrainian UI still shows "Введіть переклад"); (b) an empty footer on the complete screen kept 18px compact padding and a shadow (CSS v16). Baselines were regenerated once for this (still unapproved). The spec now fixes the shuffle (`crypto.getRandomValues` stub in the test only) and uses `maxDiffPixels: 100, threshold: 0.1`; 15/15 green on repeat. The char is not in these shots on purpose: it is only drawn with Animations on.
 - Phase 6: done. AGENTS.md Testing section rewritten (layers, fixme list, owner-to-decide list, rules); archive rebuilt.
 
 ## State before Phase 1 (historical)
@@ -34,7 +34,7 @@ Already done (verify, do not redo):
 - `package.json` scripts: `build`, `dev`, `test` (Vitest), `test:e2e` (Playwright), `test:all`.
 - `playwright.config.ts`: builds, serves on port 4173 with `vite preview`, iPhone-sized window 393x700, touch, `en-US`, system Chrome.
 - `tests/e2e/fixtures.ts`: every test fails on an uncaught page error.
-- `tests/e2e/helpers.ts`: `markWords`, `chooseMode`, `startSession`, `answerAndCheck`, `monkeyLeft`, `bottomOf`, locators.
+- `tests/e2e/helpers.ts`: `markWords`, `chooseMode`, `startSession`, `answerAndCheck`, `charLeft`, `bottomOf`, locators.
 - Specs (first drafts, not yet green): `layout`, `articles`, `session`, `progress`, `accessibility-and-fx`.
 - `.gitignore` with `node_modules`, `dist`, `test-results`, `playwright-report`.
 
@@ -46,7 +46,7 @@ Known failures from the first run (to be fixed in Phase 1):
 | articles | `locator.click` timed out | Unknown. Get the trace before changing anything. |
 | Animations off | 3 animations running | Unknown which. List them first; may be toasts or Radix, not the app's pixel effects. |
 
-Unverified app change: the header progress bar and monkey use rounds of 20 answers (`roundProgress` in `app/page.tsx`). It has never been tested in Refresh known. Phase 1 covers it.
+Unverified app change: the header progress bar and char use rounds of 20 answers (`roundProgress` in `app/page.tsx`). It has never been tested in Refresh known. Phase 1 covers it.
 
 ## App facts a test author needs
 
@@ -54,7 +54,7 @@ Unverified app change: the header progress bar and monkey use rounds of 20 answe
 - **Marking words:** Word bank tab, `.card-status-button` nth(i), menu item `Learning` or `Known`. Each mark shows a toast; toasts stack and cover buttons for several seconds. After marking, wait 5 s (already in `markWords`).
 - **Mode menu:** `.practice-mode-list > button` nth(2) opens a menu with: `Meaning`, `Recall`, `Noun forms`, `Conjugation`, `Past tense`, `Separable verbs`. Other top modes are clicked by text: `Sort new words`, `Refresh known`, `Smart mix`.
 - **Start:** button `Start session`. Resume: button `Continue` (exact).
-- **Session window:** `.session-window`. Header: `.session-header` with `.session-close`, `.progress-run` (bar + `.monkey-slot`), `.session-progress-actions strong` (counter `"3 / 12"`), `.practice-word-menu-trigger`.
+- **Session window:** `.session-window`. Header: `.session-header` with `.session-close`, `.progress-run` (bar + `.char-slot`), `.session-progress-actions strong` (counter `"3 / 12"`), `.practice-word-menu-trigger`.
 - **Typing modes:** inputs in `.session-window .practice-card input` (ignore `.kbd-proxy`). Check button: `.practice-card .primary-action` (label `Check meaning` in Meaning, else `Check`). Skip: `.skip-link`. Article picker: `.article-picker button` (classes `picked`, after check `right` / `wrong` / `dim`). Check is disabled until an article is chosen.
 - **Result:** `[data-result]`; buttons in `.result-actions` (`Next`, and in Refresh known `Keep known`, `Add to practice`). After Check the card **smooth-scrolls** to the result for about 0.5 s.
 - **Sort new words:** `Reveal German`, then `Add to learning` or `Skip`.
@@ -90,10 +90,10 @@ Work file by file in this order. For each file: run it alone, triage every failu
 Complete screen, Skip word, resume after reload. Expected: green without app changes.
 
 ### 1.4 `progress.spec.ts` (3 tests)
-- Sort new: counter and monkey advance; monkey restarts after 20.
-- Refresh known: counter and monkey advance (uses `Keep known`).
-- **Add:** Refresh known with 25 known words, answer 21: monkey position after 21 is less than after 19 (round reset).
-- If Refresh known fails because the monkey does not move, that is the owner's open bug: mark `fixme`, report the numbers (counter, `monkeyLeft` before/after, the progress indicator's `style.transform`).
+- Sort new: counter and char advance; char restarts after 20.
+- Refresh known: counter and char advance (uses `Keep known`).
+- **Add:** Refresh known with 25 known words, answer 21: char position after 21 is less than after 19 (round reset).
+- If Refresh known fails because the char does not move, that is the owner's open bug: mark `fixme`, report the numbers (counter, `charLeft` before/after, the progress indicator's `style.transform`).
 
 ### 1.5 `layout.spec.ts` (12 tests + header)
 - With `waitForScrollEnd`, Next must be fully inside the window at 332 px and 700 px in all six modes.
@@ -106,7 +106,7 @@ Complete screen, Skip word, resume after reload. Expected: green without app cha
 
 ### 1.7 `accessibility-and-fx.spec.ts`
 - First list the running animations: `document.getAnimations().map(a => [a.animationName, a.effect.target.className])`. Put the result in your report.
-- The rule to test is "with Animations off, the app's own effects do not run": restrict the check to elements inside `.monkey, .streak, .confetti, .px` and the session window's own animations. Toasts and menus are not part of the setting.
+- The rule to test is "with Animations off, the app's own effects do not run": restrict the check to elements inside `.char, .streak, .confetti, .px` and the session window's own animations. Toasts and menus are not part of the setting.
 - If app effects still run with `fx-off`, that is an app bug: `fixme` + report.
 
 ### 1.8 Full run

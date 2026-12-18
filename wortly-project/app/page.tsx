@@ -63,7 +63,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Progress } from "@/components/ui/progress";
-import { Confetti, Monkey, StreakFire } from "@/components/pixel-fx";
+import { Confetti, Char, StreakFire } from "@/components/pixel-fx";
 import { Slider } from "@/components/ui/slider";
 import {
   Popover,
@@ -1664,7 +1664,7 @@ export default function Home() {
   const [streak, setStreak] = useState(0);
   const [streakBroke, setStreakBroke] = useState(false);
   const [cheer, setCheer] = useState(0);
-  const [monkeyRun, setMonkeyRun] = useState(false);
+  const [charRun, setCharRun] = useState(false);
   const exitingRef = useRef(false);
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -2966,8 +2966,8 @@ export default function Home() {
   }, [showComplete]);
   useEffect(() => {
     if (!sessionOpen) return;
-    setMonkeyRun(true);
-    const t = window.setTimeout(() => setMonkeyRun(false), 900);
+    setCharRun(true);
+    const t = window.setTimeout(() => setCharRun(false), 900);
     return () => window.clearTimeout(t);
   }, [sessionCompleted, sessionOpen]);
   useEffect(() => {
@@ -3441,10 +3441,10 @@ export default function Home() {
                       <Progress value={sessionProgress} />
                       {animations && (
                         <span
-                          className="monkey-slot"
+                          className="char-slot"
                           style={{ left: `clamp(11px, ${sessionProgress}%, calc(100% - 11px))` }}
                         >
-                          <Monkey pose={monkeyRun ? "run" : "idle"} hopKey={cheer} />
+                          <Char pose={charRun ? "run" : "idle"} hopKey={cheer} />
                         </span>
                       )}
                     </div>
@@ -3975,7 +3975,7 @@ export default function Home() {
               ) : sessionOpen && showComplete && mode === "refresh" ? (
                 <div className="empty-state session-complete">
                   <Confetti />
-                  <div className="fx win-monkey"><Monkey pose="win" px={5} /></div>
+                  <div className="fx win-char"><Char pose="win" px={5} /></div>
                   <Check size={42} />
                   <h2>Refresh complete</h2>
                   <p>
@@ -3997,7 +3997,7 @@ export default function Home() {
               ) : sessionOpen && showComplete ? (
                 <div className="empty-state session-complete">
                   <Confetti />
-                  <div className="fx win-monkey"><Monkey pose="win" px={5} /></div>
+                  <div className="fx win-char"><Char pose="win" px={5} /></div>
                   <Check size={42} />
                   <h2>Session complete</h2>
                   <p>You finished every word in this list.</p>

@@ -31,7 +31,7 @@ A German A1 vocabulary trainer (about 696 built-in words, Goethe A1) with an Eng
 | `app/page.tsx` | Almost the whole app (6000+ lines): state, practice logic, session window, all screens, Ukrainian strings (`UI_UK`, `UK_MEANINGS`). |
 | `app/globals.css` | All styles. Newer rules are appended in versioned blocks (`/* v5 */` ... `/* v14 */`) that override older ones. |
 | `app/word-data.ts`, `app/verb-forms.ts`, `app/separable-prompts.ts` | Vocabulary and grammar data. |
-| `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Monkey` (now drawn as a sausage with legs; the name and `.monkey` classes were kept so tests and CSS stay valid), `Confetti`. |
+| `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Char` (the pretzel mascot, one inline SVG; was the pixel monkey), `Confetti`. |
 | `lib/answers.ts` | Answer checking: `clean`, `matchesGerman`, `matchesMeaning`, `matchesPlural`, `matchesConjugation`, `ENGLISH_EQUIVALENTS`. Pure functions, unit tested. |
 | `lib/locale.ts`, `lib/backup.ts` | `browserLocale`; backup format (`DATA_KEYS`, `isBackupPayload`). Unit tested. |
 | `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
@@ -53,7 +53,7 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 
 ## Working rules (from the owner, non-negotiable)
 
-1. **Stay in scope.** Change only what the task asks for. Before editing, list which areas the change touches (for example "session header, monkey, CSS v15 block"). Do not "improve" unrelated parts. Unrequested side effects have broken things before.
+1. **Stay in scope.** Change only what the task asks for. Before editing, list which areas the change touches (for example "session header, char, CSS v15 block"). Do not "improve" unrelated parts. Unrequested side effects have broken things before.
 2. **Never guess about device behaviour.** If a bug depends on the phone (keyboard, scrolling, jumping), ask for facts first: screenshot or screen recording, device, browser, and whether it is GitHub Pages or claude.ai. Do not ship speculative fixes.
 3. **Plan before code when asked.** If the owner asks "what do you think?" or for a plan, answer with an opinion and a plan, then wait for approval.
 4. **No new Settings toggles** unless explicitly requested. Reversibility is done with code constants and rollback copies, not UI switches.
@@ -68,14 +68,14 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 - **Compact mode:** `<html>` gets `session-short` on phones (`COMPACT_ON_PHONES`) or when the visible height is small.
 - **Inline actions:** text-input modes (`TEXT_MODES`: meaning, recall, forms, conjugation, past, separable) render Check/Skip directly under the inputs (`.session-inline`). Tap-only modes (sort new words, reveal) use the pinned `SessionFooter`.
 - **Sort new words card:** no reveal step. The card shows the German word (`WordTitle`), the meaning, plural or conjugation, example and tip at once (`.sort-card`, CSS `v18`). Footer buttons are Skip (left) and Add to learning (right), the same sides as the swipe. The session shows a deck (`.sort-deck`, CSS `v19`): the top card is `.practice-card.swipeable`; under it `.deck-next` (the next word, same `SortWordBody`, `inert`) and a blank `.deck-third`. They also carry `.practice-card` so all card styles match, and they come **after** the top card in the DOM so `querySelector(".session-window .practice-card")` still returns the top card (in tests use `.sort-deck > .practice-card.swipeable`). `--p` (0..1) on the deck moves them up while dragging. `flyCard` is shared by swipe and buttons; it swaps cards with `flushSync` so the grown next card and the new top card meet in one frame. A quick flick also counts. No streak fire in this mode and no coloured border while dragging (owner's request). On opening, the top card nudges right then left once (`swipe-demo`, `swipeDemoFor`); Animations off turns it off.
-- **Header:** `.session-header` sits outside the scrolling `.practice-card`: X, progress bar with the monkey, streak fire, counter, "..." menu. Do not move it back into the card (that caused clipping and misalignment).
+- **Header:** `.session-header` sits outside the scrolling `.practice-card`: X, progress bar with the char, streak fire, counter, "..." menu. Do not move it back into the card (that caused clipping and misalignment).
 - **Keyboard holding:** a hidden `.kbd-proxy` input keeps the iOS keyboard open between questions (`AUTO_KEYBOARD`). Taps on article and haben/sein buttons are prevented from stealing focus. On the complete screen the keyboard is closed on purpose.
 - **Touch lock:** document `touchmove` handlers block page scrolling under the window and allow scrolling only inside the card. If scrolling breaks on iPhone, check here first.
 - **Sort new words swipe:** the card (`.practice-card.swipeable`, learn mode only) is dragged with pointer events (`swipeHandlers` in `app/page.tsx`): right = Add to learning, left = Skip, drag past `SWIPE_COMMIT_PX` (90) to commit, otherwise it snaps back. `touch-action: pan-y` keeps vertical scrolling. While dragging, `.swiping` turns off the card's `card-in` animation (an animation would override the inline transform). The buttons stay as the fallback. Styles: CSS block `v17`.
 - **New session = new order (Sort new words):** pressing "Start session" with 0 answered calls `resetSession()` (fresh seed in `wortly-order-seeds-v1`). "Continue" (some answered) keeps the saved order. Other modes are not reshuffled this way (`resetSession` drops the priority sort).
 - **Result:** after Check, Next sits right under the verdict, and the card scrolls to the top of the result.
 - **Refresh known** has its own code path (`refreshIds`, `refreshTotal`, saved snapshots). Always test it separately from the other modes.
-- **Progress and monkey:** the header bar and monkey show overall progress (`sessionProgress`). In very long lists (Sort new words, 696 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The monkey is only drawn when Animations is on (`{animations && ...}` around `.monkey-slot`).
+- **Progress and char:** the header bar and char show overall progress (`sessionProgress`). In very long lists (Sort new words, 696 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The char is only drawn when Animations is on (`{animations && ...}` around `.char-slot`).
 - **Debug panel:** open the app with `?debug=1` to see live viewport, header, card scroll and touch-lock numbers. Use it to collect facts from the owner's phone.
 
 ## Constants (one-line rollback switches, top of `app/page.tsx`)
@@ -106,7 +106,7 @@ npm run test:all    # both
 | Unit | `tests/unit/answers.test.ts`, `locale.test.ts`, `backup.test.ts` | answer checking, language detection, backup file validation (current behaviour; "owner to decide" lines may be unintended, change only with the owner's OK) |
 | Data safety | `tests/unit/word-data.test.ts`, `storage-keys.test.ts` | 696 words (update the count on purpose), articles, verb forms; frozen list of saved `wortly-*` keys (if it fails: migration first, then update the list) |
 | Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no empty, untranslated or non-Cyrillic values (allow-list inside) |
-| Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and monkey, Animations off, small UI fixes |
+| Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and char, Animations off, small UI fixes |
 | Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
 | Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
 | Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** |

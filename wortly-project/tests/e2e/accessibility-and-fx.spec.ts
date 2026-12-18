@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 import { answerAndCheck, chooseMode, markWords, nextButton, startSession } from "./helpers";
 
-// The app's own effects (monkey, streak fire, confetti, pixel sprites, answer sparks).
+// The app's own effects (char, streak fire, confetti, pixel sprites, answer sparks).
 // Only real CSS animations count: with Animations off, transitions shrink to 0.01 ms and can be caught mid-frame.
 const runningEffects = async (page: import("@playwright/test").Page) => {
   await page.waitForTimeout(500);
@@ -12,7 +12,7 @@ const runningEffects = async (page: import("@playwright/test").Page) => {
       .map((a) => (a.effect as KeyframeEffect | null)?.target as Element | null)
       // Owner to decide: the wrong-answer field shake (.answer-input.wrong) predates the Animations
       // setting and still runs when it is off, so it is excluded here.
-      .filter((el) => el && !el.matches(".answer-input.wrong") && el.closest(".monkey, .monkey-slot, .streak, .confetti, .px, .answer-input"))
+      .filter((el) => el && !el.matches(".answer-input.wrong") && el.closest(".char, .char-slot, .streak, .confetti, .px, .answer-input"))
       .length,
   );
 };
