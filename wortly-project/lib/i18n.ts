@@ -9,6 +9,7 @@ export const UI_UK: Record<string, string> = {
   "Data backup": "Резервне копіювання даних",
   "Language": "Мова",
   "Animations": "Анімації",
+  "Wursti jumps around": "Wursti стрибає по сторінці",
   "English": "Англійська",
   "All types": "Усі типи",
   "All words": "Усі слова",

@@ -103,6 +103,7 @@ Custom words join the word bank and can be practised like built-in ones.
 ## 5. Settings (gear menu)
 - **Language** – English or Українська (Ukrainian)
 - **Animations** – toggle visual effects on/off (also hides Wursti on the page)
+- **Wursti jumps around** – toggle only Wursti sitting on the page (on by default; greyed out while Animations is off; other effects stay as they are)
 - **Show tutorial** – replay the intro and the guided tour
 - **Data safety**
   - **Download backup** – export your progress to a file
@@ -122,7 +123,7 @@ Custom words join the word bank and can be practised like built-in ones.
 - Tap a button, tab, mode, field or word status and he crouches, jumps onto it in one arc and sits on its top edge, kicks his feet twice, then sits still. On a text field he looks down at it. Tapping the button he already sits on gives one short kick. Moving the keyboard focus with Tab moves him too.
 - He never covers text or icons (if there is no free place on a button, he stays where he is), never blocks a tap and moves with the page when you scroll.
 - He is hidden in a session (and back on his spot after it), during the intro and the tour.
-- **Settings → Animations** off (or the device's reduced motion setting) hides him completely.
+- **Settings → Wursti jumps around** off hides only him. **Settings → Animations** off (or the device's reduced motion setting) hides him too, and the item is greyed out then.
 
 ---
 

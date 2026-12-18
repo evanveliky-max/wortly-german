@@ -1646,6 +1646,14 @@ export default function Home() {
       return true;
     }
   });
+  // Separate switch for Wursti jumping around the page (Animations off still hides him too).
+  const [perchOn, setPerchOn] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("wortly-perch-v1") !== "off";
+    } catch {
+      return true;
+    }
+  });
   const proxyRef = useRef<HTMLInputElement>(null);
   // iPhone only opens the keyboard from a tap. Focusing this hidden field inside the tap keeps the
   // keyboard up while the real field mounts, so the answer field can be focused without another tap.
@@ -3204,6 +3212,16 @@ export default function Home() {
               <Check style={{ visibility: animations ? "visible" : "hidden" }} /> Animations
             </DropdownMenuItem>
             <DropdownMenuItem
+              disabled={!animations}
+              onSelect={() => {
+                const next = !perchOn;
+                setPerchOn(next);
+                try { localStorage.setItem("wortly-perch-v1", next ? "on" : "off"); } catch {}
+              }}
+            >
+              <Check style={{ visibility: perchOn ? "visible" : "hidden" }} /> Wursti jumps around
+            </DropdownMenuItem>
+            <DropdownMenuItem
               onSelect={() => {
                 // Start after the menu has closed and returned focus to the gear button.
                 if (sessionOpen) return;
@@ -4450,7 +4468,7 @@ export default function Home() {
       {tutorial === "tour" && !sessionOpen && (
         <TourOverlay t={tr} onStepEnter={enterTourStep} onClose={closeTour} />
       )}
-      <Perch active={PERCH_ENABLED && animations && !sessionOpen && !tutorial} />
+      <Perch active={PERCH_ENABLED && animations && perchOn && !sessionOpen && !tutorial} />
     </LocaleContext.Provider>
   );
 }
