@@ -747,12 +747,7 @@ html.session-short .session-window .separable-sentence{line-height:1.2}
 .session-window .progress-run [data-slot=progress]{width:100%}
 .char-slot{position:absolute;bottom:3px;width:0;height:0;pointer-events:none;transition:left .7s cubic-bezier(.3,.9,.3,1)}
 .char-slot .char{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:block}
-.char.idle .px{animation:char-bob 1.8s ease-in-out infinite}
-.char.run .px{animation:char-run .32s steps(2,end) infinite}
 .char.hop{animation:char-hop .62s cubic-bezier(.3,.7,.4,1) 1}
-.char.hop .px{filter:none}
-@keyframes char-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
-@keyframes char-run{0%{transform:translateY(0)}50%{transform:translateY(-2px)}100%{transform:translateY(0)}}
 @keyframes char-hop{0%{transform:translateX(-50%) translateY(0)}35%{transform:translateX(-50%) translateY(-9px) rotate(-8deg)}60%{transform:translateX(-50%) translateY(-9px) rotate(8deg)}100%{transform:translateX(-50%) translateY(0)}}
 .streak{display:inline-flex;align-items:center;gap:3px;height:26px;margin-right:4px;font-size:13px;font-weight:900;color:var(--ink)}
 .streak b{min-width:10px;font-variant-numeric:tabular-nums;animation:streak-pop .35s cubic-bezier(.3,1.6,.5,1) both}
@@ -961,3 +956,40 @@ html.fx-off .swipe-tag{transition:none}
 @keyframes swipe-demo-add{0%,45%,100%{opacity:0}22%{opacity:.9}}
 @keyframes swipe-demo-skip{0%,45%,90%,100%{opacity:0}67%{opacity:.9}}
 html.fx-off .sort-deck *{animation:none!important;transition:none!important}
+
+/* v20: pixel sausage mascot (Char). Colours and animations are scoped to .char-svg so the short class names cannot leak. */
+.char-svg{display:block;overflow:visible;image-rendering:pixelated}
+.char-svg .o{fill:#3B1706}
+.char-svg .sd{fill:#802E0C}
+.char-svg .sm{fill:#AD4614}
+.char-svg .sb{fill:#D46622}
+.char-svg .sl{fill:#EB8E38}
+.char-svg .sh{fill:#FFC973}
+.char-svg .pk{fill:#FF8FA3}
+.char-svg .tg{fill:#F0546E}
+.char-svg .w{fill:#FFFFFF}
+.char-svg .hf{fill:#CFD8DC}
+.char-svg .hg1{fill:#1D6B29}
+.char-svg .hg2{fill:#2E9439}
+.char-svg .hg3{fill:#52C258}
+.char-svg .hr1{fill:#941B29}
+.char-svg .hr2{fill:#CC2B3E}
+.char-svg .ld1{fill:#2B180F}
+.char-svg .ld2{fill:#4A2C1B}
+.char-svg .ld3{fill:#6E432A}
+.char-svg .ld4{fill:#A67740}
+.char-svg .g{fill:#F2B43B}
+.char-svg .k{fill:#4F2512}
+.char-svg .u{fill:#7E3E1F}
+.char-svg .v{fill:#A85E36}
+.char-svg .char-arm-right,.char-svg .char-hat,.char-svg .char-leg-right{transform-box:fill-box}
+.char{--cs:.7s}
+.char.run{--cs:.35s}
+.char-svg .char-body{animation:char-bounce var(--cs) steps(2) infinite}
+.char-svg .char-arm-right{transform-origin:5% 92%;animation:char-wave calc(var(--cs) * .72) steps(2) infinite}
+.char-svg .char-hat{transform-origin:55% 95%;animation:char-hat-bob var(--cs) steps(2) infinite}
+.char-svg .char-leg-right{transform-origin:45% 0%;animation:char-boot-tap var(--cs) steps(2) infinite}
+@keyframes char-bounce{0%,100%{transform:translate(1px,1px)}50%{transform:translate(1px,-1px)}}
+@keyframes char-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
+@keyframes char-hat-bob{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-6deg)}}
+@keyframes char-boot-tap{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-12deg)}}
