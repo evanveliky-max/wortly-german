@@ -16,7 +16,7 @@ If a section is wrong, fix it. A stale AGENTS.md is worse than none. Mention in 
 
 ## What Wortly is
 
-A German A1 vocabulary trainer (about 696 words, Goethe A1) with an English and Ukrainian UI. It runs fully in the browser; there is no backend. The owner uses it daily on an **iPhone in Chrome**, mainly from GitHub Pages, sometimes inside a Claude artifact.
+A German A1 vocabulary trainer (about 701 words, Goethe A1) with an English and Ukrainian UI. It runs fully in the browser; there is no backend. The owner uses it daily on an **iPhone in Chrome**, mainly from GitHub Pages, sometimes inside a Claude artifact.
 
 ## Stack
 
@@ -75,7 +75,7 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 - **New session = new order (Sort new words):** pressing "Start session" with 0 answered calls `resetSession()` (fresh seed in `wortly-order-seeds-v1`). "Continue" (some answered) keeps the saved order. Other modes are not reshuffled this way (`resetSession` drops the priority sort).
 - **Result:** after Check, Next sits right under the verdict, and the card scrolls to the top of the result.
 - **Refresh known** has its own code path (`refreshIds`, `refreshTotal`, saved snapshots). Always test it separately from the other modes.
-- **Progress and monkey:** the header bar and monkey show overall progress (`sessionProgress`). In very long lists (Sort new words, 696 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The monkey is only drawn when Animations is on (`{animations && ...}` around `.monkey-slot`).
+- **Progress and monkey:** the header bar and monkey show overall progress (`sessionProgress`). In very long lists (Sort new words, 701 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The monkey is only drawn when Animations is on (`{animations && ...}` around `.monkey-slot`).
 - **Debug panel:** open the app with `?debug=1` to see live viewport, header, card scroll and touch-lock numbers. Use it to collect facts from the owner's phone.
 
 ## Constants (one-line rollback switches, top of `app/page.tsx`)
