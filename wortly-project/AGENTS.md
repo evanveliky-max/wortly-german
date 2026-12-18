@@ -9,7 +9,8 @@ This file is part of the code. Update it **in the same change** whenever you:
 - add, move or rename an important file, command, localStorage key or constant;
 - learn something fragile or surprising (a bug cause, an iOS quirk, a trap);
 - make a product decision the owner asked for (add it to "Decisions");
-- add or change tests, build or deploy steps.
+- add or change tests, build or deploy steps;
+- add, remove or change a user-visible feature, screen, mode, drill, filter, setting or button (update `FEATURES.md` too, see below).
 
 If a section is wrong, fix it. A stale AGENTS.md is worse than none. Mention in your report what you changed here.
 
@@ -38,6 +39,7 @@ A German A1 vocabulary trainer (about 696 words, Goethe A1) with an English and 
 | `persist.ts` | Mirrors `wortly-*` localStorage keys to the Claude artifact database when running inside Claude. |
 | `index.html`, `main.tsx` | Entry. The viewport meta includes `interactive-widget=resizes-content`. Keep it. |
 | `README.md` | Deploy and run instructions for humans. |
+| `FEATURES.md` | Product feature guide: every screen, mode, drill, filter and setting, as the user sees it. **Keep it up to date with every user-visible change** (same change, same commit). |
 
 ## Commands
 
@@ -141,7 +143,8 @@ npm run test:all    # both
 1. `npx vite build` succeeds.
 2. `npm run test:all` passes (layout tests cover 332 px and 700 px window heights).
 3. Only the requested areas changed.
-4. The report says what was verified, what was not, and what changed in this file.
+4. `FEATURES.md` matches the app if anything user-visible changed.
+5. The report says what was verified, what was not, and what changed in this file and in `FEATURES.md`.
 
 ## Decisions (do not undo without asking)
 

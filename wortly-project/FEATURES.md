@@ -1,0 +1,122 @@
+# Wortly – Feature Guide
+
+Wortly is a Goethe A1 German vocabulary trainer that runs entirely in the browser (mobile-first). It ships with **701 words** and tracks your progress per word. The interface is available in **English** and **Українська**.
+
+## App layout
+
+The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **settings** (gear) menu and a **+** button to add your own words. Below it, three main tabs:
+
+| Tab | Purpose |
+| --- | --- |
+| **Practice** | Learn and drill words |
+| **Refresh known** | Review words you've already marked as known |
+| **Word bank** | Browse, search, filter, edit and see stats |
+
+---
+
+## 1. Practice
+
+### Filters
+- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (701), Everyday actions (85), Everyday communication (249), Grammar helpers (18), Modal verbs (7), People (40), Home, and more.
+- **Status picker** – appears for Smart mix and drills; choose which words to practice: **Learning**, **Needs practice**, or **Known**.
+
+### Modes
+Three mode buttons sit under the filters:
+
+#### Sort new words
+- Shows only words you haven't sorted yet (e.g. "494 words") with a progress bar and counter (e.g. 485 / 494).
+- **Continue** resumes where you left off.
+- Words are presented as a swipeable card deck in random order each session, so you decide whether you know each word or need to practice it.
+
+#### Smart mix
+- A session built from the words matching the selected status (e.g. "Needs practice – 23 words").
+- **Start session** begins; when finished you get a **Session complete** screen with **Practice this list again**.
+
+#### More drills
+A menu ("Choose a drill") with focused exercises:
+- **Meaning** – German ↔ English meaning
+- **Recall** – recall the word
+- **Noun forms** – pick the article (**der / die / das**) and type the plural form
+- **Conjugation** – verb conjugation
+- **Past tense** – past-tense forms
+- **Separable verbs** – separable-verb practice
+
+### In-session screen
+- Close (**✕**) button, a progress bar with a pixel character walking along it, a streak flame, and a counter (e.g. 0 / 23).
+- Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
+- Answers are checked automatically; the app includes pixel-art effects and a streak indicator for motivation (animations can be turned off in settings).
+
+---
+
+## 2. Refresh known
+Reviews words you've already learned (e.g. "237 words") so they don't fade from memory. Supports the category filter and a **Start session** button.
+
+---
+
+## 3. Word bank
+
+A full browsable list of all vocabulary.
+
+### Browse & filter
+- **Category** dropdown ("Choose a word group").
+- **Search** by word, meaning, or example sentence.
+- **Status filter** (All statuses) and **Type filter** (All types, e.g. noun, verb, pronoun).
+- **Accuracy** filter to find words by how well you answer them.
+- **Copy list** – copies the currently filtered words (e.g. "Copy list (701)") to the clipboard.
+
+### Overall learning stats
+A progress card showing:
+- Studied count (e.g. 278 / 701) with a progress bar
+- **Known**, **Learning**, **Needs practice**, **New** counts
+- Total **answers** and overall **accuracy** (%)
+- **View history** button for past activity
+
+### Word cards
+Each word is a card with:
+- Word type badge (e.g. Pronoun), the German word, and English meaning
+- A **speaker** button to hear the pronunciation
+- An **edit** (pencil) button
+- Collapsible **Learning help** (memory tip / hint)
+- Stats: **attempts**, **mistakes**, **accuracy %**
+- A status chip (New / Learning / Needs practice / Known) you can tap to change manually
+
+### Edit word
+Opens a form to update:
+- **Status**, **Word type**
+- **German** word and **English meaning**
+- **Hint** (optional) – shown before you answer
+- **Memory tip** (optional) – shown as help, e.g. "ihr (nom.)"
+
+---
+
+## 4. Add your own word (+)
+Add any noun, verb, phrase, or other word you need:
+- **Word type** (Noun, verb, etc.)
+- **Article** (der / die / das, for nouns)
+- **German** word, **Plural** (for nouns), **English meaning**
+- **Hint** (optional) and **Memory tip** (optional), e.g. "an + fangen → starts separately"
+
+Custom words join the word bank and can be practised like built-in ones.
+
+---
+
+## 5. Settings (gear menu)
+- **Language** – English or Українська (Ukrainian)
+- **Animations** – toggle visual effects on/off
+- **Data safety**
+  - **Download backup** – export your progress to a file
+  - **Restore backup** – import a previously saved backup
+
+---
+
+## Word statuses
+
+| Status | Meaning |
+| --- | --- |
+| **New** | Not sorted/studied yet |
+| **Learning** | Currently being learned |
+| **Needs practice** | You struggled with it; prioritised in Smart mix |
+| **Known** | You know it; reviewed in Refresh known |
+
+## Data & privacy
+All progress, custom words, and language preference are stored locally in the browser (`localStorage`). Nothing is sent to a server, and progress is not shared across devices — use **Download backup / Restore backup** to move it.
