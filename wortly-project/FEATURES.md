@@ -1,6 +1,6 @@
 # Wortly – Feature Guide
 
-Wortly is a Goethe A1 German vocabulary trainer that runs entirely in the browser (mobile-first). It ships with **701 words** and tracks your progress per word. The interface is available in **English** and **Українська**.
+Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **696 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
 
 ## App layout
 
