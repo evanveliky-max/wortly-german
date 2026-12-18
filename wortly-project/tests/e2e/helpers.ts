@@ -65,10 +65,10 @@ export async function answerAndCheck(page: Page) {
   await waitForScrollEnd(page);
 }
 
-// Horizontal position of the monkey inside its progress bar, in px.
-export async function monkeyLeft(page: Page): Promise<number> {
+// Horizontal position of the char inside its progress bar, in px.
+export async function charLeft(page: Page): Promise<number> {
   return page.evaluate(() => {
-    const slot = document.querySelector(".monkey-slot")!.getBoundingClientRect();
+    const slot = document.querySelector(".char-slot")!.getBoundingClientRect();
     const bar = document.querySelector(".progress-run")!.getBoundingClientRect();
     return Math.round(slot.left - bar.left);
   });
