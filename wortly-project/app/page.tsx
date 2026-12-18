@@ -3449,7 +3449,7 @@ export default function Home() {
                       )}
                     </div>
                     <div className="session-progress-actions">
-                      <StreakFire streak={streak} broke={streakBroke} />
+                      {resolved !== "learn" && <StreakFire streak={streak} broke={streakBroke} />}
                       <strong>
                         <span key={sessionCompleted} className="tick">{sessionCompleted}</span> / {sessionTotal}
                       </strong>
