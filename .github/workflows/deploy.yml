@@ -1,8 +1,7 @@
 name: Deploy Wortly to GitHub Pages
 
+# Manual only: run it from the Actions tab (Run workflow) when you want to publish.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
