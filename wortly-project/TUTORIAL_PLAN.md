@@ -1,6 +1,6 @@
 # Tutorial and intro: implementation plan
 
-Status: **draft, waiting for the owner's approval** (AGENTS.md rule 3: plan first, code after OK).
+Status: **plan approved, decisions recorded in section 6. Implementation not started** (owner asked to wait).
 
 Goal: a first-run **intro screen** where the mascot explains what Wortly is (flash cards for Goethe A1 German), then an optional **guided tour**: the mascot jumps next to each mode and major feature and explains it in a speech bubble. The tour can be replayed from **Settings**.
 
@@ -16,8 +16,8 @@ These come from reading the code and AGENTS.md. Each one is a recommendation; th
    - the mascot is **still** while the user reads: no idle bobbing, no blinking, no looping;
    - **no typewriter effect** on the bubble text (it pulls the eye and slows reading). The bubble pops in, the text is there at once;
    - **Animations off / reduced motion:** the mascot and bubble just appear at the new spot, no jump.
-3. **The tour does not start a real session.** A real session changes progress, opens the keyboard on iPhone and uses the fragile session window. The tour stays on the main screens and *explains* what happens inside a session (swipe, Check, streak, progress bar). Optional phase 5 adds one-time tips inside real sessions later.
-4. **Existing users should not be blocked by the intro.** Users who already have progress get a single small mascot bubble ("New: a quick tour of Wortly. Show me / No thanks") instead of the full-screen intro. New users get the full intro. (Question 2 below.)
+3. **The tour does not start a real session.** A real session changes progress, opens the keyboard on iPhone and uses the fragile session window. The tour stays on the main screens and *explains* what happens inside a session (swipe, Check, streak, progress bar). One-time tips inside real sessions are postponed ("maybe later").
+4. **Existing users** get the same full intro as new users, once, with Skip always visible (owner's decision).
 5. **The tour must not depend on your SVGs to start.** Until the poses arrive, the tutorial uses the existing pixel sausage (`Char`, front view). Each pose then replaces the fallback one by one.
 6. **Tests:** every existing e2e test starts with empty localStorage, so the new intro would cover the app and break about 46 tests. Step 1.3 fixes this up front (tests mark the tutorial as done unless a test asks for it).
 7. **Settings:** "Show tutorial" is an **action** item in the gear menu, not a toggle, so it does not break rule 4 (no new Settings toggles).
@@ -32,10 +32,10 @@ Each step is one small commit; tests stay green after each.
 
 ### 1.1 Tutorial state module (`lib/tutorial.ts`)
 - New localStorage key **`wortly-tutorial-v1`**, value `{"version":1,"status":"done"|"skipped","at":"<ISO date>"}`.
-- Pure functions: `readTutorialState(storage)`, `writeTutorialState(storage, status)`, `tutorialEntry(state, hasProgress) -> "intro" | "offer" | "none"`.
+- Pure functions: `readTutorialState(storage)`, `writeTutorialState(storage, status)`, `tutorialEntry(state) -> "intro" | "none"` (everyone without a saved state, new or existing user, gets the intro once).
 - The `version` field lets a future "what's new" mini tour show once per new feature.
 - **Not** added to `DATA_KEYS` (same as `wortly-locale` and `wortly-fx-v1`), so `storage-keys.test.ts` stays as it is and restoring a backup does not replay the tour.
-- Done when: `tests/unit/tutorial.test.ts` covers new user, existing user, skipped, done, corrupted value, storage that throws (private mode).
+- Done when: `tests/unit/tutorial.test.ts` covers no state, skipped, done, corrupted value, storage that throws (private mode).
 
 ### 1.2 Step definitions (`lib/tutorial-steps.ts`)
 - One array of steps, data only:
@@ -89,13 +89,13 @@ Each step is one small commit; tests stay green after each.
 
 ### 3.1 Intro screen (`components/tutorial/IntroScreen.tsx`)
 - Full-screen, above the app. Mascot (pose `wave`) with the bubble:
-  - **Hallo! I'm {name}.** Wortly helps you learn the words for the **Goethe A1** German exam with **flash cards**.
+  - **Hallo! I'm Wursti.** Wortly helps you learn the words for the **Goethe A1** German exam with **flash cards**.
   - About **700 words**, and you can add your own.
   - It remembers which words you know and brings back the ones you miss.
 - Second card (pose `card`): **How it works**: 1. Sort new words. 2. Practice them. 3. Refresh what you know.
 - EN / UK switch at the top (uses the existing `changeLocale`).
 - Buttons: **Show me around** (starts the tour) and **Skip, I'll explore** (writes `skipped`).
-- Optional (question 5): the mascot says "Hallo!" out loud with the existing German speech (`playGerman`) on the first tap.
+- Wursti says "Hallo!" out loud with the existing German speech (`playGerman`). Browsers block sound before the first tap, so it plays on the first tap on the intro (for example the language switch or Show me around), not on page load.
 
 ### 3.2 Tour overlay (`components/tutorial/TourOverlay.tsx`)
 - Rendered in a portal on `document.body`, `role="dialog"`, `aria-modal="true"`.
@@ -107,7 +107,7 @@ Each step is one small commit; tests stay green after each.
 - Keyboard: Right/Enter = Next, Left = Back, Esc = Skip. Focus moves to Next on each step and returns to where it was when the tour ends.
 
 ### 3.3 Wiring in `app/page.tsx` (kept small)
-- State: `tutorial: "intro" | "tour" | "offer" | null`, set once on load from `tutorialEntry(...)` (after `ready`, so progress is known).
+- State: `tutorial: "intro" | "tour" | null`, set once on load from `tutorialEntry(...)` (after `ready`, so progress is known).
 - `onStepEnter(step)` calls the existing `setTab` / `chooseMode`.
 - On start, remember the user's tab and mode; on Skip or Finish, put them back (except "Sort my first words", which selects Sort new words).
 - The tour never runs while a session is open.
@@ -116,8 +116,8 @@ Each step is one small commit; tests stay green after each.
 - New gear-menu item **Show tutorial** (icon `GraduationCap` or `HelpCircle`), placed above "Data safety".
 - Opens the intro screen again. Starts on the next animation frame after the menu closes (Radix returns focus to the gear button when the menu closes; starting in the same frame would fight it).
 
-### 3.5 Existing-user offer
-- If `tutorialEntry` returns `offer`: a small mascot bubble in the bottom corner, once: "New: a quick tour of Wortly." with **Show me** / **No thanks**. Either choice writes the state; it never comes back.
+### 3.5 Existing users
+- No separate offer: existing users see the same full intro once. **Skip** is visible on the intro and on every tour step. Their progress is not touched either way.
 
 ### 3.6 Ukrainian
 - Every new string goes into `UI_UK` (rule 6). The tutorial components get `locale` as a prop and translate with `localizeText` (moved or exported from page.tsx), because `localizeNode` does not reach inside child components.
@@ -154,7 +154,7 @@ Tone: short sentences, one idea per bubble, at most about 30 words, so it fits a
 - Full tour at 332 px and 700 px: every step's target is visible inside the spotlight, the bubble is fully on screen and does not cover the target.
 - Back and Esc work; focus lands on Next.
 - Settings, Show tutorial replays it.
-- Existing user (progress in storage) sees only the small offer.
+- Existing user (progress in storage) sees the full intro once, can Skip, and progress is unchanged.
 - **Progress unchanged:** `wortly-progress-v4` is identical before and after the tour.
 - Tab and mode are restored after Skip; "Sort my first words" selects Sort new words.
 - Animations off: no `tut-jump` animation runs.
@@ -171,13 +171,13 @@ Tone: short sentences, one idea per bubble, at most about 30 words, so it fits a
 
 ---
 
-## 6. Open questions for the owner
+## 6. Owner's decisions (2026-12-18)
 
-1. **Mascot name?** Suggestions: *Wursti*, *Bruno Bratwurst*, *Herr Wurst*. Or no name.
-2. **Existing users:** small one-time offer (recommended), full intro, or nothing?
-3. **Tips inside real sessions** (phase 5, later): first time each mode opens, one short bubble at the top ("Swipe right to learn"). Useful, but it touches the fragile session window and the iPhone keyboard. Do it later as a separate step, or skip?
-4. **EN / UK switch on the intro screen:** yes?
-5. **Mascot says "Hallo!" out loud** on the intro (existing German speech)? Off by default is also fine.
+1. Mascot name: **Wursti**.
+2. Existing users: **full intro**, with the ability to skip.
+3. Tips inside real sessions: **maybe later**, not part of this work.
+4. EN / UK switch on the intro screen: **yes**.
+5. Wursti says "Hallo!" out loud on the intro: **yes** (on the first tap, see 3.1).
 
 ---
 
@@ -221,9 +221,9 @@ Tone: short sentences, one idea per bubble, at most about 30 words, so it fits a
 9. 3.2 tour overlay (spotlight + placement)
 10. 3.3 wiring in page.tsx, tab/mode switch and restore
 11. 3.4 Settings "Show tutorial"
-12. 3.5 existing-user offer
+12. 3.5 existing users: check the intro shows once and Skip works with real progress loaded
 13. 3.6 Ukrainian pass
 14. 5.1 e2e tests
 15. 5.2 FEATURES.md and AGENTS.md
 16. Drop in the SVG poses (any time after step 5; one commit per batch)
-17. Phase 5 (optional, after your decision): in-session first-time tips
+17. Later, maybe: in-session first-time tips (postponed by the owner)
