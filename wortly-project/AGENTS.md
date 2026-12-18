@@ -31,7 +31,7 @@ A German A1 vocabulary trainer (about 696 built-in words, Goethe A1) with an Eng
 | `app/page.tsx` | Almost the whole app (6000+ lines): state, practice logic, session window, all screens, Ukrainian strings (`UI_UK`, `UK_MEANINGS`). |
 | `app/globals.css` | All styles. Newer rules are appended in versioned blocks (`/* v5 */` ... `/* v14 */`) that override older ones. |
 | `app/word-data.ts`, `app/verb-forms.ts`, `app/separable-prompts.ts` | Vocabulary and grammar data. |
-| `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Monkey`, `Confetti`. |
+| `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Monkey` (now drawn as a sausage with legs; the name and `.monkey` classes were kept so tests and CSS stay valid), `Confetti`. |
 | `lib/answers.ts` | Answer checking: `clean`, `matchesGerman`, `matchesMeaning`, `matchesPlural`, `matchesConjugation`, `ENGLISH_EQUIVALENTS`. Pure functions, unit tested. |
 | `lib/locale.ts`, `lib/backup.ts` | `browserLocale`; backup format (`DATA_KEYS`, `isBackupPayload`). Unit tested. |
 | `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |

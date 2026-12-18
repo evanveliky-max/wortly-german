@@ -49,10 +49,10 @@ function PixelArt({
 
 const FIRE: Frame[] = [["....R.......", "....RR..R...", "...RRR..RR..", "...RROR.RR..", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], ["...R........", "...RR.......", "..RRR..R....", "..RROR.RR...", "..RROORRRR..", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], [".......R....", "....R..RR...", "....RR.RR...", "...RROORRR..", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], [".....R......", "....RRR.....", "...RRRR.R...", "..RRROORR...", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."]];
 const FIRE_PALETTE = {"R": "#d62d20", "O": "#ff7a1a", "Y": "#ffc933", "W": "#fff2a8"};
-const MONKEY_A: Frame = ["....BBBB....", "..BBBBBBBB..", ".BTTBBBBTTB.", ".BTTTTTTTTB.", "..BTETTETB..", "..BTTTTTTB..", "...BTDDTB...", "....BBBB....", "..BBBBBBBB..", ".BBBBBBBBBB.", ".BB.BBBB.BB.", ".BB.BBBB.BB.", "....B..B....", "...BB..BB..."];
-const MONKEY_B: Frame = ["....BBBB....", "..BBBBBBBB..", ".BTTBBBBTTB.", ".BTTTTTTTTB.", "..BTETTETB..", "..BTTTTTTB..", "...BTDDTB...", "....BBBB....", "..BBBBBBBB..", ".BBBBBBBBBB.", ".BB.BBBB.BB.", ".BB.BBBB.BB.", "...B....B...", "..BB....BB.."];
-const MONKEY_HOP: Frame = ["....BBBB....", "..BBBBBBBB..", ".BTTBBBBTTB.", ".BTTTTTTTTB.", "..BTETTETB..", "..BTTTTTTB..", "...BTDDTB...", "....BBBB....", "B..BBBBBB..B", "BB.BBBBBB.BB", "BB.BBBBBB.BB", ".B.BBBBBB.B.", "...BB..BB...", "...B....B..."];
-const MONKEY_PALETTE = {"B": "#8a5528", "T": "#efc995", "D": "#5a3516", "E": "#1d1a17"};
+const MONKEY_A: Frame = ["....DDDD....", "..DDSSSSDD..", "..DSHHSSSD..", "..DSHSSSSD..", "..DSESSESD..", "..DSSSSSSD..", "..DSSDDSSD..", "..DSSSSSSD..", "..DSSSSSSD..", "..DDSSSSDD..", "....DDDD....", "...D....D...", "...D....D...", "..DD....DD.."];
+const MONKEY_B: Frame = ["....DDDD....", "..DDSSSSDD..", "..DSHHSSSD..", "..DSHSSSSD..", "..DSESSESD..", "..DSSSSSSD..", "..DSSDDSSD..", "..DSSSSSSD..", "..DSSSSSSD..", "..DDSSSSDD..", "....DDDD....", "....D..D....", "....D..D....", "...DD..DD..."];
+const MONKEY_HOP: Frame = ["....DDDD....", "..DDSSSSDD..", "..DSHHSSSD..", "D.DSHSSSSD.D", "DDDSESSESDDD", "..DSSSSSSD..", "..DSSDDSSD..", "..DSSSSSSD..", "..DSSSSSSD..", "..DDSSSSDD..", "....DDDD....", "...DD..DD...", "...D....D...", "...DD..DD..."];
+const MONKEY_PALETTE = {"S": "#c9573a", "H": "#e8866a", "D": "#7a2a1c", "E": "#1d1a17"};
 
 /** Pixel flame that grows with the current streak of perfect answers. */
 export function StreakFire({ streak, broke }: { streak: number; broke: boolean }) {
@@ -72,7 +72,7 @@ export function StreakFire({ streak, broke }: { streak: number; broke: boolean }
   );
 }
 
-/** Pixel monkey: runs while the bar moves, hops on a perfect answer, celebrates at the end. */
+/** Pixel sausage with legs (still named Monkey in code): runs while the bar moves, hops on a perfect answer, celebrates at the end. */
 export function Monkey({
   pose,
   px = 2,
