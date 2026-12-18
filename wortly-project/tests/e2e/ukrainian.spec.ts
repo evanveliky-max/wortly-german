@@ -79,14 +79,10 @@ test("Ukrainian interface: no English labels on the main screens and in a sessio
   console.log(report);
 });
 
-// The English interface has no points labels (decision in AGENTS.md). In Ukrainian, the Check button of
-// the typing modes other than Meaning still says "Перевірити · до 2 балів" ("Check · up to 2 points"),
-// because lib/i18n.ts defines "Check" twice and the later entry wins. Owner decides the fix.
+// No points labels on the Check button in any mode, in English or Ukrainian (decision in AGENTS.md).
 const MODE_ITEMS = ["Meaning", "Recall", "Noun forms", "Conjugation", "Past tense", "Separable verbs"];
 for (const [index, name] of MODE_ITEMS.entries()) {
-  // Meaning is fine (it uses another key); the other five fail today, so they are fixme until the owner decides.
-  const run = index === 0 ? test : test.fixme;
-  run(`Ukrainian Check button has no points label: ${name}`, async ({ page }) => {
+  test(`Ukrainian Check button has no points label: ${name}`, async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem("wortly-locale", "uk");
       localStorage.setItem("wortly-locale-user-selected", "uk");

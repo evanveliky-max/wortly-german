@@ -12,7 +12,6 @@ test.describe("progress bar and monkey move in every mode", () => {
     const bar = () => page.locator(".session-header [data-slot=progress-indicator]").getAttribute("style");
     const startBar = await bar();
     for (let i = 1; i <= 3; i++) {
-      await page.getByRole("button", { name: "Reveal German" }).click();
       await page.getByRole("button", { name: "Add to learning" }).click();
       await expect(counter(page)).toHaveText(new RegExp(`^${i} /`));
     }

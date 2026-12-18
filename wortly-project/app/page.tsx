@@ -18,6 +18,7 @@ import {
 } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   Brain,
   Clock3,
@@ -42,7 +43,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -167,6 +168,8 @@ const EMPTY_SESSION_SCORE: SessionScore = {
 // AUTO_KEYBOARD: keep the phone keyboard open from question to question.
 const COMPACT_ON_PHONES = true;
 const AUTO_KEYBOARD = true;
+// Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
+const SWIPE_COMMIT_PX = 90;
 const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
 const sessionProgressLabel: Record<Mode, string> = {
   learn: "Sort new words progress",
@@ -2111,6 +2114,15 @@ export default function Home() {
   const separablePrompt = question ? SEPARABLE_PROMPTS[question.german] : undefined;
   const separableReady = Boolean(separableVerb.trim() && separablePrefix.trim());
   const questionTip = question ? memoryTip(question, tips) : "";
+  const nextQuestion = focusedQueue[1];
+  const afterNextQuestion = focusedQueue[2];
+  // When a Sort new words session opens, its top card nudges right and left once: a swipe hint.
+  const [swipeDemoFor, setSwipeDemoFor] = useState<string | null>(null);
+  useEffect(() => {
+    setSwipeDemoFor(sessionOpen && mode === "learn" ? questionToken ?? null : null);
+    // Only on opening; questionToken is read at that moment on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionOpen, mode]);
   const questionHint = question ? (hints[question.id] || "").trim() : "";
   // Modes with a text field: the on-screen keyboard covers the bottom of the window (seen on iPhone),
   // so their buttons sit right under the field instead of in the pinned footer.
@@ -2619,8 +2631,114 @@ export default function Home() {
       }, 150);
     };
   const advance = withExit(advanceNow);
-  const addLearning = withExit(addLearningNow);
   const skip = withExit(skipNow);
+  // Sort new words: a deck of cards. Drag the top card right to add the word to learning,
+  // left to skip it; the buttons fly the card the same way. The next card waits underneath
+  // and grows into place as the top one moves (CSS var --p on .sort-deck, 0..1).
+  // Vertical drags are left to the card's own scrolling.
+  const swipeRef = useRef<{
+    id: number; x: number; y: number; active: boolean; lastX: number; lastT: number; vx: number;
+  } | null>(null);
+  const deckOf = (card: HTMLElement) => card.closest<HTMLElement>(".sort-deck");
+  const setSwipeOffset = (card: HTMLElement, dx: number) => {
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    const strength = Math.min(1, Math.abs(dx) / SWIPE_COMMIT_PX);
+    card.style.setProperty("--swipe-add", String(dx > 0 ? strength : 0));
+    card.style.setProperty("--swipe-skip", String(dx < 0 ? strength : 0));
+    deckOf(card)?.style.setProperty("--p", String(strength));
+  };
+  const resetSwipe = (card: HTMLElement) => {
+    const deck = deckOf(card);
+    deck?.classList.remove("dragging");
+    card.style.transition = "transform .25s cubic-bezier(.2,.9,.3,1.2)";
+    card.style.transform = "";
+    card.style.setProperty("--swipe-add", "0");
+    card.style.setProperty("--swipe-skip", "0");
+    deck?.style.setProperty("--p", "0");
+    window.setTimeout(() => {
+      card.style.transition = "";
+      card.classList.remove("swiping");
+    }, 260);
+  };
+  const flyCard = (dir: "right" | "left", card?: HTMLElement | null) => {
+    if (exitingRef.current) return;
+    const act = dir === "right" ? addLearningNow : skipNow;
+    card ??= document.querySelector<HTMLElement>(".session-window .sort-deck > .practice-card.swipeable");
+    const deck = card ? deckOf(card) : null;
+    if (!animations || !card || !deck) {
+      act();
+      return;
+    }
+    exitingRef.current = true;
+    deck.classList.remove("dragging");
+    card.classList.add("swiping", "flying");
+    const sign = dir === "right" ? 1 : -1;
+    card.style.transition = "transform .24s ease-in, opacity .24s ease-in";
+    card.style.transform = `translateX(${sign * Math.max(window.innerWidth, 480)}px) rotate(${sign * 18}deg)`;
+    card.style.opacity = "0";
+    card.style.setProperty(dir === "right" ? "--swipe-add" : "--swipe-skip", "1");
+    deck.style.setProperty("--p", "1");
+    window.setTimeout(() => {
+      exitingRef.current = false;
+      // Swap the cards in this same frame: the old "next" card is already full size,
+      // so the new top card appears exactly where it was.
+      flushSync(act);
+      deck.style.setProperty("--p", "0");
+    }, 240);
+  };
+  const swipeHandlers = {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (exitingRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+      swipeRef.current = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, active: false,
+        lastX: e.clientX, lastT: e.timeStamp, vx: 0,
+      };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      const s = swipeRef.current;
+      if (!s || s.id !== e.pointerId) return;
+      const card = e.currentTarget;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      if (!s.active) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          swipeRef.current = null;
+          return;
+        }
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        s.active = true;
+        card.classList.add("swiping");
+        card.style.transition = "";
+        deckOf(card)?.classList.add("dragging");
+        try {
+          card.setPointerCapture(e.pointerId);
+        } catch {}
+      }
+      const dt = e.timeStamp - s.lastT;
+      if (dt > 0) s.vx = 0.7 * ((e.clientX - s.lastX) / dt) + 0.3 * s.vx;
+      s.lastX = e.clientX;
+      s.lastT = e.timeStamp;
+      setSwipeOffset(card, dx);
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+      const s = swipeRef.current;
+      if (!s || s.id !== e.pointerId) return;
+      swipeRef.current = null;
+      if (!s.active) return;
+      const card = e.currentTarget;
+      const dx = e.clientX - s.x;
+      // A far drag, or a quick flick in one direction, counts as a swipe.
+      const flick = Math.abs(s.vx) > 0.6 && Math.abs(dx) > 30 && Math.sign(s.vx) === Math.sign(dx);
+      if (Math.abs(dx) >= SWIPE_COMMIT_PX || flick) flyCard(dx > 0 ? "right" : "left", card);
+      else resetSwipe(card);
+    },
+    onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
+      const s = swipeRef.current;
+      if (!s || s.id !== e.pointerId) return;
+      swipeRef.current = null;
+      if (s.active) resetSwipe(e.currentTarget);
+    },
+  };
   const speak = (w: VocabWord) => playWord(w);
   const downloadBackup = async () => {
     const filename = `wortly-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -3294,7 +3412,12 @@ export default function Home() {
                       </small>
                     </div>
                   )}
-                  <Button className="primary-action" onClick={() => { holdKeyboard(); setSessionOpen(true); }}>
+                  <Button className="primary-action" onClick={() => {
+                    // A fresh Sort new words session gets a fresh random order; "Continue" keeps the saved one.
+                    if (mode === "learn" && sessionCompleted === 0) resetSession();
+                    holdKeyboard();
+                    setSessionOpen(true);
+                  }}>
                     <Play size={18} />
                     {sessionCompleted > 0 ? "Continue" : "Start session"}
                   </Button>
@@ -3326,7 +3449,7 @@ export default function Home() {
                       )}
                     </div>
                     <div className="session-progress-actions">
-                      <StreakFire streak={streak} broke={streakBroke} />
+                      {resolved !== "learn" && <StreakFire streak={streak} broke={streakBroke} />}
                       <strong>
                         <span key={sessionCompleted} className="tick">{sessionCompleted}</span> / {sessionTotal}
                       </strong>
@@ -3373,83 +3496,36 @@ export default function Home() {
                     </div>
                   </div>
                   </div>
+                <div className={resolved === "learn" ? "sort-deck" : "deck-plain"}>
                 <div
-                  className="practice-card"
+                  className={`practice-card${resolved === "learn" ? " swipeable" : ""}${resolved === "learn" && swipeDemoFor === question.id ? " swipe-demo" : ""}`}
                   key={`${question.id}:${resolved}`}
                   onMouseDown={keepFocusDown}
                   onClick={keepFieldFocus}
+                  {...(resolved === "learn" ? swipeHandlers : {})}
+                  onAnimationEnd={(e) => {
+                    if (e.animationName === "swipe-demo") setSwipeDemoFor(null);
+                  }}
                 >
                   <WordStats progress={progress[question.id]} />
                   <div className="session-spacer" aria-hidden="true" />
                   {resolved === "learn" ? (
                     <>
-                      <span className="eyebrow">What does this mean?</span>
-                      <h1>{question.meaning}</h1>
-                      {!revealed && questionHint && (
-                        <p className="hint-box">
-                          <Lightbulb size={14} />
-                          <span><b>Hint</b> {questionHint}</span>
-                        </p>
-                      )}
-                      {!revealed ? (
-                        <SessionFooter>
-                        <Button
-                          className="primary-action"
-                          onClick={() => {
-                            setRevealed(true);
-                            requestAnimationFrame(() => {
-                              if (document.querySelector(".session-window")) return;
-                              document
-                                .querySelector("[data-reveal]")
-                                ?.scrollIntoView({
-                                  behavior: "smooth",
-                                  block: "nearest",
-                                });
-                            });
-                          }}
-                        >
-                          <Eye size={18} />
-                          Reveal German
+                      <span className="swipe-tag swipe-tag-add" aria-hidden="true">Add to learning</span>
+                      <span className="swipe-tag swipe-tag-skip" aria-hidden="true">Skip</span>
+                      <SortWordBody word={question} tip={questionTip} onSpeak={() => speak(question)} />
+                      <SessionFooter>
+                      <div className="card-actions sort-actions">
+                        <Button variant="outline" onClick={() => flyCard("left")}>
+                          <ArrowLeft size={16} />
+                          Skip
                         </Button>
-                        </SessionFooter>
-                      ) : (
-                        <div data-reveal className="reveal-panel">
-                          <WordTitle word={question} onSpeak={() => speak(question)} />
-                          {question.kind === "noun" && (
-                            <div className="plural-with-audio">
-                              <p>
-                                Plural: <b>{pluralText(question)}</b>
-                              </p>
-                              {hasPlural(question) && (
-                                <PluralSpeechButton word={question} />
-                              )}
-                            </div>
-                          )}
-                          {hasConjugation(question) && (
-                            <ConjugationSummary word={question} />
-                          )}
-                          {question.example && (
-                            <blockquote>{question.example}</blockquote>
-                          )}
-                          {questionTip && (
-                            <p className="reveal-tip">
-                              <Lightbulb size={14} />
-                              <span>{questionTip}</span>
-                            </p>
-                          )}
-                          <SessionFooter>
-                          <div className="card-actions">
-                            <Button onClick={addLearning}>
-                              <BookOpen size={16} />
-                              Add to learning
-                            </Button>
-                            <Button variant="outline" onClick={skip}>
-                              Skip
-                            </Button>
-                          </div>
-                          </SessionFooter>
-                        </div>
-                      )}
+                        <Button onClick={() => flyCard("right")}>
+                          Add to learning
+                          <ArrowRight size={16} />
+                        </Button>
+                      </div>
+                      </SessionFooter>
                     </>
                   ) : resolved === "meaning" ? (
                     <>
@@ -3884,6 +3960,16 @@ export default function Home() {
                       )}
                     </>
                   )}
+                </div>
+                {/* Cards under the top one come after it in the DOM, so ".session-window .practice-card" still finds the top card first. */}
+                {resolved === "learn" && nextQuestion && (
+                  <div className="practice-card deck-card deck-next" key={`next:${nextQuestion.id}`} aria-hidden="true" inert>
+                    <SortWordBody word={nextQuestion} tip={memoryTip(nextQuestion, tips)} onSpeak={() => {}} />
+                  </div>
+                )}
+                {resolved === "learn" && afterNextQuestion && (
+                  <div className="practice-card deck-card deck-third" key={`third:${afterNextQuestion.id}`} aria-hidden="true" inert />
+                )}
                 </div>
                 </>
               ) : sessionOpen && showComplete && mode === "refresh" ? (
@@ -4458,6 +4544,33 @@ const WordBankCard = memo(function WordBankCard({
     </article>
   ), locale);
 });
+// Content of a Sort new words card; also drawn on the next card waiting underneath (inert there).
+function SortWordBody({ word, tip, onSpeak }: { word: VocabWord; tip: string; onSpeak?: () => void }) {
+  const locale = useContext(LocaleContext);
+  return localizeNode((
+    <div className="sort-card">
+      <span className="eyebrow">New word</span>
+      <WordTitle word={word} onSpeak={onSpeak} />
+      <p className="sort-meaning">{meaningForLocale(word.meaning, locale)}</p>
+      {word.kind === "noun" && (
+        <div className="plural-with-audio">
+          <p>
+            Plural: <b>{pluralText(word)}</b>
+          </p>
+          {hasPlural(word) && <PluralSpeechButton word={word} />}
+        </div>
+      )}
+      {hasConjugation(word) && <ConjugationSummary word={word} />}
+      {word.example && <blockquote>{word.example}</blockquote>}
+      {tip && (
+        <p className="reveal-tip">
+          <Lightbulb size={14} />
+          <span>{tip}</span>
+        </p>
+      )}
+    </div>
+  ), locale);
+}
 function WordTitle({ word, onSpeak }: { word: VocabWord; onSpeak?: () => void }) {
   return (
     <h2

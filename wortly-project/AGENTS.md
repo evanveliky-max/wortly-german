@@ -65,9 +65,12 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 - **Session window:** when a session is open, `.trainer` gets `session-window` (position fixed, height `var(--vvh)`, top `var(--vvt)` from `visualViewport`). `<html>` gets `session-lock` (page scroll locked). The viewport effect also follows the keyboard every frame for about 0.7 s after focus changes.
 - **Compact mode:** `<html>` gets `session-short` on phones (`COMPACT_ON_PHONES`) or when the visible height is small.
 - **Inline actions:** text-input modes (`TEXT_MODES`: meaning, recall, forms, conjugation, past, separable) render Check/Skip directly under the inputs (`.session-inline`). Tap-only modes (sort new words, reveal) use the pinned `SessionFooter`.
+- **Sort new words card:** no reveal step. The card shows the German word (`WordTitle`), the meaning, plural or conjugation, example and tip at once (`.sort-card`, CSS `v18`). Footer buttons are Skip (left) and Add to learning (right), the same sides as the swipe. The session shows a deck (`.sort-deck`, CSS `v19`): the top card is `.practice-card.swipeable`; under it `.deck-next` (the next word, same `SortWordBody`, `inert`) and a blank `.deck-third`. They also carry `.practice-card` so all card styles match, and they come **after** the top card in the DOM so `querySelector(".session-window .practice-card")` still returns the top card (in tests use `.sort-deck > .practice-card.swipeable`). `--p` (0..1) on the deck moves them up while dragging. `flyCard` is shared by swipe and buttons; it swaps cards with `flushSync` so the grown next card and the new top card meet in one frame. A quick flick also counts. No streak fire in this mode and no coloured border while dragging (owner's request). On opening, the top card nudges right then left once (`swipe-demo`, `swipeDemoFor`); Animations off turns it off.
 - **Header:** `.session-header` sits outside the scrolling `.practice-card`: X, progress bar with the monkey, streak fire, counter, "..." menu. Do not move it back into the card (that caused clipping and misalignment).
 - **Keyboard holding:** a hidden `.kbd-proxy` input keeps the iOS keyboard open between questions (`AUTO_KEYBOARD`). Taps on article and haben/sein buttons are prevented from stealing focus. On the complete screen the keyboard is closed on purpose.
 - **Touch lock:** document `touchmove` handlers block page scrolling under the window and allow scrolling only inside the card. If scrolling breaks on iPhone, check here first.
+- **Sort new words swipe:** the card (`.practice-card.swipeable`, learn mode only) is dragged with pointer events (`swipeHandlers` in `app/page.tsx`): right = Add to learning, left = Skip, drag past `SWIPE_COMMIT_PX` (90) to commit, otherwise it snaps back. `touch-action: pan-y` keeps vertical scrolling. While dragging, `.swiping` turns off the card's `card-in` animation (an animation would override the inline transform). The buttons stay as the fallback. Styles: CSS block `v17`.
+- **New session = new order (Sort new words):** pressing "Start session" with 0 answered calls `resetSession()` (fresh seed in `wortly-order-seeds-v1`). "Continue" (some answered) keeps the saved order. Other modes are not reshuffled this way (`resetSession` drops the priority sort).
 - **Result:** after Check, Next sits right under the verdict, and the card scrolls to the top of the result.
 - **Refresh known** has its own code path (`refreshIds`, `refreshTotal`, saved snapshots). Always test it separately from the other modes.
 - **Progress and monkey:** the header bar and monkey show overall progress (`sessionProgress`). In very long lists (Sort new words, 696 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The monkey is only drawn when Animations is on (`{animations && ...}` around `.monkey-slot`).
@@ -90,7 +93,7 @@ All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history an
 
 ```bash
 npm test            # unit tests (Vitest): 39 tests, about 1 second
-npm run test:e2e    # Playwright regression: 35 tests + 5 test.fixme, about 3.5 minutes
+npm run test:e2e    # Playwright regression: 46 tests, about 3.5 minutes
 npm run test:all    # both
 ```
 
@@ -101,14 +104,10 @@ npm run test:all    # both
 | Unit | `tests/unit/answers.test.ts`, `locale.test.ts`, `backup.test.ts` | answer checking, language detection, backup file validation (current behaviour; "owner to decide" lines may be unintended, change only with the owner's OK) |
 | Data safety | `tests/unit/word-data.test.ts`, `storage-keys.test.ts` | 696 words (update the count on purpose), articles, verb forms; frozen list of saved `wortly-*` keys (if it fails: migration first, then update the list) |
 | Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no empty, untranslated or non-Cyrillic values (allow-list inside) |
-| Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and monkey, Animations off, small UI fixes |
+| Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and monkey, Animations off, small UI fixes |
 | Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
 | Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
 | Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** |
-
-**Known failures, kept as `test.fixme` (owner decides)**
-
-- Ukrainian Check button in Recall, Noun forms, Conjugation, Past tense and Separable verbs reads "Перевірити · до 2 балів" (points label). Cause: key "Check" is defined twice in `lib/i18n.ts`; the later one wins. 5 tests in `ukrainian.spec.ts`.
 
 **Owner to decide (behaviour recorded, not changed)**
 
@@ -116,7 +115,7 @@ npm run test:all    # both
 - Typing "die" before a plural counts as wrong; a double space inside a phrase counts as wrong.
 - A word without a plural: an empty plural answer matches (Check is disabled when empty, so unreachable).
 - A Russian browser gets the Ukrainian interface.
-- 64 duplicate keys in `UI_UK`, 17 with different translations; 7 values with leading or trailing spaces.
+- Duplicate keys in `UI_UK` (the later one wins; the second "Check" with a points label was removed at the owner's request), 17 with different translations; 7 values with leading or trailing spaces.
 - v3 migration ignores a `known` flag (status is inferred from passed modes and last result).
 - After a restore the app adds missing counters to each item on first load.
 - Spare entry "treffen" in `IRREGULAR_PRESENT`; 21 verb-kind entries without a past form (recorded in `word-data.test.ts`).
@@ -155,4 +154,5 @@ npm run test:all    # both
 - Chosen article: border in its colour plus a small tick. After checking: green outline and check on the correct article, red outline and cross on a wrong pick.
 - Complete screen: no Smart mix button; it only appears inside the session. Outside, the start card shows "Session complete" with "Practice this list again".
 - Animations are on by default (off with reduced motion or the Settings "Animations" item).
+- Sort new words: German word and details shown at once (no Reveal button); buttons Skip left, Add to learning right; swipe right adds to learning, swipe left skips; every new session (nothing answered yet) is shuffled again.
 - No German keyboard forcing: `lang="de"` on inputs was tried and reverted.
