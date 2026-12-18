@@ -34,6 +34,9 @@ A German A1 vocabulary trainer (about 696 built-in words, Goethe A1) with an Eng
 | `components/pixel-fx.tsx` | Pixel animations: `PixelArt`, `StreakFire`, `Char` (the sausage mascot: front view `FRONT` for idle, hop and win, side view `SIDE` for running; colours and animations in the CSS v20 block; was the pixel monkey), `Confetti`. |
 | `lib/answers.ts` | Answer checking: `clean`, `matchesGerman`, `matchesMeaning`, `matchesPlural`, `matchesConjugation`, `ENGLISH_EQUIVALENTS`. Pure functions, unit tested. |
 | `lib/locale.ts`, `lib/backup.ts` | `browserLocale`; backup format (`DATA_KEYS`, `isBackupPayload`). Unit tested. |
+| `lib/tutorial.ts` | Intro and tour: `wortly-tutorial-v1` state (`readTutorialState`, `writeTutorialState`, `tutorialEntry`), the 13 `TOUR_STEPS` (target = a `data-tour` attribute in page.tsx, pose, title, text, which tab/mode to show), `TUTORIAL_UI_STRINGS`. Unit tested. |
+| `components/tutorial/` | `Tutorial.tsx`: `IntroScreen` and `TourOverlay` (spotlight, placement below or above the target, scroll, focus, keys). `TutorialMascot.tsx`: Wursti poses from `poses/<pose>.svg` (picked up automatically, drawn with `<img>`, pixelated; an optional `<pose>-2.svg` is a second frame; missing pose falls back to a close one, then to `Char`). The 10 poses (wave, talk, card, point, point-up, point-down, think, read, thumbs-up, celebrate) are 48x48 pixel art made from the `FRONT` sprite, feet on row 42; render them at multiples of 48 px (96, 144) so pixels stay even. Styles: CSS block `v21`. Plan and pose spec: `TUTORIAL_PLAN.md`. |
+| `tools/gen-wursti-poses.py` | Generates the Wursti pose SVGs from the `FRONT` sprite (`tools/front.json`). Edit the script and rerun it instead of hand-editing the SVGs. |
 | `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
 | `tests/unit/`, `tests/e2e/` | Vitest unit tests and Playwright regression tests (see "Testing"). |
 | `persist.ts` | Mirrors `wortly-*` localStorage keys to the Claude artifact database when running inside Claude. |
@@ -91,6 +94,7 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 - **Short and finite.** No `infinite` animation that can keep running while the user reads or types. A looping keyframe is fine only on a state that ends by itself (run ends with the timer).
 - **Small.** Movements are a few sprite pixels; nothing flashes, grows or changes colour.
 - **Animations off** (Settings or reduced motion) stops all of it (`html.fx-off .char *`), and the header mascot is not drawn at all.
+- **Tutorial (Wursti):** one jump (`tut-hop`, 0.5 s), a bubble pop and a short pose move (wave and celebrate swap two frames 3-4 times, pointing nudges, think tilts, read bobs, thumbs-up pops; all finite, 3 repeats or fewer) each time the user taps Next/Back, then still. No typewriter text. Animations off: no jump, pop or slide.
 - Check new effects against these rules before shipping; if a request conflicts with them, ask the owner.
 
 ## Constants (one-line rollback switches, top of `app/page.tsx`)
@@ -100,17 +104,18 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 
 ## Data and persistence
 
-- All user data lives in localStorage under `wortly-*` keys (progress `wortly-progress-v4`, custom words `wortly-custom-v3`, sessions, queues, hints, locale, animations `wortly-fx-v1`, and more). Inside Claude, `persist.ts` mirrors them to the artifact database.
+- All user data lives in localStorage under `wortly-*` keys (progress `wortly-progress-v4`, custom words `wortly-custom-v3`, sessions, queues, hints, locale, animations `wortly-fx-v1`, tutorial seen `wortly-tutorial-v1`, and more). Inside Claude, `persist.ts` mirrors them to the artifact database.
 - **Never rename or reshape a key without a migration.** Users would lose progress.
 - Backup download and Restore must keep working (`createBackupPayload`, `isBackupPayload`).
+- `wortly-tutorial-v1` is deliberately not in `DATA_KEYS` (like locale and Animations): restoring a backup does not replay the tour. Bump `TUTORIAL_VERSION` only to show the intro again to everyone.
 
 ## Testing
 
 All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history and findings).
 
 ```bash
-npm test            # unit tests (Vitest): 39 tests, about 1 second
-npm run test:e2e    # Playwright regression: 46 tests, about 3.5 minutes
+npm test            # unit tests (Vitest): 45 tests, about 1 second
+npm run test:e2e    # Playwright regression: 53 tests, about 4 minutes
 npm run test:all    # both
 ```
 
@@ -122,6 +127,7 @@ npm run test:all    # both
 | Data safety | `tests/unit/word-data.test.ts`, `storage-keys.test.ts` | 696 words (update the count on purpose), articles, verb forms; frozen list of saved `wortly-*` keys (if it fails: migration first, then update the list) |
 | Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no empty, untranslated or non-Cyrillic values (allow-list inside) |
 | Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and char, Animations off, small UI fixes |
+| Tutorial | `tests/unit/tutorial.test.ts`, `tests/e2e/tutorial.spec.ts` | saved state, steps translated; intro, skip, existing user, full tour at 332 and 700 px (target lit, bubble on screen and not covering it, focus), Back/keys/Skip restore, replay from Settings, Animations off, Ukrainian. `fixtures.ts` marks the tutorial as seen for every other test; `test.use({ freshUser: true })` keeps the intro. |
 | Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
 | Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
 | Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** |
@@ -175,3 +181,4 @@ npm run test:all    # both
 - Sort new words: German word and details shown at once (no Reveal button); buttons Skip left, Add to learning right; swipe right adds to learning, swipe left skips; every new session (nothing answered yet) is shuffled again.
 - No German keyboard forcing: `lang="de"` on inputs was tried and reverted.
 - Mascot is a pixel sausage in lederhosen (replaced the monkey); it is still when idle and only moves in response to actions (see "Mascot animation rules").
+- Mascot name: **Wursti**. Intro on first visit for new and existing users, once, always skippable; EN / UK switch on the intro; Wursti says "Hallo!" (spoken) on the first tap. The tour does not open a real session. One-time tips inside sessions: maybe later.

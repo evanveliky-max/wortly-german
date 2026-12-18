@@ -22,6 +22,7 @@ import {
   BookOpen,
   Brain,
   Clock3,
+  GraduationCap,
   Check,
   ChevronDown,
   ChevronRight,
@@ -107,6 +108,8 @@ import {
 import { browserLocale } from "@/lib/locale";
 import { UI_UK } from "@/lib/i18n";
 import { DATA_KEYS, isBackupPayload, type BackupPayload } from "@/lib/backup";
+import { readTutorialState, tutorialEntry, writeTutorialState, type TourStep } from "@/lib/tutorial";
+import { IntroScreen, TourOverlay } from "@/components/tutorial/Tutorial";
 
 type Drill = "meaning" | "recall" | "forms" | "conjugation" | "past" | "separable";
 type Mode = "learn" | Drill | "conjugation_irregular" | "smart" | "refresh";
@@ -1668,6 +1671,9 @@ export default function Home() {
   const exitingRef = useRef(false);
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
+  // First-run intro and guided tour (components/tutorial, lib/tutorial.ts). Never shown over an open session.
+  const [tutorial, setTutorial] = useState<"intro" | "tour" | null>(null);
+  const tourReturn = useRef<{ tab: string; mode: Mode } | null>(null);
   const [tab, setTab] = useState("practice");
   const [topic, setTopic] = useState<string>("All words");
   const [categoryOpen, setCategoryOpen] = useState(false);
@@ -1821,6 +1827,7 @@ export default function Home() {
           ),
         );
         setReady(true);
+        if (tutorialEntry(readTutorialState(localStorage)) === "intro") setTutorial("intro");
       } catch {
         toast.error(localizeText("Saved data could not be loaded safely. Nothing was overwritten.", locale));
       }
@@ -3050,7 +3057,7 @@ export default function Home() {
     (m) => m.id === mode || (m.id === "conjugation" && mode === "conjugation_irregular"),
   );
   const categoryStrip = (
-    <div className="category-picker-shell">
+    <div className="category-picker-shell" data-tour="category">
       <div className="category-picker-label">
         <span className="eyebrow">Category</span>
         <small>Choose a word group</small>
@@ -3110,6 +3117,29 @@ export default function Home() {
       </Popover>
     </div>
   );
+  const tr = (text: string) => localizeText(text, locale);
+  const startTour = () => {
+    tourReturn.current = { tab, mode };
+    setTutorial("tour");
+  };
+  const enterTourStep = (step: TourStep) => {
+    if (step.before?.tab) setTab(step.before.tab);
+    if (step.before?.mode && step.before.mode !== mode) chooseMode(step.before.mode);
+  };
+  const closeTour = (how: "skip" | "finish" | "sort") => {
+    writeTutorialState(localStorage, how === "skip" ? "skipped" : "done");
+    setTutorial(null);
+    const back = tourReturn.current;
+    tourReturn.current = null;
+    if (how === "sort") {
+      setTab("practice");
+      if (mode !== "learn") chooseMode("learn");
+    } else if (back) {
+      setTab(back.tab);
+      if (back.mode !== mode) chooseMode(back.mode);
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
   return (
     <LocaleContext.Provider value={locale}>
       {localizeNode((
@@ -3147,6 +3177,7 @@ export default function Home() {
               variant="outline"
               className="header-backup-button"
               aria-label="Settings"
+              data-tour="settings"
             >
               <Settings size={16} /> Settings
             </Button>
@@ -3169,6 +3200,15 @@ export default function Home() {
             >
               <Check style={{ visibility: animations ? "visible" : "hidden" }} /> Animations
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                // Start after the menu has closed and returned focus to the gear button.
+                if (sessionOpen) return;
+                requestAnimationFrame(() => setTutorial("intro"));
+              }}
+            >
+              <GraduationCap /> Show tutorial
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuLabel>Data safety</DropdownMenuLabel>
             <DropdownMenuItem onSelect={downloadBackup}>
@@ -3188,6 +3228,7 @@ export default function Home() {
           aria-label="Restore Wortly backup file"
         />
         <Button
+          data-tour="add-word"
           onClick={() => {
             setEditing(null);
             setNewKind("noun");
@@ -3209,7 +3250,7 @@ export default function Home() {
         <SessionHistory history={sessionHistory} onBack={() => setTab("bank")} />
       ) : (
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList className="main-tabs">
+        <TabsList className="main-tabs" data-tour="tabs">
           <TabsTrigger
             value="practice"
             className={`main-tab ${tab === "practice" && mode !== "refresh" ? "tab-active" : ""}`}
@@ -3223,6 +3264,7 @@ export default function Home() {
           <button
             type="button"
             className={`main-tab refresh-main-tab ${tab === "practice" && mode === "refresh" ? "tab-active" : ""}`}
+            data-tour="refresh"
             aria-pressed={tab === "practice" && mode === "refresh"}
             onClick={() => {
               setTab("practice");
@@ -3333,6 +3375,7 @@ export default function Home() {
                   <button
                     className={mode === m.id || (m.id === "conjugation" && mode === "conjugation_irregular") ? "selected" : ""}
                     key={m.id}
+                    data-tour={`mode-${m.id}`}
                     onClick={() => chooseMode(m.id)}
                   >
                     <m.icon size={18} />
@@ -3344,7 +3387,7 @@ export default function Home() {
                 ))}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className={activeDrill ? "selected" : ""}>
+                    <button className={activeDrill ? "selected" : ""} data-tour="drills">
                       {activeDrill ? <activeDrill.icon size={18} /> : <MoreHorizontal size={18} />}
                       <span>
                         <b>{activeDrill ? (locale === "uk" && activeDrill.id === "separable" ? "Відокремлю\u00ADвані дієслова" : activeDrill.name) : "More drills"}</b>
@@ -3387,7 +3430,7 @@ export default function Home() {
               )}
               <SessionFooterContext.Provider value={sessionOpen && !inlineActions ? footerEl : null}>
               {!sessionOpen && question ? (
-                <div className="session-start">
+                <div className="session-start" data-tour="session-start">
                   <span className="eyebrow">Ready</span>
                   <h2>
                     {{
@@ -4017,7 +4060,7 @@ export default function Home() {
                   </div>
                 </div>
               ) : showComplete ? (
-                <div className="session-start">
+                <div className="session-start" data-tour="session-start">
                   <span className="eyebrow">Done</span>
                   <h2>Session complete</h2>
                   <p>{sessionTotal} words</p>
@@ -4069,7 +4112,7 @@ export default function Home() {
         </TabsContent>
         <TabsContent value="bank">
           <section className="bank">
-            <div className="bank-toolbar">
+            <div className="bank-toolbar" data-tour="bank-toolbar">
               <div>
                 <span className="eyebrow">{topic}</span>
                 <h2>{filtered.length} matching words</h2>
@@ -4159,7 +4202,7 @@ export default function Home() {
                 Copy list ({filtered.length})
               </Button>
             </div>
-            <section className="bank-stats" aria-label={`${topic} learning stats`}>
+            <section className="bank-stats" data-tour="bank-stats" aria-label={`${topic} learning stats`}>
               <div className="bank-stats-head">
                 <div>
                   <span className="eyebrow">Your progress</span>
@@ -4388,6 +4431,22 @@ export default function Home() {
       </Dialog>
     </main>
   ), locale)}
+      {tutorial === "intro" && !sessionOpen && (
+        <IntroScreen
+          t={tr}
+          locale={locale}
+          onLocale={changeLocale}
+          onGreet={() => playGerman("Hallo!")}
+          onStart={startTour}
+          onSkip={() => {
+            writeTutorialState(localStorage, "skipped");
+            setTutorial(null);
+          }}
+        />
+      )}
+      {tutorial === "tour" && !sessionOpen && (
+        <TourOverlay t={tr} onStepEnter={enterTourStep} onClose={closeTour} />
+      )}
     </LocaleContext.Provider>
   );
 }
@@ -4437,7 +4496,7 @@ const WordBankCard = memo(function WordBankCard({
   const tip = personalTip?.trim() || builtInTip(word);
   const passed = required(word).filter((mode) => itemProgress?.passed?.[mode]).length;
   return localizeNode((
-    <article className="word-card">
+    <article className="word-card" data-tour="word-card">
       <div className="word-meta">
         <b>{word.kind}</b>
         <div>

@@ -103,9 +103,19 @@ Custom words join the word bank and can be practised like built-in ones.
 ## 5. Settings (gear menu)
 - **Language** – English or Українська (Ukrainian)
 - **Animations** – toggle visual effects on/off
+- **Show tutorial** – replay the intro and the guided tour
 - **Data safety**
   - **Download backup** – export your progress to a file
   - **Restore backup** – import a previously saved backup
+
+---
+
+## 6. Intro and tutorial
+- **Intro screen** on the first visit (new and existing users, once): Wursti, the pixel sausage mascot, says "Hallo!" (spoken German, on the first tap) and explains that Wortly is a flash card trainer for the Goethe A1 words. A second card shows how it works: sort, practice, refresh. An **EN / UK** switch sits at the top.
+- **Show me around** starts the guided tour; **Skip, I'll explore** closes it for good.
+- **Guided tour** (13 steps): the screen dims, the feature is highlighted and Wursti jumps next to it with a speech bubble: tabs, category picker, Sort new words, Smart mix, More drills, what happens in a session, Refresh known, Word bank search and filters, stats, word cards, Add word, Settings and backup. **Back**, **Next**, **Skip tour** (also Esc and the arrow keys). The last step offers **Sort my first words**.
+- The tour never starts a real session and never changes progress. Skip or Close puts you back on the tab and mode you were on.
+- Replay any time from **Settings → Show tutorial**.
 
 ---
 
