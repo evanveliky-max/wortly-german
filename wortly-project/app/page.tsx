@@ -2114,13 +2114,6 @@ export default function Home() {
   const separablePrompt = question ? SEPARABLE_PROMPTS[question.german] : undefined;
   const separableReady = Boolean(separableVerb.trim() && separablePrefix.trim());
   const questionTip = question ? memoryTip(question, tips) : "";
-  const nextQuestion = focusedQueue[1];
-  // Little wiggle on the first card when a Sort new words session opens: shows that it can be swiped.
-  const [demoFor, setDemoFor] = useState<string | null>(null);
-  useEffect(() => {
-    setDemoFor(sessionOpen && mode === "learn" ? questionToken ?? null : null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionOpen, mode]);
   const questionHint = question ? (hints[question.id] || "").trim() : "";
   // Modes with a text field: the on-screen keyboard covers the bottom of the window (seen on iPhone),
   // so their buttons sit right under the field instead of in the pinned footer.
@@ -2639,14 +2632,12 @@ export default function Home() {
     const strength = Math.min(1, Math.abs(dx) / SWIPE_COMMIT_PX);
     card.style.setProperty("--swipe-add", String(dx > 0 ? strength : 0));
     card.style.setProperty("--swipe-skip", String(dx < 0 ? strength : 0));
-    card.parentElement?.style.setProperty("--swipe-p", String(strength));
   };
   const resetSwipe = (card: HTMLElement) => {
     card.style.transition = "transform .2s ease-out";
     card.style.transform = "";
     card.style.setProperty("--swipe-add", "0");
     card.style.setProperty("--swipe-skip", "0");
-    card.parentElement?.style.setProperty("--swipe-p", "0");
     window.setTimeout(() => {
       card.style.transition = "";
       card.classList.remove("swiping");
@@ -2665,7 +2656,6 @@ export default function Home() {
     card.style.opacity = "0";
     window.setTimeout(() => {
       exitingRef.current = false;
-      card.parentElement?.style.setProperty("--swipe-p", "0");
       act();
     }, 180);
   };
@@ -3469,14 +3459,8 @@ export default function Home() {
                     </div>
                   </div>
                   </div>
-                <div className={resolved === "learn" ? "card-stack" : "card-stack-plain"}>
-                {resolved === "learn" && nextQuestion && (
-                  <div className="swipe-peek" key={`peek:${nextQuestion.id}`} aria-hidden="true">
-                    <SortWordBody word={nextQuestion} tip={memoryTip(nextQuestion, tips)} />
-                  </div>
-                )}
                 <div
-                  className={`practice-card${resolved === "learn" ? " swipeable" : ""}${resolved === "learn" && demoFor === question.id ? " swipe-demo" : ""}`}
+                  className={`practice-card${resolved === "learn" ? " swipeable" : ""}`}
                   key={`${question.id}:${resolved}`}
                   onMouseDown={keepFocusDown}
                   onClick={keepFieldFocus}
@@ -3488,7 +3472,33 @@ export default function Home() {
                     <>
                       <span className="swipe-tag swipe-tag-add" aria-hidden="true">Add to learning</span>
                       <span className="swipe-tag swipe-tag-skip" aria-hidden="true">Skip</span>
-                      <SortWordBody word={question} tip={questionTip} onSpeak={() => speak(question)} />
+                      <div className="sort-card">
+                        <span className="eyebrow">New word</span>
+                        <WordTitle word={question} onSpeak={() => speak(question)} />
+                        <p className="sort-meaning">{meaningForLocale(question.meaning, locale)}</p>
+                        {question.kind === "noun" && (
+                          <div className="plural-with-audio">
+                            <p>
+                              Plural: <b>{pluralText(question)}</b>
+                            </p>
+                            {hasPlural(question) && (
+                              <PluralSpeechButton word={question} />
+                            )}
+                          </div>
+                        )}
+                        {hasConjugation(question) && (
+                          <ConjugationSummary word={question} />
+                        )}
+                        {question.example && (
+                          <blockquote>{question.example}</blockquote>
+                        )}
+                        {questionTip && (
+                          <p className="reveal-tip">
+                            <Lightbulb size={14} />
+                            <span>{questionTip}</span>
+                          </p>
+                        )}
+                      </div>
                       <SessionFooter>
                       <div className="card-actions sort-actions">
                         <Button variant="outline" onClick={skip}>
@@ -3935,7 +3945,6 @@ export default function Home() {
                       )}
                     </>
                   )}
-                </div>
                 </div>
                 </>
               ) : sessionOpen && showComplete && mode === "refresh" ? (
@@ -4510,32 +4519,6 @@ const WordBankCard = memo(function WordBankCard({
     </article>
   ), locale);
 });
-function SortWordBody({ word, tip, onSpeak }: { word: VocabWord; tip: string; onSpeak?: () => void }) {
-  const locale = useContext(LocaleContext);
-  return (
-    <div className="sort-card">
-      <span className="eyebrow">New word</span>
-      <WordTitle word={word} onSpeak={onSpeak} />
-      <p className="sort-meaning">{meaningForLocale(word.meaning, locale)}</p>
-      {word.kind === "noun" && (
-        <div className="plural-with-audio">
-          <p>
-            Plural: <b>{pluralText(word)}</b>
-          </p>
-          {hasPlural(word) && onSpeak && <PluralSpeechButton word={word} />}
-        </div>
-      )}
-      {hasConjugation(word) && <ConjugationSummary word={word} />}
-      {word.example && <blockquote>{word.example}</blockquote>}
-      {tip && (
-        <p className="reveal-tip">
-          <Lightbulb size={14} />
-          <span>{tip}</span>
-        </p>
-      )}
-    </div>
-  );
-}
 function WordTitle({ word, onSpeak }: { word: VocabWord; onSpeak?: () => void }) {
   return (
     <h2
