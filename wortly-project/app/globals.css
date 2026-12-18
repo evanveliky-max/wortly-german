@@ -932,9 +932,32 @@ html.fx-off .swipe-tag{transition:none}
 .sort-card .reveal-tip{display:flex;align-items:flex-start;gap:8px;width:100%;margin:0;text-align:left;font-size:14px;line-height:1.4}
 .sort-card .reveal-tip svg{flex:0 0 auto;margin-top:3px;color:#7a8f2c}
 .sort-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.session-window .practice-card.swipeable{flex:1 1 auto}
 .session-footer .sort-actions button{height:auto;min-height:54px;padding:6px 10px;gap:6px;white-space:normal;line-height:1.2;font-size:16px;font-weight:700}
 .session-footer .sort-actions button svg{flex:0 0 auto}
 .session-window .sort-card>h2{max-width:100%;font-size:clamp(26px,8.5vw,40px)}
 @media(max-width:360px){.session-footer .sort-actions button{font-size:14px;padding:6px 8px}}
 .session-window .sort-card .reveal-tip{font-size:14px;color:var(--muted-ink)}
+
+/* v19: Sort new words as a deck. Top card = .practice-card.swipeable; under it the next word (.deck-next)
+   and a blank third card (.deck-third). --p (0..1) on .sort-deck moves the lower cards up as the top one leaves. */
+.deck-plain{display:contents}
+.sort-deck{--p:0;position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:520px;margin:2px auto 0;padding-bottom:22px}
+.sort-deck>.practice-card.swipeable,.sort-deck>.deck-card{border:1px solid #e1e7d6;border-radius:24px;background:#fffefa}
+.session-window .sort-deck>.practice-card.swipeable{position:relative;z-index:3;height:100%;max-width:none;margin:0;padding:18px 20px;overflow-y:auto;transform-origin:50% 120%;
+  box-shadow:0 0 0 3px rgba(47,143,78,var(--swipe-add,0)),0 0 0 3px rgba(154,163,175,var(--swipe-skip,0)),0 12px 30px rgba(23,35,59,.13);animation:none}
+.session-window .sort-deck>.practice-card.swipeable.card-out{animation:card-out .15s ease-in both!important}
+.session-window .sort-deck>.practice-card.deck-card{position:absolute;margin:0;max-width:none;min-height:0;animation:none;left:0;right:0;top:0;bottom:22px;display:flex;flex-direction:column;padding:18px 20px;overflow:hidden;pointer-events:none;transform-origin:50% 100%;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s}
+.session-window .sort-deck>.practice-card.deck-next{z-index:2;box-shadow:0 8px 20px rgba(23,35,59,.09);transform:translateY(calc(11px * (1 - var(--p)))) scale(calc(.95 + .05 * var(--p)))}
+.session-window .sort-deck>.practice-card.deck-third{z-index:1;box-shadow:0 4px 12px rgba(23,35,59,.06);transform:translateY(calc(22px - 11px * var(--p))) scale(calc(.90 + .05 * var(--p)));animation:deck-in .3s ease-out both}
+.session-window .sort-deck.dragging>.deck-card{transition:none}
+.sort-deck .sort-card{margin:auto 0}
+@keyframes deck-in{from{opacity:0}to{opacity:1}}
+/* swipe hint when the session opens: nudge right (Add), then left (Skip) */
+.session-window .sort-deck>.practice-card.swipe-demo{animation:swipe-demo 1.6s .5s ease-in-out both}
+.sort-deck>.practice-card.swipe-demo .swipe-tag-add{animation:swipe-demo-add 1.6s .5s ease-in-out backwards}
+.sort-deck>.practice-card.swipe-demo .swipe-tag-skip{animation:swipe-demo-skip 1.6s .5s ease-in-out backwards}
+@keyframes swipe-demo{0%,45%,90%,100%{transform:none}22%{transform:translateX(44px) rotate(2.5deg)}67%{transform:translateX(-44px) rotate(-2.5deg)}}
+@keyframes swipe-demo-add{0%,45%,100%{opacity:0}22%{opacity:.9}}
+@keyframes swipe-demo-skip{0%,45%,90%,100%{opacity:0}67%{opacity:.9}}
+html.fx-off .sort-deck *{animation:none!important;transition:none!important}

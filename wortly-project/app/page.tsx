@@ -43,7 +43,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -2114,6 +2114,15 @@ export default function Home() {
   const separablePrompt = question ? SEPARABLE_PROMPTS[question.german] : undefined;
   const separableReady = Boolean(separableVerb.trim() && separablePrefix.trim());
   const questionTip = question ? memoryTip(question, tips) : "";
+  const nextQuestion = focusedQueue[1];
+  const afterNextQuestion = focusedQueue[2];
+  // When a Sort new words session opens, its top card nudges right and left once: a swipe hint.
+  const [swipeDemoFor, setSwipeDemoFor] = useState<string | null>(null);
+  useEffect(() => {
+    setSwipeDemoFor(sessionOpen && mode === "learn" ? questionToken ?? null : null);
+    // Only on opening; questionToken is read at that moment on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionOpen, mode]);
   const questionHint = question ? (hints[question.id] || "").trim() : "";
   // Modes with a text field: the on-screen keyboard covers the bottom of the window (seen on iPhone),
   // so their buttons sit right under the field instead of in the pinned footer.
@@ -2622,47 +2631,68 @@ export default function Home() {
       }, 150);
     };
   const advance = withExit(advanceNow);
-  const addLearning = withExit(addLearningNow);
   const skip = withExit(skipNow);
-  // Sort new words: drag the card right to add it to learning, left to skip it.
-  // Vertical drags are left to the card's own scrolling; buttons stay as the fallback.
-  const swipeRef = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
+  // Sort new words: a deck of cards. Drag the top card right to add the word to learning,
+  // left to skip it; the buttons fly the card the same way. The next card waits underneath
+  // and grows into place as the top one moves (CSS var --p on .sort-deck, 0..1).
+  // Vertical drags are left to the card's own scrolling.
+  const swipeRef = useRef<{
+    id: number; x: number; y: number; active: boolean; lastX: number; lastT: number; vx: number;
+  } | null>(null);
+  const deckOf = (card: HTMLElement) => card.closest<HTMLElement>(".sort-deck");
   const setSwipeOffset = (card: HTMLElement, dx: number) => {
-    card.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
     const strength = Math.min(1, Math.abs(dx) / SWIPE_COMMIT_PX);
     card.style.setProperty("--swipe-add", String(dx > 0 ? strength : 0));
     card.style.setProperty("--swipe-skip", String(dx < 0 ? strength : 0));
+    deckOf(card)?.style.setProperty("--p", String(strength));
   };
   const resetSwipe = (card: HTMLElement) => {
-    card.style.transition = "transform .2s ease-out";
+    const deck = deckOf(card);
+    deck?.classList.remove("dragging");
+    card.style.transition = "transform .25s cubic-bezier(.2,.9,.3,1.2)";
     card.style.transform = "";
     card.style.setProperty("--swipe-add", "0");
     card.style.setProperty("--swipe-skip", "0");
+    deck?.style.setProperty("--p", "0");
     window.setTimeout(() => {
       card.style.transition = "";
       card.classList.remove("swiping");
-    }, 210);
+    }, 260);
   };
-  const commitSwipe = (card: HTMLElement, dir: "right" | "left") => {
+  const flyCard = (dir: "right" | "left", card?: HTMLElement | null) => {
     if (exitingRef.current) return;
     const act = dir === "right" ? addLearningNow : skipNow;
-    if (!animations) {
+    card ??= document.querySelector<HTMLElement>(".session-window .sort-deck > .practice-card.swipeable");
+    const deck = card ? deckOf(card) : null;
+    if (!animations || !card || !deck) {
       act();
       return;
     }
     exitingRef.current = true;
-    card.style.transition = "transform .18s ease-in, opacity .18s ease-in";
-    card.style.transform = `translateX(${dir === "right" ? 560 : -560}px) rotate(${dir === "right" ? 14 : -14}deg)`;
+    deck.classList.remove("dragging");
+    card.classList.add("swiping", "flying");
+    const sign = dir === "right" ? 1 : -1;
+    card.style.transition = "transform .24s ease-in, opacity .24s ease-in";
+    card.style.transform = `translateX(${sign * Math.max(window.innerWidth, 480)}px) rotate(${sign * 18}deg)`;
     card.style.opacity = "0";
+    card.style.setProperty(dir === "right" ? "--swipe-add" : "--swipe-skip", "1");
+    deck.style.setProperty("--p", "1");
     window.setTimeout(() => {
       exitingRef.current = false;
-      act();
-    }, 180);
+      // Swap the cards in this same frame: the old "next" card is already full size,
+      // so the new top card appears exactly where it was.
+      flushSync(act);
+      deck.style.setProperty("--p", "0");
+    }, 240);
   };
   const swipeHandlers = {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
       if (exitingRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
-      swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
+      swipeRef.current = {
+        id: e.pointerId, x: e.clientX, y: e.clientY, active: false,
+        lastX: e.clientX, lastT: e.timeStamp, vx: 0,
+      };
     },
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
       const s = swipeRef.current;
@@ -2679,10 +2709,15 @@ export default function Home() {
         s.active = true;
         card.classList.add("swiping");
         card.style.transition = "";
+        deckOf(card)?.classList.add("dragging");
         try {
           card.setPointerCapture(e.pointerId);
         } catch {}
       }
+      const dt = e.timeStamp - s.lastT;
+      if (dt > 0) s.vx = 0.7 * ((e.clientX - s.lastX) / dt) + 0.3 * s.vx;
+      s.lastX = e.clientX;
+      s.lastT = e.timeStamp;
       setSwipeOffset(card, dx);
     },
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
@@ -2692,7 +2727,9 @@ export default function Home() {
       if (!s.active) return;
       const card = e.currentTarget;
       const dx = e.clientX - s.x;
-      if (Math.abs(dx) >= SWIPE_COMMIT_PX) commitSwipe(card, dx > 0 ? "right" : "left");
+      // A far drag, or a quick flick in one direction, counts as a swipe.
+      const flick = Math.abs(s.vx) > 0.6 && Math.abs(dx) > 30 && Math.sign(s.vx) === Math.sign(dx);
+      if (Math.abs(dx) >= SWIPE_COMMIT_PX || flick) flyCard(dx > 0 ? "right" : "left", card);
       else resetSwipe(card);
     },
     onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
@@ -3459,12 +3496,16 @@ export default function Home() {
                     </div>
                   </div>
                   </div>
+                <div className={resolved === "learn" ? "sort-deck" : "deck-plain"}>
                 <div
-                  className={`practice-card${resolved === "learn" ? " swipeable" : ""}`}
+                  className={`practice-card${resolved === "learn" ? " swipeable" : ""}${resolved === "learn" && swipeDemoFor === question.id ? " swipe-demo" : ""}`}
                   key={`${question.id}:${resolved}`}
                   onMouseDown={keepFocusDown}
                   onClick={keepFieldFocus}
                   {...(resolved === "learn" ? swipeHandlers : {})}
+                  onAnimationEnd={(e) => {
+                    if (e.animationName === "swipe-demo") setSwipeDemoFor(null);
+                  }}
                 >
                   <WordStats progress={progress[question.id]} />
                   <div className="session-spacer" aria-hidden="true" />
@@ -3472,40 +3513,14 @@ export default function Home() {
                     <>
                       <span className="swipe-tag swipe-tag-add" aria-hidden="true">Add to learning</span>
                       <span className="swipe-tag swipe-tag-skip" aria-hidden="true">Skip</span>
-                      <div className="sort-card">
-                        <span className="eyebrow">New word</span>
-                        <WordTitle word={question} onSpeak={() => speak(question)} />
-                        <p className="sort-meaning">{meaningForLocale(question.meaning, locale)}</p>
-                        {question.kind === "noun" && (
-                          <div className="plural-with-audio">
-                            <p>
-                              Plural: <b>{pluralText(question)}</b>
-                            </p>
-                            {hasPlural(question) && (
-                              <PluralSpeechButton word={question} />
-                            )}
-                          </div>
-                        )}
-                        {hasConjugation(question) && (
-                          <ConjugationSummary word={question} />
-                        )}
-                        {question.example && (
-                          <blockquote>{question.example}</blockquote>
-                        )}
-                        {questionTip && (
-                          <p className="reveal-tip">
-                            <Lightbulb size={14} />
-                            <span>{questionTip}</span>
-                          </p>
-                        )}
-                      </div>
+                      <SortWordBody word={question} tip={questionTip} onSpeak={() => speak(question)} />
                       <SessionFooter>
                       <div className="card-actions sort-actions">
-                        <Button variant="outline" onClick={skip}>
+                        <Button variant="outline" onClick={() => flyCard("left")}>
                           <ArrowLeft size={16} />
                           Skip
                         </Button>
-                        <Button onClick={addLearning}>
+                        <Button onClick={() => flyCard("right")}>
                           Add to learning
                           <ArrowRight size={16} />
                         </Button>
@@ -3945,6 +3960,16 @@ export default function Home() {
                       )}
                     </>
                   )}
+                </div>
+                {/* Cards under the top one come after it in the DOM, so ".session-window .practice-card" still finds the top card first. */}
+                {resolved === "learn" && nextQuestion && (
+                  <div className="practice-card deck-card deck-next" key={`next:${nextQuestion.id}`} aria-hidden="true" inert>
+                    <SortWordBody word={nextQuestion} tip={memoryTip(nextQuestion, tips)} onSpeak={() => {}} />
+                  </div>
+                )}
+                {resolved === "learn" && afterNextQuestion && (
+                  <div className="practice-card deck-card deck-third" key={`third:${afterNextQuestion.id}`} aria-hidden="true" inert />
+                )}
                 </div>
                 </>
               ) : sessionOpen && showComplete && mode === "refresh" ? (
@@ -4519,6 +4544,33 @@ const WordBankCard = memo(function WordBankCard({
     </article>
   ), locale);
 });
+// Content of a Sort new words card; also drawn on the next card waiting underneath (inert there).
+function SortWordBody({ word, tip, onSpeak }: { word: VocabWord; tip: string; onSpeak?: () => void }) {
+  const locale = useContext(LocaleContext);
+  return localizeNode((
+    <div className="sort-card">
+      <span className="eyebrow">New word</span>
+      <WordTitle word={word} onSpeak={onSpeak} />
+      <p className="sort-meaning">{meaningForLocale(word.meaning, locale)}</p>
+      {word.kind === "noun" && (
+        <div className="plural-with-audio">
+          <p>
+            Plural: <b>{pluralText(word)}</b>
+          </p>
+          {hasPlural(word) && <PluralSpeechButton word={word} />}
+        </div>
+      )}
+      {hasConjugation(word) && <ConjugationSummary word={word} />}
+      {word.example && <blockquote>{word.example}</blockquote>}
+      {tip && (
+        <p className="reveal-tip">
+          <Lightbulb size={14} />
+          <span>{tip}</span>
+        </p>
+      )}
+    </div>
+  ), locale);
+}
 function WordTitle({ word, onSpeak }: { word: VocabWord; onSpeak?: () => void }) {
   return (
     <h2

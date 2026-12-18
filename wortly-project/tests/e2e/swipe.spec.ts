@@ -11,7 +11,7 @@ async function openSort(page: Page) {
 
 // A real touch drag through Chrome DevTools (exercises touch-action and pointer events).
 async function touchDrag(page: Page, dx: number) {
-  const box = (await page.locator(".session-window .practice-card").boundingBox())!;
+  const box = (await page.locator(".sort-deck > .practice-card.swipeable").boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
   const cdp = await page.context().newCDPSession(page);
@@ -46,17 +46,17 @@ test.describe("Sort new words: swipe", () => {
 
   test("a short drag snaps back and keeps the card", async ({ page }) => {
     await openSort(page);
-    const meaning = await page.locator(".session-window .practice-card h2").innerText();
+    const meaning = await page.locator(".sort-deck > .practice-card.swipeable h2").innerText();
     await touchDrag(page, 40);
     await page.waitForTimeout(400);
-    await expect(page.locator(".session-window .practice-card h2")).toHaveText(meaning);
-    await expect(page.locator(".session-window .practice-card")).not.toHaveClass(/swiping/);
+    await expect(page.locator(".sort-deck > .practice-card.swipeable h2")).toHaveText(meaning);
+    await expect(page.locator(".sort-deck > .practice-card.swipeable")).not.toHaveClass(/swiping/);
     await expect(counter(page)).toHaveText(/^0 \//);
   });
 
   test("mouse drag works too, and the buttons still work", async ({ page }) => {
     await openSort(page);
-    const box = (await page.locator(".session-window .practice-card").boundingBox())!;
+    const box = (await page.locator(".sort-deck > .practice-card.swipeable").boundingBox())!;
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
     await page.mouse.move(x, y);
@@ -76,7 +76,7 @@ test.describe("Sort new words: swipe", () => {
     const firsts = new Set<string>();
     for (let i = 0; i < 5; i++) {
       await startSession(page);
-      firsts.add(await page.locator(".session-window .practice-card h2").innerText());
+      firsts.add(await page.locator(".sort-deck > .practice-card.swipeable h2").innerText());
       await page.getByRole("button", { name: "Close session" }).click();
     }
     expect(firsts.size).toBeGreaterThan(1);
@@ -85,9 +85,22 @@ test.describe("Sort new words: swipe", () => {
     await startSession(page);
     await touchDrag(page, 220);
     await expect(counter(page)).toHaveText(/^1 \//);
-    const second = await page.locator(".session-window .practice-card h2").innerText();
+    const second = await page.locator(".sort-deck > .practice-card.swipeable h2").innerText();
     await page.getByRole("button", { name: "Close session" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.locator(".session-window .practice-card h2")).toHaveText(second);
+    await expect(page.locator(".sort-deck > .practice-card.swipeable h2")).toHaveText(second);
+  });
+
+  test("the next word waits underneath and becomes the top card after a swipe or a button", async ({ page }) => {
+    await openSort(page);
+    const top = page.locator(".sort-deck > .practice-card.swipeable h2");
+    const next = page.locator(".sort-deck > .deck-next h2");
+    let waiting = await next.innerText();
+    await touchDrag(page, -220);
+    await expect(top).toHaveText(waiting);
+    waiting = await next.innerText();
+    await page.getByRole("button", { name: "Add to learning" }).click();
+    await expect(top).toHaveText(waiting);
+    await expect(counter(page)).toHaveText(/^2 \//);
   });
 });
