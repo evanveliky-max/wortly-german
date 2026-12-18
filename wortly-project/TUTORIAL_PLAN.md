@@ -1,6 +1,6 @@
 # Tutorial and intro: implementation plan
 
-Status: **plan approved, decisions recorded in section 6. Implementation not started** (owner asked to wait).
+Status: **implemented** (poses still to come: drop SVGs into `components/tutorial/poses/`, see section 7).
 
 Goal: a first-run **intro screen** where the mascot explains what Wortly is (flash cards for Goethe A1 German), then an optional **guided tour**: the mascot jumps next to each mode and major feature and explains it in a speech bubble. The tour can be replayed from **Settings**.
 
