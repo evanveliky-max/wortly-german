@@ -2,7 +2,11 @@
 
 Goal: outside a session, Wursti jumps onto the element the user just tapped or focused and sits on its top edge. With Animations off (Settings or reduced motion) the feature is off completely: Wursti is not drawn at all.
 
-Status: **plan, waiting for the owner's OK.** Only the new poses (section 3) are already made; nothing in the app uses them yet.
+Status: **built (2026-12-18)** with the owner's defaults for Q1-Q5. Deviations from the plan below:
+- A4: the existing tests run with the perch on (it never takes taps and is not drawn with Animations off, so no fixture switch was needed).
+- C4: today's phone layout has no sideways strip around the modes (the old `aside` overflow rule no longer applies); the clip check covers any clipping ancestor and the e2e test builds a strip to prove it. No IntersectionObserver: the check runs in the normal re-measure.
+- C5: the free-spot check allows his body over empty padding of other controls; only text, icons, pictures, input fields and pinned bars count as taken. Probes follow his outline (narrow hat).
+- Home spots: start card, the empty-state card and the Word bank toolbar (`data-perch-home`). After a tab switch removes his element he drops onto the home spot of the new tab.
 
 ---
 
