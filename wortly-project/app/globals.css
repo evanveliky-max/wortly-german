@@ -957,35 +957,9 @@ html.fx-off .swipe-tag{transition:none}
 @keyframes swipe-demo-skip{0%,45%,90%,100%{opacity:0}67%{opacity:.9}}
 html.fx-off .sort-deck *{animation:none!important;transition:none!important}
 
-/* v20: pixel sausage mascot (Char). Colours and animations are scoped to .char-svg so the short class names cannot leak. */
+/* v20: pixel sausage mascot (Char). Colours are inline fills in pixel-fx.tsx; only animations live here. */
 .char-svg{display:block;overflow:visible;image-rendering:pixelated}
-.char-svg .o{fill:#3B1706}
-.char-svg .sd{fill:#802E0C}
-.char-svg .sm{fill:#AD4614}
-.char-svg .sb{fill:#D46622}
-.char-svg .sl{fill:#EB8E38}
-.char-svg .sh{fill:#FFC973}
-.char-svg .pk{fill:#FF8FA3}
-.char-svg .tg{fill:#F0546E}
-.char-svg .w{fill:#FFFFFF}
-.char-svg .hf{fill:#CFD8DC}
-.char-svg .hg1{fill:#1D6B29}
-.char-svg .hg2{fill:#2E9439}
-.char-svg .hg3{fill:#52C258}
-.char-svg .hr1{fill:#941B29}
-.char-svg .hr2{fill:#CC2B3E}
-.char-svg .ld1{fill:#2B180F}
-.char-svg .ld2{fill:#4A2C1B}
-.char-svg .ld3{fill:#6E432A}
-.char-svg .ld4{fill:#A67740}
-.char-svg .g{fill:#F2B43B}
-.char-svg .k{fill:#4F2512}
-.char-svg .u{fill:#7E3E1F}
-.char-svg .v{fill:#A85E36}
-.char-svg .char-arm-right,.char-svg .char-hat,.char-svg .char-leg-right{transform-box:fill-box}
 /* Mascot animation rules (AGENTS.md): still when idle; every movement answers a user action, is short and finite. */
-.char-svg .char-body{transform:translate(1px,1px)}
-.char-side .char-body{transform:none}
 /* run: side view, legs swing, a 1px bounce (about 0.9 s, then idle again) */
 .char.run .char-body{animation:char-run-bounce .3s steps(2) infinite}
 .char.run .char-leg-back{animation:char-leg-a .3s steps(2) infinite}
@@ -994,7 +968,7 @@ html.fx-off .sort-deck *{animation:none!important;transition:none!important}
 @keyframes char-leg-a{0%,100%{transform:translate(-2px,0)}50%{transform:translate(2px,-1px)}}
 @keyframes char-leg-b{0%,100%{transform:translate(2px,-1px)}50%{transform:translate(-2px,0)}}
 /* hop (perfect answer): one jump (char-hop above) and three waves */
-.char-svg .char-arm-right{transform-box:fill-box;transform-origin:5% 92%}
+.char-svg .char-arm-right{transform-box:fill-box;transform-origin:0% 85%}
 .char.hop:not(.run) .char-arm-right{animation:char-wave .3s steps(2) 3}
 @keyframes char-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
 /* win (complete screen): a few jumps and waves, then still */

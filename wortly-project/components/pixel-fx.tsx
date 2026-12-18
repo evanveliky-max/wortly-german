@@ -119,12 +119,74 @@ function SideRects({ part }: { part: keyof typeof SIDE }) {
   );
 }
 
+/** Front view (34x36), used for idle, hop and win. Layers in draw order; each is a list of [colour, "x y w h;..."]. */
+const FRONT: Record<"base" | "arm" | "body" | "hat", [string, string][]> = {
+  base: [
+    ["#321206", "9 27 1 3;12 27 1 5;8 30 1 1;7 31 1 1;7 32 6 1"],
+    ["#B84415", "10 27 2 2"],
+    ["#6E3516", "10 29 2 1;9 30 3 1;8 31 4 1"],
+    ["#321206", "18 27 1 5;21 27 1 2;21 29 2 1;23 30 1 2;19 32 4 1"],
+    ["#B84415", "19 27 2 2"],
+    ["#6E3516", "19 29 2 1;19 30 4 1"],
+    ["#3E1D0C", "19 31 4 1"],
+    ["#321206", "7 17 2 1;6 18 1 1;5 19 1 1;8 19 1 1;4 20 1 4;7 20 1 4;8 22 1 1;5 24 2 1"],
+    ["#B84415", "7 18 2 1;6 19 2 1;5 20 2 4;7 22 1 1"],
+  ],
+  arm: [
+    ["#321206", "27 12 2 1;26 13 1 1;29 13 1 4;25 14 1 2;27 14 1 1;26 16 1 1;25 17 1 1;28 17 1 1;21 18 4 1;27 18 1 1;26 19 1 1;25 20 1 1;21 21 4 1"],
+    ["#B84415", "27 13 2 1;26 14 1 1;28 14 1 1;26 15 3 1;27 16 2 1;26 17 2 1;25 18 2 1;21 19 5 1;21 20 4 1"],
+  ],
+  body: [
+    ["#321206", "12 5 7 1;10 6 2 1;19 6 2 1;9 7 1 1;21 7 1 1;8 8 1 15;22 8 1 15"],
+    ["#B84415", "12 6 7 1;10 7 11 1;9 8 13 15"],
+    ["#7A2A0A", "9 9 1 13;13 8 4 1;13 10 5 1"],
+    ["#FFF0C2", "17 7 2 1;18 8 2 1;19 9 1 2;19 12 1 1"],
+    ["#33180B", "9 17 2 1;20 17 2 1;10 18 2 5;19 18 2 5;12 19 7 3"],
+    ["#592D14", "12 20 7 1"],
+    ["#321206", "8 22 15 1;8 23 1 5;22 23 1 5;14 26 3 1;13 27 1 1;17 27 1 1;9 28 4 1;18 28 4 1"],
+    ["#592D14", "9 23 13 3;9 26 5 1;17 26 5 1;9 27 4 1;18 27 4 1"],
+    ["#33180B", "9 23 13 1"],
+    ["#FFD11A", "10 23 2 2;19 23 2 2"],
+    ["#321206", "11 13 2 2"],
+    ["#FFFFFF", "11 13 1 1"],
+    ["#321206", "18 13 2 2"],
+    ["#FFFFFF", "18 13 1 1"],
+    ["#FF7EA3", "10 15 2 1;19 15 2 1"],
+    ["#321206", "13 15 5 1;13 16 1 1;17 16 1 1;14 17 3 1"],
+    ["#FF4D6D", "14 16 3 1"],
+  ],
+  hat: [
+    ["#321206", "10 0 3 1;9 1 1 1;13 1 1 1;2 2 2 1;8 2 1 1;13 2 1 1;2 3 1 1;5 3 1 1;8 3 1 1;13 3 1 1;3 4 1 1;6 4 2 1;13 4 2 1;4 5 1 1;7 5 1 1;15 5 1 1;5 6 1 2;14 6 1 1;9 7 5 1;6 8 3 1"],
+    ["#FFFFFF", "3 3 2 1;4 4 1 1;5 5 1 1"],
+    ["#C9D4DA", "5 4 1 1;6 5 1 1"],
+    ["#229932", "10 1 3 1;9 2 4 2;8 4 3 1;8 5 1 1;12 5 3 1;6 6 2 2;12 6 2 1"],
+    ["#156322", "11 5 1 1;9 6 3 1;8 7 1 1"],
+    ["#D62238", "11 4 2 1;9 5 2 1;8 6 1 1"],
+  ],
+};
+
+
+function FrontRects({ layer }: { layer: keyof typeof FRONT }) {
+  return (
+    <>
+      {FRONT[layer].map(([fill, rects], i) => (
+        <g key={i} fill={fill}>
+          {rects.split(";").map((r) => {
+            const [x, y, width, height] = r.split(" ");
+            return <rect key={r} x={x} y={y} width={width} height={height} />;
+          })}
+        </g>
+      ))}
+    </>
+  );
+}
+
 /** The mascot, a pixel sausage in lederhosen and an alpine hat.
  *  idle: front view, completely still. run (about 0.9 s after each answered word, while the bar moves): side view,
  *  legs swing. hop (perfect answer): front view, one jump and a short wave. win (complete screen): a short jump and
  *  wave, then still. Read "Mascot animation rules" in AGENTS.md before changing any of this.
- *  Front view viewBox 56x62, side view 38x50; both are drawn at the same pixel size. Colours and animations are in
- *  globals.css under `.char-svg` (the short class names like `o`, `sb` are only valid inside it). */
+ *  Front view `FRONT` (viewBox 34x36), side view `SIDE` (38x50), drawn at about the same height. Colours are inline fills;
+ *  animations are in globals.css (CSS block v20, `.char-*` classes). */
 export function Char({
   pose,
   px = 2,
@@ -134,7 +196,8 @@ export function Char({
   px?: number;
   hopKey?: number;
 }) {
-  const unit = (18 * px) / 62;
+  // side sprite drawn to the same height as the front one (34 sprite rows)
+  const unit = (17 * px) / 50;
   // The hop class lives only for the jump itself, so a later class change (run -> idle) cannot replay it.
   const [hopping, setHopping] = React.useState(false);
   React.useEffect(() => {
@@ -151,7 +214,7 @@ export function Char({
           viewBox="0 0 38 50"
           width={Math.round(38 * unit)}
           height={Math.round(50 * unit)}
-          style={{ marginBottom: Math.round(3 * unit) }}
+          style={{ marginBottom: px }}
           shapeRendering="crispEdges"
           aria-hidden="true"
           focusable="false"
@@ -164,100 +227,23 @@ export function Char({
         </svg>
       </span>
     );
-  const h = 18 * px;
+  const scale = px / 2; // front sprite: 1 screen px per sprite px at px=2
   return (
     <span className={`fx char ${pose}${hopping ? " hop" : ""}`}>
       <svg
         className="char-svg"
-        viewBox="0 0 56 62"
-        width={Math.round(h * (56 / 62))}
-        height={h}
+        viewBox="0 0 34 36"
+        width={34 * scale}
+        height={36 * scale}
         shapeRendering="crispEdges"
         aria-hidden="true"
         focusable="false"
       >
-        <g className="char-body" transform="translate(1, 1)">
-        <g className="char-leg-left">
-        <g className="o"><rect x="19" y="47" width="4" height="4"/><rect x="18" y="51" width="6" height="1"/><rect x="17" y="52" width="7" height="1"/><rect x="16" y="53" width="8" height="1"/><rect x="15" y="54" width="9" height="3"/><rect x="16" y="57" width="7" height="1"/></g>
-        <g className="sb"><rect x="20" y="47" width="1" height="4"/></g>
-        <g className="sl"><rect x="20" y="48" width="1" height="1"/></g>
-        <g className="sm"><rect x="21" y="47" width="1" height="3"/></g>
-        <g className="sd"><rect x="21" y="50" width="1" height="1"/></g>
-        <g className="k"><rect x="19" y="51" width="4" height="1"/><rect x="22" y="52" width="1" height="4"/><rect x="16" y="56" width="7" height="1"/></g>
-        <g className="u"><rect x="21" y="52" width="1" height="1"/><rect x="20" y="53" width="2" height="1"/><rect x="18" y="54" width="4" height="1"/><rect x="16" y="55" width="6" height="1"/></g>
-        <g className="v"><rect x="17" y="53" width="2" height="1"/><rect x="16" y="54" width="2" height="1"/></g>
-        <g className="g"><rect x="19" y="52" width="2" height="1"/><rect x="19" y="53" width="1" height="1"/></g>
-        </g>
-        <g className="char-leg-right">
-        <g className="o"><rect x="31" y="47" width="4" height="4"/><rect x="31" y="51" width="5" height="1"/><rect x="30" y="52" width="8" height="1"/><rect x="30" y="53" width="9" height="2"/><rect x="30" y="55" width="8" height="1"/><rect x="30" y="56" width="6" height="1"/><rect x="31" y="57" width="4" height="1"/></g>
-        <g className="sb"><rect x="32" y="47" width="1" height="4"/></g>
-        <g className="sl"><rect x="32" y="48" width="1" height="1"/></g>
-        <g className="sm"><rect x="33" y="47" width="1" height="3"/></g>
-        <g className="sd"><rect x="33" y="50" width="1" height="1"/></g>
-        <g className="k"><rect x="31" y="52" width="3" height="1"/><rect x="31" y="53" width="1" height="3"/><rect x="37" y="54" width="1" height="1"/><rect x="35" y="55" width="2" height="1"/><rect x="31" y="56" width="4" height="1"/></g>
-        <g className="u"><rect x="32" y="53" width="1" height="1"/><rect x="35" y="53" width="1" height="1"/><rect x="32" y="54" width="4" height="1"/><rect x="32" y="55" width="3" height="1"/></g>
-        <g className="v"><rect x="36" y="53" width="2" height="1"/><rect x="36" y="54" width="1" height="1"/></g>
-        <g className="g"><rect x="34" y="52" width="1" height="1"/><rect x="33" y="53" width="2" height="1"/></g>
-        </g>
-        <g className="char-arm-left">
-        <g className="o"><rect x="15" y="33" width="4" height="1"/><rect x="14" y="34" width="5" height="1"/><rect x="13" y="35" width="6" height="1"/><rect x="13" y="36" width="4" height="1"/><rect x="12" y="37" width="4" height="3"/><rect x="12" y="40" width="5" height="1"/><rect x="13" y="41" width="4" height="1"/><rect x="14" y="42" width="4" height="1"/><rect x="15" y="43" width="4" height="2"/><rect x="16" y="45" width="2" height="1"/></g>
-        <g className="sl"><rect x="15" y="34" width="1" height="1"/><rect x="14" y="35" width="1" height="1"/><rect x="13" y="37" width="1" height="1"/></g>
-        <g className="sb"><rect x="16" y="34" width="3" height="1"/><rect x="15" y="35" width="1" height="1"/><rect x="14" y="36" width="2" height="1"/><rect x="14" y="37" width="1" height="1"/><rect x="13" y="38" width="1" height="2"/><rect x="13" y="40" width="2" height="1"/><rect x="14" y="41" width="2" height="1"/><rect x="15" y="42" width="2" height="1"/><rect x="16" y="43" width="2" height="1"/><rect x="17" y="44" width="1" height="1"/></g>
-        <g className="sm"><rect x="16" y="35" width="1" height="1"/><rect x="14" y="38" width="1" height="2"/><rect x="15" y="40" width="1" height="1"/><rect x="16" y="44" width="1" height="1"/></g>
-        </g>
-        <g className="char-arm-right">
-        <g className="o"><rect x="42" y="22" width="1" height="1"/><rect x="44" y="22" width="1" height="1"/><rect x="41" y="23" width="5" height="1"/><rect x="40" y="24" width="7" height="1"/><rect x="40" y="25" width="6" height="1"/><rect x="41" y="26" width="5" height="3"/><rect x="40" y="29" width="5" height="1"/><rect x="39" y="30" width="5" height="1"/><rect x="38" y="31" width="5" height="1"/><rect x="35" y="32" width="7" height="1"/><rect x="35" y="33" width="6" height="1"/><rect x="35" y="34" width="5" height="1"/><rect x="35" y="35" width="4" height="1"/></g>
-        <g className="sl"><rect x="42" y="27" width="1" height="2"/><rect x="41" y="29" width="1" height="1"/><rect x="40" y="30" width="1" height="1"/><rect x="39" y="31" width="1" height="1"/><rect x="38" y="32" width="1" height="1"/></g>
-        <g className="sb"><rect x="42" y="23" width="1" height="1"/><rect x="44" y="23" width="1" height="1"/><rect x="42" y="24" width="4" height="1"/><rect x="41" y="25" width="4" height="1"/><rect x="42" y="26" width="2" height="1"/><rect x="43" y="27" width="1" height="2"/><rect x="42" y="29" width="1" height="1"/><rect x="41" y="30" width="1" height="1"/><rect x="40" y="31" width="1" height="1"/><rect x="39" y="32" width="1" height="1"/><rect x="35" y="33" width="4" height="1"/><rect x="35" y="34" width="2" height="1"/></g>
-        <g className="sm"><rect x="44" y="26" width="1" height="3"/><rect x="43" y="29" width="1" height="1"/><rect x="42" y="30" width="1" height="1"/><rect x="41" y="31" width="1" height="1"/><rect x="40" y="32" width="1" height="1"/><rect x="39" y="33" width="1" height="1"/><rect x="37" y="34" width="2" height="1"/></g>
-        </g>
-        <g className="char-sausage">
-        <g className="o"><rect x="21" y="11" width="6" height="1"/><rect x="19" y="12" width="10" height="1"/><rect x="17" y="13" width="14" height="1"/><rect x="16" y="14" width="16" height="1"/><rect x="15" y="15" width="18" height="1"/><rect x="15" y="16" width="19" height="1"/><rect x="15" y="17" width="20" height="2"/><rect x="15" y="19" width="21" height="1"/><rect x="16" y="20" width="20" height="2"/><rect x="16" y="22" width="21" height="1"/><rect x="17" y="23" width="20" height="15"/><rect x="18" y="38" width="18" height="2"/><rect x="19" y="40" width="16" height="1"/></g>
-        <g className="sb"><rect x="21" y="12" width="6" height="1"/><rect x="19" y="13" width="10" height="1"/><rect x="17" y="14" width="14" height="1"/><rect x="16" y="15" width="16" height="1"/><rect x="16" y="16" width="17" height="1"/><rect x="16" y="17" width="18" height="2"/><rect x="16" y="19" width="19" height="1"/><rect x="17" y="20" width="18" height="2"/><rect x="17" y="22" width="19" height="1"/><rect x="18" y="23" width="18" height="15"/><rect x="19" y="38" width="16" height="2"/></g>
-        <g className="sm"><rect x="27" y="13" width="2" height="1"/><rect x="29" y="14" width="2" height="1"/><rect x="16" y="15" width="7" height="1"/><rect x="31" y="15" width="1" height="1"/><rect x="16" y="16" width="5" height="1"/><rect x="32" y="16" width="1" height="1"/><rect x="16" y="17" width="1" height="3"/><rect x="33" y="17" width="1" height="2"/><rect x="34" y="19" width="1" height="3"/><rect x="17" y="20" width="1" height="2"/><rect x="34" y="22" width="2" height="1"/><rect x="18" y="23" width="1" height="15"/><rect x="34" y="23" width="2" height="14"/><rect x="33" y="37" width="2" height="2"/><rect x="21" y="19" width="2" height="1"/><rect x="23" y="18" width="2" height="1"/><rect x="25" y="17" width="2" height="1"/><rect x="23" y="22" width="2" height="1"/><rect x="25" y="21" width="2" height="1"/><rect x="27" y="20" width="2" height="1"/><rect x="24" y="35" width="3" height="1"/><rect x="27" y="34" width="3" height="1"/></g>
-        <g className="sd"><rect x="35" y="23" width="1" height="14"/><rect x="34" y="37" width="1" height="2"/><rect x="25" y="16" width="2" height="1"/><rect x="23" y="17" width="2" height="1"/><rect x="21" y="18" width="2" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="27" y="19" width="2" height="1"/><rect x="25" y="20" width="2" height="1"/><rect x="23" y="21" width="2" height="1"/><rect x="22" y="22" width="1" height="1"/><rect x="28" y="33" width="2" height="1"/><rect x="25" y="34" width="3" height="1"/><rect x="24" y="35" width="1" height="1"/></g>
-        <g className="sl"><rect x="26" y="13" width="2" height="1"/><rect x="28" y="14" width="1" height="1"/><rect x="29" y="15" width="2" height="1"/><rect x="30" y="16" width="2" height="1"/><rect x="31" y="17" width="2" height="2"/><rect x="32" y="19" width="1" height="3"/><rect x="20" y="29" width="1" height="5"/><rect x="21" y="30" width="1" height="4"/></g>
-        <g className="sh"><rect x="28" y="14" width="1" height="1"/><rect x="29" y="15" width="1" height="1"/><rect x="30" y="16" width="1" height="1"/><rect x="31" y="17" width="1" height="2"/><rect x="32" y="19" width="1" height="1"/></g>
-        </g>
-        <g className="char-hosen">
-        <g className="ld1"><rect x="17" y="33" width="3" height="1"/><rect x="18" y="34" width="3" height="2"/><rect x="19" y="36" width="3" height="3"/><rect x="20" y="39" width="3" height="2"/><rect x="34" y="33" width="3" height="1"/><rect x="33" y="34" width="3" height="2"/><rect x="32" y="36" width="3" height="3"/><rect x="31" y="39" width="3" height="2"/></g>
-        <g className="ld2"><rect x="18" y="33" width="1" height="1"/><rect x="19" y="34" width="1" height="2"/><rect x="20" y="36" width="1" height="3"/><rect x="21" y="39" width="1" height="2"/><rect x="35" y="33" width="1" height="1"/><rect x="34" y="34" width="1" height="2"/><rect x="33" y="36" width="1" height="3"/><rect x="32" y="39" width="1" height="2"/></g>
-        <g className="ld3"><rect x="19" y="35" width="1" height="1"/><rect x="20" y="37" width="1" height="1"/><rect x="34" y="35" width="1" height="1"/><rect x="33" y="37" width="1" height="1"/></g>
-        <g className="ld1"><rect x="21" y="36" width="12" height="3"/></g>
-        <g className="ld2"><rect x="21" y="37" width="12" height="1"/></g>
-        <g className="ld4"><rect x="24" y="37" width="1" height="1"/><rect x="26" y="37" width="2" height="1"/><rect x="29" y="37" width="1" height="1"/></g>
-        <g className="o"><rect x="17" y="40" width="20" height="6"/><rect x="17" y="46" width="9" height="1"/><rect x="28" y="46" width="9" height="1"/><rect x="18" y="47" width="7" height="2"/><rect x="29" y="47" width="7" height="2"/></g>
-        <g className="ld2"><rect x="18" y="41" width="18" height="4"/><rect x="18" y="45" width="7" height="2"/><rect x="29" y="45" width="7" height="2"/><rect x="19" y="47" width="5" height="1"/><rect x="30" y="47" width="5" height="1"/></g>
-        <g className="ld1"><rect x="18" y="41" width="18" height="1"/><rect x="23" y="43" width="8" height="1"/><rect x="26" y="44" width="2" height="1"/></g>
-        <g className="ld3"><rect x="23" y="42" width="8" height="1"/><rect x="19" y="43" width="2" height="1"/><rect x="33" y="43" width="2" height="1"/></g>
-        <g className="ld4"><rect x="22" y="43" width="1" height="2"/><rect x="31" y="43" width="1" height="2"/><rect x="20" y="44" width="1" height="1"/><rect x="33" y="44" width="1" height="1"/><rect x="19" y="46" width="1" height="1"/><rect x="21" y="46" width="1" height="1"/><rect x="23" y="46" width="1" height="1"/><rect x="30" y="46" width="1" height="1"/><rect x="32" y="46" width="1" height="1"/><rect x="34" y="46" width="1" height="1"/></g>
-        <g className="g"><rect x="21" y="41" width="1" height="1"/><rect x="32" y="41" width="1" height="1"/><rect x="24" y="42" width="1" height="1"/><rect x="29" y="42" width="1" height="1"/></g>
-        </g>
-        <g className="char-face">
-        <g className="o"><rect x="21" y="22" width="2" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="30" y="22" width="2" height="1"/><rect x="32" y="23" width="1" height="1"/></g>
-        <g className="o"><rect x="20" y="24" width="3" height="1"/><rect x="19" y="25" width="1" height="3"/><rect x="23" y="25" width="1" height="3"/><rect x="20" y="28" width="3" height="1"/></g>
-        <g className="w"><rect x="20" y="25" width="3" height="3"/></g>
-        <g className="o"><rect x="21" y="26" width="2" height="2"/></g>
-        <g className="w"><rect x="21" y="26" width="1" height="1"/></g>
-        <g className="o"><rect x="31" y="24" width="3" height="1"/><rect x="30" y="25" width="1" height="3"/><rect x="34" y="25" width="1" height="3"/><rect x="31" y="28" width="3" height="1"/></g>
-        <g className="w"><rect x="31" y="25" width="3" height="3"/></g>
-        <g className="o"><rect x="31" y="26" width="2" height="2"/></g>
-        <g className="w"><rect x="31" y="26" width="1" height="1"/></g>
-        <g className="pk"><rect x="18" y="29" width="3" height="1"/><rect x="33" y="29" width="3" height="1"/></g>
-        <g className="o"><rect x="24" y="29" width="6" height="2"/><rect x="24" y="31" width="1" height="1"/><rect x="29" y="31" width="1" height="1"/><rect x="25" y="32" width="4" height="1"/></g>
-        <g className="tg"><rect x="25" y="31" width="4" height="1"/></g>
-        </g>
-        <g className="char-hat">
-        <g className="o"><rect x="24" y="3" width="2" height="1"/><rect x="23" y="4" width="3" height="1"/><rect x="20" y="5" width="6" height="1"/><rect x="17" y="6" width="9" height="1"/><rect x="16" y="7" width="9" height="1"/><rect x="15" y="8" width="11" height="1"/><rect x="15" y="9" width="12" height="1"/><rect x="15" y="10" width="11" height="1"/><rect x="13" y="11" width="12" height="1"/><rect x="12" y="12" width="10" height="1"/><rect x="11" y="13" width="9" height="1"/><rect x="11" y="14" width="5" height="1"/><rect x="12" y="15" width="2" height="1"/></g>
-        <g className="w"><rect x="24" y="4" width="1" height="1"/><rect x="23" y="5" width="1" height="3"/><rect x="21" y="8" width="1" height="1"/></g>
-        <g className="hf"><rect x="24" y="5" width="1" height="2"/><rect x="22" y="8" width="1" height="1"/></g>
-        <g className="hg3"><rect x="17" y="7" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/></g>
-        <g className="hg2"><rect x="20" y="6" width="1" height="1"/><rect x="18" y="7" width="3" height="1"/><rect x="17" y="8" width="3" height="1"/><rect x="16" y="9" width="3" height="1"/><rect x="24" y="9" width="2" height="1"/><rect x="16" y="10" width="2" height="1"/><rect x="14" y="12" width="3" height="1"/><rect x="13" y="13" width="2" height="1"/></g>
-        <g className="hg1"><rect x="21" y="6" width="1" height="2"/><rect x="20" y="8" width="1" height="1"/><rect x="19" y="9" width="1" height="1"/><rect x="23" y="9" width="1" height="2"/><rect x="24" y="10" width="1" height="1"/><rect x="19" y="11" width="4" height="1"/><rect x="17" y="12" width="3" height="1"/><rect x="15" y="13" width="2" height="1"/><rect x="12" y="14" width="2" height="1"/></g>
-        <g className="hr2"><rect x="20" y="9" width="3" height="1"/><rect x="18" y="10" width="3" height="1"/><rect x="17" y="11" width="2" height="1"/></g>
-        <g className="hr1"><rect x="22" y="10" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="19" y="11" width="1" height="1"/></g>
-        <g className="g"><rect x="21" y="10" width="1" height="1"/></g>
-        </g>
+        <g transform="translate(2, 1)">
+          <FrontRects layer="base" />
+          <g className="char-arm-right"><FrontRects layer="arm" /></g>
+          <FrontRects layer="body" />
+          <g className="char-hat"><FrontRects layer="hat" /></g>
         </g>
       </svg>
     </span>
