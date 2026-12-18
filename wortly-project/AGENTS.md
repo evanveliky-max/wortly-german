@@ -65,6 +65,7 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 - **Session window:** when a session is open, `.trainer` gets `session-window` (position fixed, height `var(--vvh)`, top `var(--vvt)` from `visualViewport`). `<html>` gets `session-lock` (page scroll locked). The viewport effect also follows the keyboard every frame for about 0.7 s after focus changes.
 - **Compact mode:** `<html>` gets `session-short` on phones (`COMPACT_ON_PHONES`) or when the visible height is small.
 - **Inline actions:** text-input modes (`TEXT_MODES`: meaning, recall, forms, conjugation, past, separable) render Check/Skip directly under the inputs (`.session-inline`). Tap-only modes (sort new words, reveal) use the pinned `SessionFooter`.
+- **Sort new words card:** no reveal step. The card shows the German word (`WordTitle`), the meaning, plural or conjugation, example and tip at once (`.sort-card`, CSS `v18`). Footer buttons are Skip (left) and Add to learning (right), the same sides as the swipe.
 - **Header:** `.session-header` sits outside the scrolling `.practice-card`: X, progress bar with the monkey, streak fire, counter, "..." menu. Do not move it back into the card (that caused clipping and misalignment).
 - **Keyboard holding:** a hidden `.kbd-proxy` input keeps the iOS keyboard open between questions (`AUTO_KEYBOARD`). Taps on article and haben/sein buttons are prevented from stealing focus. On the complete screen the keyboard is closed on purpose.
 - **Touch lock:** document `touchmove` handlers block page scrolling under the window and allow scrolling only inside the card. If scrolling breaks on iPhone, check here first.
@@ -157,5 +158,5 @@ npm run test:all    # both
 - Chosen article: border in its colour plus a small tick. After checking: green outline and check on the correct article, red outline and cross on a wrong pick.
 - Complete screen: no Smart mix button; it only appears inside the session. Outside, the start card shows "Session complete" with "Practice this list again".
 - Animations are on by default (off with reduced motion or the Settings "Animations" item).
-- Sort new words: swipe right adds to learning, swipe left skips; every new session (nothing answered yet) is shuffled again.
+- Sort new words: German word and details shown at once (no Reveal button); buttons Skip left, Add to learning right; swipe right adds to learning, swipe left skips; every new session (nothing answered yet) is shuffled again.
 - No German keyboard forcing: `lang="de"` on inputs was tried and reverted.

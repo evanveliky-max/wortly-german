@@ -3470,79 +3470,47 @@ export default function Home() {
                   <div className="session-spacer" aria-hidden="true" />
                   {resolved === "learn" ? (
                     <>
-                      <span className="eyebrow">What does this mean?</span>
                       <span className="swipe-tag swipe-tag-add" aria-hidden="true">Add to learning</span>
                       <span className="swipe-tag swipe-tag-skip" aria-hidden="true">Skip</span>
-                      <h1>{question.meaning}</h1>
-                      {!revealed && questionHint && (
-                        <p className="hint-box">
-                          <Lightbulb size={14} />
-                          <span><b>Hint</b> {questionHint}</span>
-                        </p>
-                      )}
-                      <p className="swipe-hint" aria-hidden="true">
-                        <span><ArrowLeft size={14} />Skip</span>
-                        <span>Add to learning<ArrowRight size={14} /></span>
-                      </p>
-                      {!revealed ? (
-                        <SessionFooter>
-                        <Button
-                          className="primary-action"
-                          onClick={() => {
-                            setRevealed(true);
-                            requestAnimationFrame(() => {
-                              if (document.querySelector(".session-window")) return;
-                              document
-                                .querySelector("[data-reveal]")
-                                ?.scrollIntoView({
-                                  behavior: "smooth",
-                                  block: "nearest",
-                                });
-                            });
-                          }}
-                        >
-                          <Eye size={18} />
-                          Reveal German
-                        </Button>
-                        </SessionFooter>
-                      ) : (
-                        <div data-reveal className="reveal-panel">
-                          <WordTitle word={question} onSpeak={() => speak(question)} />
-                          {question.kind === "noun" && (
-                            <div className="plural-with-audio">
-                              <p>
-                                Plural: <b>{pluralText(question)}</b>
-                              </p>
-                              {hasPlural(question) && (
-                                <PluralSpeechButton word={question} />
-                              )}
-                            </div>
-                          )}
-                          {hasConjugation(question) && (
-                            <ConjugationSummary word={question} />
-                          )}
-                          {question.example && (
-                            <blockquote>{question.example}</blockquote>
-                          )}
-                          {questionTip && (
-                            <p className="reveal-tip">
-                              <Lightbulb size={14} />
-                              <span>{questionTip}</span>
+                      <div className="sort-card">
+                        <span className="eyebrow">New word</span>
+                        <WordTitle word={question} onSpeak={() => speak(question)} />
+                        <p className="sort-meaning">{meaningForLocale(question.meaning, locale)}</p>
+                        {question.kind === "noun" && (
+                          <div className="plural-with-audio">
+                            <p>
+                              Plural: <b>{pluralText(question)}</b>
                             </p>
-                          )}
-                          <SessionFooter>
-                          <div className="card-actions">
-                            <Button onClick={addLearning}>
-                              <BookOpen size={16} />
-                              Add to learning
-                            </Button>
-                            <Button variant="outline" onClick={skip}>
-                              Skip
-                            </Button>
+                            {hasPlural(question) && (
+                              <PluralSpeechButton word={question} />
+                            )}
                           </div>
-                          </SessionFooter>
-                        </div>
-                      )}
+                        )}
+                        {hasConjugation(question) && (
+                          <ConjugationSummary word={question} />
+                        )}
+                        {question.example && (
+                          <blockquote>{question.example}</blockquote>
+                        )}
+                        {questionTip && (
+                          <p className="reveal-tip">
+                            <Lightbulb size={14} />
+                            <span>{questionTip}</span>
+                          </p>
+                        )}
+                      </div>
+                      <SessionFooter>
+                      <div className="card-actions sort-actions">
+                        <Button variant="outline" onClick={skip}>
+                          <ArrowLeft size={16} />
+                          Skip
+                        </Button>
+                        <Button onClick={addLearning}>
+                          Add to learning
+                          <ArrowRight size={16} />
+                        </Button>
+                      </div>
+                      </SessionFooter>
                     </>
                   ) : resolved === "meaning" ? (
                     <>

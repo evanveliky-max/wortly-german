@@ -125,6 +125,7 @@ export const UI_UK: Record<string, string> = {
   "Type the plural form": "Введіть форму множини",
   "Enter": "Введіть",
   "Next": "Далі",
+  "New word": "Нове слово",
   "right": "праворуч; правильний",
   "wrong": "неправильно",
   "Move to known": "Перемістити до вивчених",

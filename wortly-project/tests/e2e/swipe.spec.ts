@@ -46,10 +46,10 @@ test.describe("Sort new words: swipe", () => {
 
   test("a short drag snaps back and keeps the card", async ({ page }) => {
     await openSort(page);
-    const meaning = await page.locator(".session-window .practice-card h1").innerText();
+    const meaning = await page.locator(".session-window .practice-card h2").innerText();
     await touchDrag(page, 40);
     await page.waitForTimeout(400);
-    await expect(page.locator(".session-window .practice-card h1")).toHaveText(meaning);
+    await expect(page.locator(".session-window .practice-card h2")).toHaveText(meaning);
     await expect(page.locator(".session-window .practice-card")).not.toHaveClass(/swiping/);
     await expect(counter(page)).toHaveText(/^0 \//);
   });
@@ -65,8 +65,7 @@ test.describe("Sort new words: swipe", () => {
     await page.mouse.move(x + 200, y, { steps: 6 });
     await page.mouse.up();
     await expect(counter(page)).toHaveText(/^1 \//);
-    await page.getByRole("button", { name: "Reveal German" }).click();
-    await page.getByRole("button", { name: "Skip" }).click();
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
     await expect(counter(page)).toHaveText(/^2 \//);
   });
 
@@ -77,7 +76,7 @@ test.describe("Sort new words: swipe", () => {
     const firsts = new Set<string>();
     for (let i = 0; i < 5; i++) {
       await startSession(page);
-      firsts.add(await page.locator(".session-window .practice-card h1").innerText());
+      firsts.add(await page.locator(".session-window .practice-card h2").innerText());
       await page.getByRole("button", { name: "Close session" }).click();
     }
     expect(firsts.size).toBeGreaterThan(1);
@@ -86,9 +85,9 @@ test.describe("Sort new words: swipe", () => {
     await startSession(page);
     await touchDrag(page, 220);
     await expect(counter(page)).toHaveText(/^1 \//);
-    const second = await page.locator(".session-window .practice-card h1").innerText();
+    const second = await page.locator(".session-window .practice-card h2").innerText();
     await page.getByRole("button", { name: "Close session" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.locator(".session-window .practice-card h1")).toHaveText(second);
+    await expect(page.locator(".session-window .practice-card h2")).toHaveText(second);
   });
 });
