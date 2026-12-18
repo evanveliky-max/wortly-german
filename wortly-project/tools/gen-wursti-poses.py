@@ -90,6 +90,78 @@ def glasses(g):
         for y in (13, 14): g[(x0, y)] = C["a"]; g[(x1, y)] = C["a"]
     for x in (14, 15, 16): g[(x, 13)] = C["a"]
 
+
+# Perch poses (sitting on a focused element, see PERCH_PLAN.md). Seat line: sprite row 29 = canvas row 39,
+# the element's top edge goes there; legs hang in front of the element below it.
+SIT_LEG = ["..abbba.", "...abba.", "...abba.", ".aaccca.", "acccdca.", "aaaaaa.."]  # origin (7, 29), left leg; shoe turned out
+SIT_LEG_KICK = ["..abbba.", "..abbba.", "...abbaa", "...acccca", "...accddca", "....aaaaaa"]  # origin (17, 28), right foot swung out
+SIT_LEG_C = {"c": "#6E3516", "d": "#3E1D0C"}
+REST_HAND = [".aa.", "abba", "abba", "aaaa"]  # origin (3, 25): hand flat on the edge
+
+def legs_only(g, dy=0, min_row=0):
+    tmp = {}
+    paint(tmp, L["base"][:7], 0, dy)
+    for (x, y), c in tmp.items():
+        if y >= min_row: g[(x, y)] = c
+
+def body_up(g, dy=0, hat_dy=0, hat=True):
+    paint(g, L["body"], 0, dy)
+    if hat: paint(g, L["hat"], 0, dy + hat_dy)
+
+def stamp_c(g, ox, oy, rows, extra, mirror=False):
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch in ". ": continue
+            x = ox + i
+            if mirror: x = 30 - x
+            g[(x, oy + j)] = extra.get(ch) or C[ch]
+
+def sit_base(kick=False, look=False):
+    g = {}
+    tmp = {}; paint(tmp, L["base"][7:])
+    for (x, y), c in tmp.items(): g[(x, y)] = c; g[(30 - x, y)] = c
+    stamp(g, 3, 25, REST_HAND); stamp(g, 3, 25, REST_HAND, mirror=True)
+    paint(g, L["body"]); paint(g, L["hat"])
+    stamp_c(g, 7, 29, SIT_LEG, SIT_LEG_C)
+    if kick: stamp_c(g, 17, 28, SIT_LEG_KICK, SIT_LEG_C)
+    else: stamp_c(g, 7, 29, SIT_LEG, SIT_LEG_C, mirror=True)
+    if look: eyes_down(g)
+    return g
+
+def eyes_down(g):
+    for x in (11, 18):
+        g[(x, 13)] = C["b"]; g[(x + 1, 13)] = C["b"]
+        g[(x, 14)] = C["w"]; g[(x + 1, 14)] = C["a"]; g[(x, 15)] = C["a"]; g[(x + 1, 15)] = C["a"]
+
+def squint(g, dy=0):
+    for x in (11, 12, 18, 19):
+        g[(x, 13 + dy)] = C["b"]; g[(x, 14 + dy)] = C["a"]
+
+def open_mouth(g, dy=0):
+    for x in range(13, 18):
+        for y in (15, 16, 17): g[(x, y + dy)] = C["b"]
+    for p in ((14, 15), (15, 15), (16, 15), (13, 16), (17, 16), (14, 17), (15, 17), (16, 17)): g[(p[0], p[1] + dy)] = C["a"]
+    g[(14, 16 + dy)] = C["l"]; g[(15, 16 + dy)] = C["l"]; g[(16, 16 + dy)] = C["l"]
+
+def perch_poses(P):
+    # crouch: squashed 2 px before a jump and after landing, eyes squeezed
+    g = {}
+    legs_only(g, 0, 30)
+    tmp = {}; paint(tmp, L["base"][7:], 0, 2)
+    for (x, y), c in tmp.items(): g[(x, y)] = c; g[(30 - x, y)] = c
+    body_up(g, 2); squint(g, 2)
+    P["crouch"] = g
+    # jump: in the air, arms up, legs pulled up, mouth open
+    g = {}
+    legs_only(g, -2)
+    body_up(g, 0, -2)
+    stamp(g, 22, 4, ARM_UP_FIST[4:]); stamp(g, 22, 4, ARM_UP_FIST[4:], mirror=True)
+    open_mouth(g)
+    P["jump"] = g
+    P["sit"] = sit_base()
+    P["sit-2"] = sit_base(kick=True)
+    P["sit-look"] = sit_base(look=True)
+
 def poses():
     P = {}
     g = base(); right_hanging(g); P["talk"] = g
@@ -123,6 +195,7 @@ def poses():
     for p, c in (((3, 11), "v"), ((27, 3), "y"), ((5, 17), "u"), ((30, 9), "p"), ((1, 5), "y"), ((32, 15), "v"), ((-1, 13), "p")):
         g[p] = C[c]
     P["celebrate-2"] = g
+    perch_poses(P)
     return P
 
 def svg(g):
