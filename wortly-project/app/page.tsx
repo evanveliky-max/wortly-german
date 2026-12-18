@@ -18,6 +18,7 @@ import {
 } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   Brain,
   Clock3,
@@ -167,6 +168,8 @@ const EMPTY_SESSION_SCORE: SessionScore = {
 // AUTO_KEYBOARD: keep the phone keyboard open from question to question.
 const COMPACT_ON_PHONES = true;
 const AUTO_KEYBOARD = true;
+// Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
+const SWIPE_COMMIT_PX = 90;
 const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
 const sessionProgressLabel: Record<Mode, string> = {
   learn: "Sort new words progress",
@@ -2621,6 +2624,84 @@ export default function Home() {
   const advance = withExit(advanceNow);
   const addLearning = withExit(addLearningNow);
   const skip = withExit(skipNow);
+  // Sort new words: drag the card right to add it to learning, left to skip it.
+  // Vertical drags are left to the card's own scrolling; buttons stay as the fallback.
+  const swipeRef = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
+  const setSwipeOffset = (card: HTMLElement, dx: number) => {
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 28}deg)`;
+    const strength = Math.min(1, Math.abs(dx) / SWIPE_COMMIT_PX);
+    card.style.setProperty("--swipe-add", String(dx > 0 ? strength : 0));
+    card.style.setProperty("--swipe-skip", String(dx < 0 ? strength : 0));
+  };
+  const resetSwipe = (card: HTMLElement) => {
+    card.style.transition = "transform .2s ease-out";
+    card.style.transform = "";
+    card.style.setProperty("--swipe-add", "0");
+    card.style.setProperty("--swipe-skip", "0");
+    window.setTimeout(() => {
+      card.style.transition = "";
+      card.classList.remove("swiping");
+    }, 210);
+  };
+  const commitSwipe = (card: HTMLElement, dir: "right" | "left") => {
+    if (exitingRef.current) return;
+    const act = dir === "right" ? addLearningNow : skipNow;
+    if (!animations) {
+      act();
+      return;
+    }
+    exitingRef.current = true;
+    card.style.transition = "transform .18s ease-in, opacity .18s ease-in";
+    card.style.transform = `translateX(${dir === "right" ? 560 : -560}px) rotate(${dir === "right" ? 14 : -14}deg)`;
+    card.style.opacity = "0";
+    window.setTimeout(() => {
+      exitingRef.current = false;
+      act();
+    }, 180);
+  };
+  const swipeHandlers = {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (exitingRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+      swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      const s = swipeRef.current;
+      if (!s || s.id !== e.pointerId) return;
+      const card = e.currentTarget;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      if (!s.active) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          swipeRef.current = null;
+          return;
+        }
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+        s.active = true;
+        card.classList.add("swiping");
+        card.style.transition = "";
+        try {
+          card.setPointerCapture(e.pointerId);
+        } catch {}
+      }
+      setSwipeOffset(card, dx);
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
+      const s = swipeRef.current;
+      if (!s || s.id !== e.pointerId) return;
+      swipeRef.current = null;
+      if (!s.active) return;
+      const card = e.currentTarget;
+      const dx = e.clientX - s.x;
+      if (Math.abs(dx) >= SWIPE_COMMIT_PX) commitSwipe(card, dx > 0 ? "right" : "left");
+      else resetSwipe(card);
+    },
+    onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
+      const s = swipeRef.current;
+      if (!s || s.id !== e.pointerId) return;
+      swipeRef.current = null;
+      if (s.active) resetSwipe(e.currentTarget);
+    },
+  };
   const speak = (w: VocabWord) => playWord(w);
   const downloadBackup = async () => {
     const filename = `wortly-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -3294,7 +3375,12 @@ export default function Home() {
                       </small>
                     </div>
                   )}
-                  <Button className="primary-action" onClick={() => { holdKeyboard(); setSessionOpen(true); }}>
+                  <Button className="primary-action" onClick={() => {
+                    // A fresh Sort new words session gets a fresh random order; "Continue" keeps the saved one.
+                    if (mode === "learn" && sessionCompleted === 0) resetSession();
+                    holdKeyboard();
+                    setSessionOpen(true);
+                  }}>
                     <Play size={18} />
                     {sessionCompleted > 0 ? "Continue" : "Start session"}
                   </Button>
@@ -3374,16 +3460,19 @@ export default function Home() {
                   </div>
                   </div>
                 <div
-                  className="practice-card"
+                  className={`practice-card${resolved === "learn" ? " swipeable" : ""}`}
                   key={`${question.id}:${resolved}`}
                   onMouseDown={keepFocusDown}
                   onClick={keepFieldFocus}
+                  {...(resolved === "learn" ? swipeHandlers : {})}
                 >
                   <WordStats progress={progress[question.id]} />
                   <div className="session-spacer" aria-hidden="true" />
                   {resolved === "learn" ? (
                     <>
                       <span className="eyebrow">What does this mean?</span>
+                      <span className="swipe-tag swipe-tag-add" aria-hidden="true">Add to learning</span>
+                      <span className="swipe-tag swipe-tag-skip" aria-hidden="true">Skip</span>
                       <h1>{question.meaning}</h1>
                       {!revealed && questionHint && (
                         <p className="hint-box">
@@ -3391,6 +3480,10 @@ export default function Home() {
                           <span><b>Hint</b> {questionHint}</span>
                         </p>
                       )}
+                      <p className="swipe-hint" aria-hidden="true">
+                        <span><ArrowLeft size={14} />Skip</span>
+                        <span>Add to learning<ArrowRight size={14} /></span>
+                      </p>
                       {!revealed ? (
                         <SessionFooter>
                         <Button
