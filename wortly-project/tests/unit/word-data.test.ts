@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { GOETHE_WORDS, CONJUGATION_PERSONS } from "@/app/word-data";
+import { GOETHE_WORDS, CONJUGATION_PERSONS, DEFAULT_HINTS } from "@/app/word-data";
 import { IRREGULAR_PRESENT } from "@/app/verb-forms";
 
 const words = GOETHE_WORDS;
@@ -71,5 +71,31 @@ describe("verbs", () => {
       "hinten", "können", "lieber", "möchten", "mögen", "müssen", "sollen", "verboten",
       "weg sein", "weh tun", "wollen", "zu sein", "zufrieden", "zusammen",
     ].sort());
+  });
+});
+
+describe("built-in hints (DEFAULT_HINTS)", () => {
+  const byId = new Map(words.map((w) => [w.id, w]));
+  test("every hint belongs to a word and has English and Ukrainian text", () => {
+    for (const [id, hint] of Object.entries(DEFAULT_HINTS)) {
+      expect(byId.has(id), id).toBe(true);
+      expect(hint.en.trim(), id).not.toBe("");
+      expect(hint.uk, id).toMatch(/[\u0400-\u04FF]/);
+    }
+  });
+  test("no hint gives away the German answer", () => {
+    for (const [id, hint] of Object.entries(DEFAULT_HINTS)) {
+      const german = byId.get(id)!.german.replace(/\(.*?\)/g, "").trim().toLowerCase();
+      for (const text of [hint.en, hint.uk]) {
+        const words = text.toLowerCase().split(/[^\p{L}]+/u);
+        expect(words, `${id}: ${text}`).not.toContain(german);
+      }
+    }
+  });
+  test("words with exactly the same English meaning all have a hint", () => {
+    const byMeaning = new Map<string, string[]>();
+    for (const w of words) byMeaning.set(w.meaning, [...(byMeaning.get(w.meaning) ?? []), w.id]);
+    for (const ids of byMeaning.values())
+      if (ids.length > 1) for (const id of ids) expect(DEFAULT_HINTS[id], id).toBeTruthy();
   });
 });

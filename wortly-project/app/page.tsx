@@ -92,6 +92,7 @@ import {
   Article,
   CONJUGATION_PERSONS,
   ConjugationPerson,
+  DEFAULT_HINTS,
   GOETHE_WORDS,
   TOPICS,
   VocabWord,
@@ -1553,6 +1554,10 @@ function playPlural(w: VocabWord) {
 
 
 const LocaleContext = createContext<"en" | "uk">("en");
+// Built-in hint for a word (Recall only); a personal hint replaces it.
+const defaultHint = (id: string, locale: "en" | "uk") => DEFAULT_HINTS[id]?.[locale] ?? "";
+const isDefaultHint = (id: string, text: string) =>
+  !!DEFAULT_HINTS[id] && (text === DEFAULT_HINTS[id].en || text === DEFAULT_HINTS[id].uk);
 
 function localizeText(value: string, locale: "en" | "uk" = "uk"): string {
   if (locale !== "uk") return value;
@@ -2141,7 +2146,9 @@ export default function Home() {
     // Only on opening; questionToken is read at that moment on purpose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionOpen, mode]);
-  const questionHint = question ? (hints[question.id] || "").trim() : "";
+  const questionHint = question
+    ? (hints[question.id] || "").trim() || (resolved === "recall" ? defaultHint(question.id, locale) : "")
+    : "";
   // Modes with a text field: the on-screen keyboard covers the bottom of the window (seen on iPhone),
   // so their buttons sit right under the field instead of in the pinned footer.
   const inlineActions =
@@ -2814,10 +2821,10 @@ export default function Home() {
     setEditPastParticiple(w.past?.kind === "perfekt" ? w.past.participle : "");
     setEditPastAuxiliary(w.past?.kind === "perfekt" ? w.past.auxiliary : "haben");
     setNewTip(personalTip || w.family || "");
-    setNewHint(hintsRef.current[w.id] || "");
+    setNewHint(hintsRef.current[w.id] || defaultHint(w.id, locale));
     setEditStatus(state(w, itemProgress));
     setDialog(true);
-  }, []);
+  }, [locale]);
   const save = (e: FormEvent) => {
     e.preventDefault();
     if (editing) {
@@ -2848,7 +2855,8 @@ export default function Home() {
       setTips((t) => ({ ...t, [editing.id]: newTip }));
       setHints((h) => {
         const { [editing.id]: _old, ...rest } = h;
-        return newHint.trim() ? { ...rest, [editing.id]: newHint.trim() } : rest;
+        // An unchanged built-in hint is not saved as a personal one.
+        return newHint.trim() && !isDefaultHint(editing.id, newHint.trim()) ? { ...rest, [editing.id]: newHint.trim() } : rest;
       });
       setProgress((p) => {
         const old = p[editing.id] || { seen: 0, earned: 0, possible: 0 };

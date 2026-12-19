@@ -84,7 +84,7 @@ Each word is a card with:
 Opens a form to update:
 - **Status**, **Word type**
 - **German** word and **English meaning**
-- **Hint** (optional) – shown before you answer
+- **Hint** (optional) – shown before you answer. 115 built-in words that share or nearly share an English meaning (Arzt / Doktor, kennen / wissen, legen / stellen...) come with a built-in hint, shown in **Recall** only (it would give the answer away in Meaning). The form starts with it; change it to make your own hint (shown in every drill), or clear it to go back to the built-in one.
 - **Memory tip** (optional) – shown as help, e.g. "ihr (nom.)"
 
 ---
