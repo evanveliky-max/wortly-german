@@ -2486,7 +2486,78 @@ export default function Home() {
         setRefreshTotal(ids.length);
       });
   }, [ready, mode, refreshIds, pool]);
-  const stage = (earned: number, possible: number) => {
+  // When any word's status changes, saved sessions with nothing answered yet
+  // are dropped, so they are built again from the current list.
+  const statusSignature = useMemo(
+    () => words.map((w) => `${w.id}:${state(w, progress[w.id])}`).join("|"),
+    [words, progress],
+  );
+  const statusSignatureRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const previous = statusSignatureRef.current;
+    statusSignatureRef.current = statusSignature;
+    if (previous === null || previous === statusSignature) return;
+    const currentKey =
+      mode === "learn"
+        ? topic
+        : mode === "refresh"
+          ? null
+          : practiceSessionKey(mode, topic, focus);
+    const sortQueues = restoreSortQueues();
+    const sortDone = restoreSortSnapshots();
+    for (const key of Object.keys(sortQueues))
+      if (!(mode === "learn" && key === currentKey) && !sortDone[key]?.length)
+        delete sortQueues[key];
+    localStorage.setItem("wortly-sort-queues-v1", JSON.stringify(sortQueues));
+    const practiceQueues = restorePracticeQueues();
+    const practiceDone = restorePracticeSnapshots();
+    for (const key of Object.keys(practiceQueues))
+      if (
+        !(mode !== "learn" && mode !== "refresh" && key === currentKey) &&
+        !practiceDone[key]?.length
+      )
+        delete practiceQueues[key];
+    localStorage.setItem(
+      "wortly-practice-queues-v1",
+      JSON.stringify(practiceQueues),
+    );
+    const refreshSnapshots = restoreRefreshSnapshots();
+    for (const [key, snapshot] of Object.entries(refreshSnapshots))
+      if (
+        !(mode === "refresh" && key === topic) &&
+        snapshot.ids.length >= snapshot.total
+      )
+        delete refreshSnapshots[key];
+    localStorage.setItem(
+      "wortly-refresh-sessions-v1",
+      JSON.stringify(refreshSnapshots),
+    );
+    // The open list: reset only if it is not on screen and nothing was answered.
+    if (sessionOpen) return;
+    if (mode === "refresh") {
+      if (refreshIds !== null && refreshIds.length >= refreshTotal) {
+        const snapshots = restoreRefreshSnapshots();
+        delete snapshots[topic];
+        localStorage.setItem(
+          "wortly-refresh-sessions-v1",
+          JSON.stringify(snapshots),
+        );
+        setRefreshIds(null);
+      }
+    } else if (sessionIds !== null && sessionDone.length === 0) {
+      const queues = mode === "learn" ? restoreSortQueues() : restorePracticeQueues();
+      delete queues[currentKey!];
+      localStorage.setItem(
+        mode === "learn" ? "wortly-sort-queues-v1" : "wortly-practice-queues-v1",
+        JSON.stringify(queues),
+      );
+      setSessionIds(null);
+    }
+    // Only a status change should trigger this; the rest is read as it is now.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, statusSignature]);
+  const stage =(earned: number, possible: number) => {
     if (!question || checked) return;
     const old = progress[question.id] || { seen: 0, earned: 0, possible: 0 };
     const perfect = earned === possible;
@@ -4616,7 +4687,6 @@ export default function Home() {
           t={tr}
           locale={locale}
           onLocale={changeLocale}
-          onGreet={() => playGerman("Hallo!")}
           onStart={startTour}
           onSkip={() => {
             writeTutorialState(localStorage, "skipped");
@@ -5253,7 +5323,7 @@ function Result({
             <Check size={17} /> Move to known
           </Button>
         )}
-        {!perfect && (status === "learning" || status === "known") && (
+        {!perfect && status === "known" && (
           <Button onClick={() => onNext(true)}>
             Add to practice <Brain size={17} />
           </Button>
