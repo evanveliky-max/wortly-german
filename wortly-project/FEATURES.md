@@ -143,5 +143,8 @@ Custom words join the word bank and can be practised like built-in ones.
 | **Needs practice** | You struggled with it; prioritised in Smart mix |
 | **Known** | You know it; reviewed in Refresh known |
 
+## Phones only (GitHub Pages)
+On the public GitHub Pages site, a computer does not get the app. It shows **"Wortly is made for phones"** with Wursti, a QR code to open the site on a phone, and the link. Phones and tablets get the app as usual, and so does the Claude artifact. Adding `?desktop=1` to the address opens the app on a computer anyway (remembered in that browser; `?desktop=0` turns the screen back on).
+
 ## Data & privacy
 All progress, custom words, photos (shrunk to at most 256 px, one storage entry each, included in backups) and language preference are stored locally in the browser (`localStorage`). Nothing is sent to a server, and progress is not shared across devices — use **Download backup / Restore backup** to move it.
