@@ -27,6 +27,7 @@ Three mode buttons sit under the filters:
 - Shows only words you haven't sorted yet (e.g. "494 words") with a progress bar and counter (e.g. 485 / 494).
 - **Continue** resumes where you left off.
 - Words are presented as a swipeable card deck in random order each session, so you decide whether you know each word or need to practice it.
+- **Rounds of 15:** the start card shows "Round 1 of 47"; in the session the bar and counter show the current round (e.g. 7 / 15). After each round a short break screen shows "Round 1 done", how many words were added to learning and skipped, how many are left, and **Next round** or **Done**. A list of 15 words or fewer (e.g. Modal verbs) is one round. To sort one topic only, pick it in the Category picker.
 
 #### Smart mix
 - A session built from the words matching the selected status (e.g. "Needs practice – 23 words").

@@ -15,7 +15,7 @@ test.describe("progress bar and char move in every mode", () => {
       await page.getByRole("button", { name: "Add to learning" }).click();
       await expect(counter(page)).toHaveText(new RegExp(`^${i} /`));
     }
-    // 698 words: overall progress moves by about 0.14 % per answer, so compare the bar value.
+    // Rounds of 15 (SORT_ROUND_SIZE): the bar shows the round, so compare the bar value.
     expect(await bar()).not.toBe(startBar);
   });
 

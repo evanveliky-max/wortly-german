@@ -177,6 +177,7 @@ export const UI_UK: Record<string, string> = {
   "Delete": "Видалити",
   "Remove": "Видалити",
   "Done": "Готово",
+  "Next round": "Наступний раунд",
   "Continue": "Продовжити",
   "Previous": "Назад",
   "Finish": "Завершити",
