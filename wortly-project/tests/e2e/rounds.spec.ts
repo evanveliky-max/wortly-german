@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { counter, startSession } from "./helpers";
+import { answerAndCheck, chooseMode, counter, markWords, nextButton, startSession } from "./helpers";
 
-// Sort new words is split into rounds of 15 (SORT_ROUND_SIZE in app/page.tsx) with a break screen between them.
+// Every session is split into rounds of 15 (ROUND_SIZE in app/page.tsx) with a break screen between them.
 async function openSort(page: Page) {
   await page.goto("/");
   await page.getByRole("tab", { name: "Practice" }).click();
@@ -78,5 +78,72 @@ test.describe("Sort new words: rounds", () => {
     await expect(page.locator(".session-start .round-info")).toHaveCount(0);
     await startSession(page);
     await expect(counter(page)).toHaveText("0 / 7");
+  });
+});
+
+// First summary tile (Answered) inside a screen.
+const answered = (scope: import("@playwright/test").Locator) =>
+  scope.locator(".session-summary > div").first().locator("strong");
+
+test.describe("Practice and Refresh known: rounds", () => {
+  test("drill: round stats on the break, overall stats at the end", async ({ page }) => {
+    test.setTimeout(120_000);
+    await markWords(page, "Learning", 16);
+    await chooseMode(page, "Meaning");
+    await expect(page.locator(".session-start .round-info")).toHaveText("Round 1 of 2");
+    await startSession(page);
+    await expect(counter(page)).toHaveText("0 / 15");
+    for (let i = 0; i < 15; i++) {
+      await answerAndCheck(page);
+      await nextButton(page).click();
+    }
+    const pause = page.locator(".round-break");
+    await expect(pause.getByRole("heading")).toHaveText("Round 1 done");
+    await expect(answered(pause)).toHaveText("15");
+    await expect(pause).toContainText("1 left");
+    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("INPUT");
+
+    await pause.getByRole("button", { name: "Next round" }).click();
+    await expect(counter(page)).toHaveText("0 / 1");
+    await expect(page.locator(".session-window .practice-card input").first()).toBeFocused();
+    await answerAndCheck(page);
+    await nextButton(page).click();
+
+    const done = page.locator(".session-window .session-complete");
+    await expect(done.locator(".session-summary")).toHaveCount(1);
+    await expect(answered(done)).toHaveText("16");
+  });
+
+  test("Refresh known: round 2 shows only its own answers, also after a reload", async ({ page }) => {
+    test.setTimeout(180_000);
+    await markWords(page, "Known", 31);
+    await page.getByText("Refresh known", { exact: true }).first().click();
+    await startSession(page);
+    const answerRound = async () => {
+      for (let i = 0; i < 15; i++) {
+        await answerAndCheck(page);
+        await page.getByRole("button", { name: "Keep known" }).click();
+      }
+    };
+    await answerRound();
+    await expect(answered(page.locator(".round-break"))).toHaveText("15");
+    await page.locator(".round-break").getByRole("button", { name: "Next round" }).click();
+    await answerAndCheck(page);
+    await page.getByRole("button", { name: "Keep known" }).click();
+    await expect(counter(page)).toHaveText("1 / 15");
+
+    await page.waitForTimeout(600);
+    await page.reload();
+    await page.waitForTimeout(800);
+    await page.getByText("Refresh known", { exact: true }).first().click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(counter(page)).toHaveText("1 / 15");
+    for (let i = 0; i < 14; i++) {
+      await answerAndCheck(page);
+      await page.getByRole("button", { name: "Keep known" }).click();
+    }
+    const pause = page.locator(".round-break");
+    await expect(pause.getByRole("heading")).toHaveText("Round 2 done");
+    await expect(answered(pause)).toHaveText("15");
   });
 });

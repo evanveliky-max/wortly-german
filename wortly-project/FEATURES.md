@@ -32,6 +32,7 @@ Three mode buttons sit under the filters:
 #### Smart mix
 - A session built from the words matching the selected status (e.g. "Needs practice – 23 words").
 - **Start session** begins; when finished you get a **Session complete** screen with **Practice this list again**.
+- **Rounds of 15** (Smart mix, every drill and Refresh known too): the start card shows "Round 1 of 4" and the bar and counter show the current round. After each round a break screen shows "Round 1 done" with that round's results (Answered, Correct, With mistakes, Accuracy), how many words are left, and **Next round** or **Done**; the keyboard closes on the break and opens again with Next round. The complete screen shows the results of the whole session, as before. Round results are kept when you close the session or reload. A list of 15 words or fewer is one round.
 
 #### More drills
 A menu ("Choose a drill") with focused exercises:
