@@ -5370,14 +5370,18 @@ function Result({
         </Button>
       </div>
       </SessionFooter>
-        <p className="result-answer-line">
-          <WordPicture wordId={word.id} size="sm" />
-          <span>
-            <b>{label(word)}</b>
-            {word.kind === "noun" ? ` · plural ${pluralText(word)}` : ""}
-          </span>
-          {hasPlural(word) && <PluralSpeechButton word={word} />}
-        </p>
+        {/* The answer with a big picture. It sits below Next, so it never pushes Next down, and the card's
+            scroll to the result keeps it in view on a phone with the keyboard open. */}
+        <div className="result-word">
+          <WordPicture wordId={word.id} size="lg" />
+          <p className="result-answer-line">
+            <span>
+              <b>{label(word)}</b>
+              {word.kind === "noun" ? ` · plural ${pluralText(word)}` : ""}
+            </span>
+            {hasPlural(word) && <PluralSpeechButton word={word} />}
+          </p>
+        </div>
         {hasConjugation(word) && <ConjugationSummary word={word} compact />}
         {tip && (
           <p className="result-memory-tip">

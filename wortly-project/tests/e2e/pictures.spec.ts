@@ -62,7 +62,7 @@ test.describe("word pictures", () => {
     for (let i = 0; i < 6 && !found; i++) {
       await expect(card.locator("[data-word-picture]")).toHaveCount(0);
       await answerAndCheck(page);
-      found = (await card.locator(".result-answer-line [data-word-picture]").count()) > 0;
+      found = (await card.locator(".result-word [data-word-picture]").count()) > 0;
       if (!found) await nextButton(page).click();
     }
     expect(found).toBe(true);

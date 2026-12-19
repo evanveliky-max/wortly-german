@@ -1093,3 +1093,10 @@ html.session-short .sort-card .word-picture-lg{width:46px;height:46px;font-size:
 .desktop-gate-qr svg{width:100%;height:100%;display:block}
 .desktop-gate-link{font-size:13px!important;overflow-wrap:anywhere}
 .desktop-gate-link a{color:var(--ink);font-weight:700}
+/* v27: the drill result shows the answer with a big picture (.result-word, below Next so Next does not move).
+   .result-bar sets div to a column and span to 11px, so both are overridden here. */
+.result-bar .result-word{display:flex;flex-direction:row;align-items:center;gap:12px;margin-top:4px}
+.result-bar .result-word>.word-picture-lg{width:64px;height:64px;font-size:52px;line-height:1;border-radius:16px}
+.result-bar .result-word>.word-picture.has-photo{background:#fff}
+.result-bar .result-word .result-answer-line{flex:1 1 auto;min-width:0;font-size:14px}
+.result-bar .result-word .result-answer-line>span{font-size:14px}
