@@ -1711,8 +1711,9 @@ export default function Home() {
     if (!AUTO_KEYBOARD || !question || !TEXT_MODES.includes(resolved)) return;
     proxyRef.current?.focus({ preventScroll: true });
   };
-  // Tapping an article / helping-verb button must not close the keyboard: keep focus in the field.
-  const ANSWER_BUTTONS = ".article-picker button, .past-helper button";
+  // Tapping an article / helping-verb / speaker button must not close the keyboard: keep focus in the field.
+  const ANSWER_BUTTONS =
+    ".article-picker button, .past-helper button, .speak-in-word, .plural-speech-button, .conjugation-speech-button";
   const keepFocusDown = (e: React.MouseEvent) => {
     if (AUTO_KEYBOARD && (e.target as HTMLElement).closest(ANSWER_BUTTONS)) e.preventDefault();
   };
@@ -2449,6 +2450,8 @@ export default function Home() {
     setSessionDone([]);
     setSessionScore(EMPTY_SESSION_SCORE);
     setRoundAck(0);
+    setStreak(0);
+    setStreakBroke(false);
     reset();
   };
   const restartRefresh = () => {
@@ -3816,7 +3819,13 @@ export default function Home() {
                   )}
                   <p>{`${sessionTotal - sessionCompleted} left`}</p>
                   <div className="session-complete-actions">
-                    <Button onClick={() => { holdKeyboard(); setRoundAck(sessionCompleted); }}>
+                    <Button onClick={() => {
+                      holdKeyboard();
+                      // Each round of 15 starts its own streak (fire), so the count never runs past the round.
+                      setStreak(0);
+                      setStreakBroke(false);
+                      setRoundAck(sessionCompleted);
+                    }}>
                       Next round
                       <ArrowRight size={17} />
                     </Button>
