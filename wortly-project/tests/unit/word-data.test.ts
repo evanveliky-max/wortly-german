@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { GOETHE_WORDS, CONJUGATION_PERSONS, DEFAULT_HINTS } from "@/app/word-data";
+import { GOETHE_WORDS, CONJUGATION_PERSONS, DEFAULT_HINTS, TOPICS } from "@/app/word-data";
 import { IRREGULAR_PRESENT } from "@/app/verb-forms";
 
 const words = GOETHE_WORDS;
@@ -72,6 +72,27 @@ describe("verbs", () => {
       "hinten", "können", "lieber", "möchten", "mögen", "müssen", "sollen", "verboten",
       "weg sein", "weh tun", "wollen", "zu sein", "zufrieden", "zusammen",
     ].sort());
+  });
+});
+
+describe("topics", () => {
+  test("every word is in a real category (not All words or My words)", () => {
+    const real = TOPICS.filter((t) => t !== "All words" && t !== "My words") as readonly string[];
+    for (const w of words) expect(real, w.id).toContain(w.topic);
+  });
+  test("every category has words, and Modal verbs holds only the seven modal verbs", () => {
+    for (const t of TOPICS.filter((t) => t !== "All words" && t !== "My words"))
+      expect(words.some((w) => w.topic === t), t).toBe(true);
+    expect(words.filter((w) => w.topic === "Modal verbs").map((w) => w.german).sort()).toEqual(
+      ["dürfen", "können", "möchten", "mögen", "müssen", "sollen", "wollen"],
+    );
+  });
+  test("spot checks of fixed topics", () => {
+    const topicOf = (id: string) => words.find((w) => w.id === id)?.topic;
+    expect(topicOf("goethe-noun-milch")).toBe("Food & drink");
+    expect(topicOf("goethe-noun-bruder")).toBe("People");
+    expect(topicOf("goethe-other-gestern")).toBe("Time & calendar");
+    expect(topicOf("goethe-other-mein")).toBe("Grammar helpers");
   });
 });
 
