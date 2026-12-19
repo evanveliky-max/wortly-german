@@ -42,13 +42,14 @@ test.describe("status changes and saved sessions", () => {
 });
 
 test.describe("Add to practice", () => {
-  test("not offered for a Learning word", async ({ page }) => {
+  test("offered for a Learning word, with Move to known", async ({ page }) => {
     await markWords(page, "Learning", 1);
     await chooseMode(page, "Meaning");
     await startSession(page);
     await answerAndCheck(page);
     await expect(page.locator(".session-window [data-result].retry")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Add to practice" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Add to practice" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Move to known" })).toBeVisible();
   });
 
   test("offered for a Known word", async ({ page }) => {
