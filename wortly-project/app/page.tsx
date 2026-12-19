@@ -2201,10 +2201,19 @@ export default function Home() {
     : "";
   // Modes with a text field: the on-screen keyboard covers the bottom of the window (seen on iPhone),
   // so their buttons sit right under the field instead of in the pinned footer.
+  // After Check there is no field left (the result card replaces it) and the keyboard is closed, so the
+  // result buttons go to the pinned footer at the bottom of the screen (owner, 2026-12-19).
   const inlineActions =
     sessionOpen &&
     !!question &&
-    TEXT_MODES.includes(resolved);
+    TEXT_MODES.includes(resolved) &&
+    !(checked && result);
+  // Result shown: let the keyboard go. Next brings it back (holdKeyboard in the tap).
+  useEffect(() => {
+    if (!checked || !result) return;
+    proxyRef.current?.blur();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  }, [checked, result]);
   // Ask the browser not to offer passwords/cards/addresses above the keyboard on answer fields.
   useEffect(() => {
     if (!sessionOpen) return;
@@ -2642,7 +2651,6 @@ export default function Home() {
       window.setTimeout(() => setShaking(false), 450);
       return;
     }
-    holdKeyboard();
     if (resolved === "meaning")
       stage(matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : "") ? 1 : 0, 1);
     else if (resolved === "recall")
@@ -4402,7 +4410,7 @@ export default function Home() {
                 </div>
               )}
               </SessionFooterContext.Provider>
-              {sessionOpen && !inlineActions && <div className="session-footer" ref={setFooterEl} />}
+              {sessionOpen && <div className="session-footer" ref={setFooterEl} />}
             </div>
           </section>
         </TabsContent>
