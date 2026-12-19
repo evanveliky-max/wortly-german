@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { GOETHE_WORDS, CONJUGATION_PERSONS } from "@/app/word-data";
+import { GOETHE_WORDS, CONJUGATION_PERSONS, DEFAULT_HINTS, TOPICS } from "@/app/word-data";
 import { IRREGULAR_PRESENT } from "@/app/verb-forms";
 
 const words = GOETHE_WORDS;
@@ -7,7 +7,7 @@ const isVerb = (kind: string) => kind === "verb" || kind === "modal verb";
 
 describe("word list", () => {
   test("has the known size (update on purpose when words are added)", () => {
-    expect(words.length).toBe(696);
+    expect(words.length).toBe(698);
   });
   test("ids are unique and look like goethe-<kind>-<slug>", () => {
     const ids = words.map((w) => w.id);
@@ -48,7 +48,8 @@ describe("verbs", () => {
     }
   });
   test("irregular verbs from verb-forms.ts end up with a conjugation in the word list", () => {
-    const byGerman = new Map(words.map((w) => [w.german, w]));
+    // Verbs only: "sein" is also the possessive "his", which has no verb forms.
+    const byGerman = new Map(words.filter((w) => isVerb(w.kind)).map((w) => [w.german, w]));
     for (const verb of Object.keys(IRREGULAR_PRESENT)) {
       const w = byGerman.get(verb);
       if (!w) continue; // unused spare entries are checked below
@@ -71,5 +72,68 @@ describe("verbs", () => {
       "hinten", "können", "lieber", "möchten", "mögen", "müssen", "sollen", "verboten",
       "weg sein", "weh tun", "wollen", "zu sein", "zufrieden", "zusammen",
     ].sort());
+  });
+});
+
+describe("topics", () => {
+  test("every word is in a real category (not All words or My words)", () => {
+    const real = TOPICS.filter((t) => t !== "All words" && t !== "My words") as readonly string[];
+    for (const w of words) expect(real, w.id).toContain(w.topic);
+  });
+  test("every category has words, and Modal verbs holds only the seven modal verbs", () => {
+    for (const t of TOPICS.filter((t) => t !== "All words" && t !== "My words"))
+      expect(words.some((w) => w.topic === t), t).toBe(true);
+    expect(words.filter((w) => w.topic === "Modal verbs").map((w) => w.german).sort()).toEqual(
+      ["dürfen", "können", "möchten", "mögen", "müssen", "sollen", "wollen"],
+    );
+  });
+  test("spot checks of fixed topics", () => {
+    const topicOf = (id: string) => words.find((w) => w.id === id)?.topic;
+    expect(topicOf("goethe-noun-milch")).toBe("Food & drink");
+    expect(topicOf("goethe-noun-bruder")).toBe("People");
+    expect(topicOf("goethe-other-gestern")).toBe("Time & calendar");
+    expect(topicOf("goethe-other-mein")).toBe("Grammar helpers");
+  });
+});
+
+describe("words split by meaning", () => {
+  test("die Bank: bank (Banken) and bench (Bänke) are separate words", () => {
+    const banks = words.filter((w) => w.german === "Bank");
+    expect(banks.map((w) => [w.meaning, w.plural])).toEqual([["bank", "Banken"], ["bench", "Bänke"]]);
+  });
+  test("sein: the verb has its forms, the possessive has none", () => {
+    const verb = words.find((w) => w.id === "goethe-other-sein")!;
+    const his = words.find((w) => w.id === "goethe-other-sein-his")!;
+    expect([verb.kind, verb.meaning, verb.conjugation?.ich, Boolean(verb.past)]).toEqual(["verb", "to be", "bin", true]);
+    expect([his.kind, his.meaning, his.conjugation, his.past]).toEqual(["other", "his", undefined, undefined]);
+  });
+  test("no meaning ends with an unfinished ellipsis", () => {
+    for (const w of words) expect(w.meaning, w.id).not.toMatch(/…\s*$/);
+  });
+});
+
+describe("built-in hints (DEFAULT_HINTS)", () => {
+  const byId = new Map(words.map((w) => [w.id, w]));
+  test("every hint belongs to a word and has English and Ukrainian text", () => {
+    for (const [id, hint] of Object.entries(DEFAULT_HINTS)) {
+      expect(byId.has(id), id).toBe(true);
+      expect(hint.en.trim(), id).not.toBe("");
+      expect(hint.uk, id).toMatch(/[\u0400-\u04FF]/);
+    }
+  });
+  test("no hint gives away the German answer", () => {
+    for (const [id, hint] of Object.entries(DEFAULT_HINTS)) {
+      const german = byId.get(id)!.german.replace(/\(.*?\)/g, "").trim().toLowerCase();
+      for (const text of [hint.en, hint.uk]) {
+        const words = text.toLowerCase().split(/[^\p{L}]+/u);
+        expect(words, `${id}: ${text}`).not.toContain(german);
+      }
+    }
+  });
+  test("words with exactly the same English meaning all have a hint", () => {
+    const byMeaning = new Map<string, string[]>();
+    for (const w of words) byMeaning.set(w.meaning, [...(byMeaning.get(w.meaning) ?? []), w.id]);
+    for (const ids of byMeaning.values())
+      if (ids.length > 1) for (const id of ids) expect(DEFAULT_HINTS[id], id).toBeTruthy();
   });
 });

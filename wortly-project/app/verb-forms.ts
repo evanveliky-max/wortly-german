@@ -94,7 +94,7 @@ const nonInfinitives = new Set([
 const seinWithRegularParticiple = new Set(["reisen", "wandern"]);
 
 export function getPastForm(infinitive: string, kind: string): PastForm | undefined {
-  if (infinitive === "sein") return PAST_OF_SEIN;
+  if (infinitive === "sein") return kind === "verb" ? PAST_OF_SEIN : undefined;
   if (infinitive === "haben") return PAST_OF_HABEN;
   if (kind !== "verb" || nonInfinitives.has(infinitive)) return undefined;
   const exception = exceptions[infinitive];

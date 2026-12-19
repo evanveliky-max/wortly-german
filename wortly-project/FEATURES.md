@@ -1,6 +1,6 @@
 # Wortly – Feature Guide
 
-Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **696 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
+Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **698 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
 
 ## App layout
 
@@ -17,7 +17,7 @@ The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **s
 ## 1. Practice
 
 ### Filters
-- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (701), Everyday actions (85), Everyday communication (249), Grammar helpers (18), Modal verbs (7), People (40), Home, and more.
+- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (698), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
 - **Status picker** – appears for Smart mix and drills; choose which words to practice: **Learning**, **Needs practice**, or **Known**.
 
 ### Modes
@@ -84,7 +84,8 @@ Each word is a card with:
 Opens a form to update:
 - **Status**, **Word type**
 - **German** word and **English meaning**
-- **Hint** (optional) – shown before you answer
+- **Hint** (optional) – shown before you answer. 115 built-in words that share or nearly share an English meaning (Arzt / Doktor, kennen / wissen, legen / stellen...) come with a built-in hint, shown in **Recall** only (it would give the answer away in Meaning). The form starts with it; change it to make your own hint (shown in every drill), or clear it to go back to the built-in one.
+- Words with two meanings are two cards: **die Bank** (bank, plural Banken / bench, plural Bänke) and **sein** (to be / his). In **Meaning**, where only the German word is shown, either meaning counts as correct.
 - **Memory tip** (optional) – shown as help, e.g. "ihr (nom.)"
 
 ---
