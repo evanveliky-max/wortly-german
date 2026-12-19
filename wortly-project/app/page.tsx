@@ -21,6 +21,7 @@ import {
   ArrowRight,
   BookOpen,
   Brain,
+  Camera,
   Clock3,
   GraduationCap,
   Check,
@@ -112,6 +113,8 @@ import { DATA_KEYS, isBackupPayload, type BackupPayload } from "@/lib/backup";
 import { readTutorialState, tutorialEntry, writeTutorialState, type TourStep } from "@/lib/tutorial";
 import { IntroScreen, TourOverlay } from "@/components/tutorial/Tutorial";
 import { Perch } from "@/components/perch/Perch";
+import { PictureContext, WordPicture } from "@/components/word-picture";
+import { isPictureKey, isPictureValue, photoToDataUrl, pictureFileProblem, pictureKey, readPictures } from "@/lib/picture";
 
 type Drill = "meaning" | "recall" | "forms" | "conjugation" | "past" | "separable";
 type Mode = "learn" | Drill | "conjugation_irregular" | "smart" | "refresh";
@@ -179,6 +182,9 @@ const PERCH_ENABLED = true;
 // many words, with a short break screen and the round's stats between rounds. A list this size or smaller is
 // one round. Set to Infinity to go back to one long list.
 const ROUND_SIZE = 15;
+// WORD_PICTURES_ENABLED: emoji on built-in words and own photos (Add / Edit word). false hides all pictures
+// (saved photos are kept).
+const WORD_PICTURES_ENABLED = true;
 // Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
 const SWIPE_COMMIT_PX = 90;
 const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
@@ -296,6 +302,14 @@ function createBackupPayload(): BackupPayload {
     const value = localStorage.getItem(key);
     if (value !== null) data[key] = value;
   });
+  // Own photos (one key per word).
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (isPictureKey(key)) {
+      const value = localStorage.getItem(key);
+      if (value !== null) data[key] = value;
+    }
+  }
   return {
     format: "wortly-backup",
     version: 1,
@@ -1775,6 +1789,10 @@ export default function Home() {
   const [editPastAuxiliary, setEditPastAuxiliary] = useState<"haben" | "sein">("haben");
   const [newTip, setNewTip] = useState("");
   const [editStatus, setEditStatus] = useState<Status>("new");
+  // Own photos by word id; photoDraft: the dialog's unsaved choice (undefined = unchanged, null = remove).
+  const [pictures, setPictures] = useState<Record<string, string>>({});
+  const [photoDraft, setPhotoDraft] = useState<string | null | undefined>(undefined);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const detected = browserLocale();
     setLocale(detected);
@@ -1783,6 +1801,7 @@ export default function Home() {
       try {
         setProgress(restoreProgress());
         setCustom(restoreCustom());
+        setPictures(readPictures(localStorage));
         setWordEdits(
           parseStored<WordEdits>(
             localStorage.getItem("wortly-word-edits-v1"),
@@ -2596,11 +2615,14 @@ export default function Home() {
       const body = document.querySelector<HTMLElement>(".session-window .practice-card");
       if (body) {
         if (body.scrollHeight > body.clientHeight) {
-          // Bring the top of the result (verdict and Next) into view, not the bottom of the details.
+          // Show the result card from its top; if card and buttons do not fit, keep the buttons (Next) in view.
           const res = body.querySelector<HTMLElement>("[data-result]");
-          const top = res
-            ? res.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 6
-            : body.scrollHeight;
+          const actions = body.querySelector<HTMLElement>(".result-actions");
+          const offset = (el: HTMLElement, edge: "top" | "bottom") =>
+            el.getBoundingClientRect()[edge] - body.getBoundingClientRect().top + body.scrollTop;
+          let top = res ? offset(res, "top") - 6 : body.scrollHeight;
+          if (res && actions && offset(actions, "bottom") + 8 - top > body.clientHeight)
+            top = offset(actions, "bottom") + 8 - body.clientHeight;
           body.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         }
         return;
@@ -2896,15 +2918,19 @@ export default function Home() {
     try {
       const parsed: unknown = JSON.parse(await file.text());
       if (!isBackupPayload(parsed)) throw new Error("Invalid backup");
-      localStorage.setItem(
-        "wortly-pre-import-backup-v1",
-        JSON.stringify(createBackupPayload()),
-      );
+      // Photos are left out of the safety copy (too big for it); restore below never deletes a photo.
+      const safety = createBackupPayload();
+      for (const key of Object.keys(safety.data)) if (isPictureKey(key)) delete safety.data[key];
+      localStorage.setItem("wortly-pre-import-backup-v1", JSON.stringify(safety));
       DATA_KEYS.forEach((key) => {
         const value = parsed.data[key];
         if (typeof value === "string") localStorage.setItem(key, value);
         else localStorage.removeItem(key);
       });
+      // Photos in the backup are added (or replace the same word's photo); others stay.
+      for (const [key, value] of Object.entries(parsed.data)) {
+        if (isPictureKey(key) && isPictureValue(value)) localStorage.setItem(key, value);
+      }
       toast.success(localizeText("Backup restored. Reloading…", locale));
       // Make sure the restored data reaches the cloud copy before reloading,
       // otherwise the old cloud copy would be loaded back over it.
@@ -2926,10 +2952,12 @@ export default function Home() {
     setNewTip(personalTip || w.family || "");
     setNewHint(hintsRef.current[w.id] || defaultHint(w.id, locale));
     setEditStatus(state(w, itemProgress));
+    setPhotoDraft(undefined);
     setDialog(true);
   }, [locale]);
   const save = (e: FormEvent) => {
     e.preventDefault();
+    let photoSaved = true;
     if (editing) {
       const editedWord: VocabWord = {
         ...editing,
@@ -2992,6 +3020,7 @@ export default function Home() {
                   },
         };
       });
+      photoSaved = savePhoto(editing.id);
     } else {
       const w: VocabWord = {
         id: `custom-${Date.now()}`,
@@ -3010,9 +3039,46 @@ export default function Home() {
       };
       setCustom((c) => [w, ...c]);
       if (newHint.trim()) setHints((h) => ({ ...h, [w.id]: newHint.trim() }));
+      photoSaved = savePhoto(w.id);
     }
     setDialog(false);
-    toast.success(localizeText("Saved", locale));
+    // When the photo did not fit, the word is saved without it and only the error toast shows.
+    if (photoSaved) toast.success(localizeText("Saved", locale));
+  };
+  // Writes the dialog's photo choice under the word's own key. false (and a toast) if storage is full;
+  // the word itself is saved anyway, without the new photo.
+  const savePhoto = (wordId: string): boolean => {
+    const draft = photoDraft;
+    if (draft === undefined) return true;
+    try {
+      if (draft) localStorage.setItem(pictureKey(wordId), draft);
+      else localStorage.removeItem(pictureKey(wordId));
+    } catch {
+      toast.error(localizeText("Not enough space for this photo", locale));
+      setPhotoDraft(undefined);
+      return false;
+    }
+    setPictures((current) => {
+      const { [wordId]: _old, ...rest } = current;
+      return draft ? { ...rest, [wordId]: draft } : rest;
+    });
+    setPhotoDraft(undefined);
+    return true;
+  };
+  const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const problem = pictureFileProblem(file);
+    if (problem) {
+      toast.error(localizeText(problem === "size" ? "This photo is too large" : "Please choose a photo", locale));
+      return;
+    }
+    try {
+      setPhotoDraft(await photoToDataUrl(file));
+    } catch {
+      toast.error(localizeText("This photo could not be opened", locale));
+    }
   };
   const copyFiltered = async () => {
     const text = filtered
@@ -3064,6 +3130,40 @@ export default function Home() {
     toast.success(localizeText(`${label(question)} moved to ${stateLabel[nextStatus]}`, locale));
     reset();
   };
+  // After Check: what the user typed, part by part, each marked right or wrong (shown in the result card in
+  // green or red). The article is shown separately with the article boxes.
+  const checkedAnswers: { text: string; ok: boolean }[] = (() => {
+    if (!checked || !question) return [];
+    const out: { text: string; ok: boolean }[] = [];
+    const add = (text: string, ok: boolean) => { if (text.trim()) out.push({ text: text.trim(), ok }); };
+    if (resolved === "meaning")
+      add(meaning, matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : ""));
+    else if (resolved === "recall") add(recall, matchesGerman(recall, question));
+    else if (resolved === "forms") add(plural, matchesPlural(plural, question));
+    else if (resolved === "past" && past?.kind === "perfekt") {
+      if (pastAuxiliary) add(pastAuxiliary, pastAuxiliary === past.auxiliary);
+      add(pastParticiple, matchesConjugation(pastParticiple, past.participle));
+    } else if (resolved === "separable" && separablePrompt) {
+      add(separableVerb, matchesConjugation(separableVerb, separablePrompt.verb));
+      add(separablePrefix, matchesConjugation(separablePrefix, separablePrompt.prefix));
+    }
+    return out;
+  })();
+  // Conjugation and Past of sein / haben: one row per person (correct form, then a tick or the user's wrong answer).
+  const checkedRows: { person: string; expected: string; answer: string; ok: boolean }[] | null = (() => {
+    if (!checked || !question) return null;
+    const list = resolved === "conjugation" ? conjugationRows : resolved === "past" && past?.kind === "preterite" ? pastRows : null;
+    if (!list) return null;
+    const answers: Record<string, string> = resolved === "conjugation" ? conjugationAnswers : pastAnswers;
+    return list.map(([person, expected]) => {
+      const answer = (answers[person] || "").trim();
+      return { person, expected, answer, ok: matchesConjugation(answer, expected) };
+    });
+  })();
+  // The picked article is shown as a tag with a tick or a cross for drills that asked for it.
+  const checkedArticle = checked && question?.article && ((resolved === "recall" && isNoun) || resolved === "forms")
+    ? (article || "")
+    : null;
   const canMarkQuestionKnown = Boolean(
     question &&
       result &&
@@ -3359,6 +3459,7 @@ export default function Home() {
   };
   return (
     <LocaleContext.Provider value={locale}>
+    <PictureContext.Provider value={WORD_PICTURES_ENABLED ? pictures : null}>
       {localizeNode((
     <main>
       <Toaster position="top-center" />
@@ -3467,6 +3568,7 @@ export default function Home() {
             setEditPastAuxiliary("haben");
             setNewTip("");
             setNewHint("");
+            setPhotoDraft(undefined);
             setDialog(true);
           }}
         >
@@ -3821,6 +3923,27 @@ export default function Home() {
                       </div>
                       </SessionFooter>
                     </>
+                  ) : checked && result ? (
+                    // After Check the question is replaced by the result: one word card, then the buttons.
+                    <Result
+                      word={question}
+                      result={result}
+                      drill={resolved as Drill}
+                      answers={checkedAnswers}
+                      rows={checkedRows}
+                      pickedArticle={checkedArticle}
+                      separableSentence={resolved === "separable" && separablePrompt
+                        ? `${separablePrompt.before} ${separablePrompt.verb} ${separablePrompt.middle} ${separablePrompt.prefix}.`
+                        : undefined}
+                      onSpeak={() => speak(question)}
+                      keep={mode === "refresh" && resolved !== "separable" && resolved !== "past"}
+                      status={questionStatus}
+                      canMarkKnown={canMarkQuestionKnown}
+                      onNext={(moveToPractice) => advance(false, false, moveToPractice)}
+                      onKeep={() => advance(true)}
+                      onSkip={skip}
+                      onMarkKnown={() => advance(false, true)}
+                    />
                   ) : resolved === "meaning" ? (
                     <>
                       <span className="eyebrow">Choose the meaning</span>
@@ -3863,22 +3986,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "recall" ? (
                     <>
@@ -3933,22 +4041,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "separable" && separablePrompt ? (
                     <>
@@ -4002,16 +4095,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question} result={result!} tip={questionTip}
-                          keep={false} status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) => advance(false, false, moveToPractice)}
-                          onKeep={() => advance(true)} onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "past" && past ? (
                     <>
@@ -4092,16 +4176,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question} result={result!} tip={questionTip}
-                          keep={false} status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) => advance(false, false, moveToPractice)}
-                          onKeep={() => advance(true)} onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "conjugation" ? (
                     <>
@@ -4166,22 +4241,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : (
                     <>
@@ -4236,22 +4296,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   )}
                 </div>
@@ -4676,6 +4721,38 @@ export default function Home() {
                 placeholder="an + fangen → starts separately"
               />
             </label>
+            {WORD_PICTURES_ENABLED && (() => {
+              const savedPhoto = editing ? pictures[editing.id] : undefined;
+              const shownPhoto = photoDraft === undefined ? savedPhoto : photoDraft;
+              return (
+                <div className="word-photo-field">
+                  <span className="word-photo-label">Photo (optional)</span>
+                  <div className="word-photo-row">
+                    {shownPhoto ? (
+                      <img className="word-photo-preview" src={shownPhoto} alt="" />
+                    ) : editing ? (
+                      <WordPicture wordId={editing.id} size="md" className="word-photo-emoji" />
+                    ) : null}
+                    <Button type="button" variant="outline" onClick={() => photoInputRef.current?.click()}>
+                      <Camera size={16} /> {shownPhoto ? "Change photo" : "Choose photo"}
+                    </Button>
+                    {shownPhoto && (
+                      <Button type="button" variant="ghost" onClick={() => setPhotoDraft(null)}>
+                        Remove photo
+                      </Button>
+                    )}
+                  </div>
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    data-testid="word-photo-input"
+                    onChange={choosePhoto}
+                  />
+                </div>
+              );
+            })()}
             <Button type="submit">Save</Button>
           </form>
         </DialogContent>
@@ -4698,6 +4775,7 @@ export default function Home() {
         <TourOverlay t={tr} onStepEnter={enterTourStep} onClose={closeTour} />
       )}
       <Perch active={PERCH_ENABLED && animations && perchOn && !sessionOpen && !tutorial} />
+    </PictureContext.Provider>
     </LocaleContext.Provider>
   );
 }
@@ -4771,7 +4849,10 @@ const WordBankCard = memo(function WordBankCard({
           </Button>
         </div>
       </div>
-      <WordTitle word={word} />
+      <div className="word-card-title">
+        <WordPicture wordId={word.id} size="md" />
+        <WordTitle word={word} />
+      </div>
       <p className="word-card-meaning">{meaningForLocale(word.meaning, locale)}</p>
       {word.kind === "noun" && (
         <small className="plural-card-line">
@@ -4860,6 +4941,7 @@ function SortWordBody({ word, tip, onSpeak }: { word: VocabWord; tip: string; on
   return localizeNode((
     <div className="sort-card">
       <span className="eyebrow">New word</span>
+      <WordPicture wordId={word.id} size="lg" />
       <WordTitle word={word} onSpeak={onSpeak} />
       <p className="sort-meaning">{meaningForLocale(word.meaning, locale)}</p>
       {word.kind === "noun" && (
@@ -5287,10 +5369,19 @@ function ActivityChart({ days }: { days: Array<{ day: string; sessions: number }
   ), locale);
 }
 
+// After Check (every typing mode): the question is replaced by this (owner, 2026-12-19). One word card: the verdict,
+// big picture, the word, its meaning, the user's answer in green or red, the article boxes with a tick or a cross
+// (drills that asked for the article) and the form the drill asked for. The buttons come last, low on the screen
+// where a thumb reaches them. No tip.
 function Result({
   word,
   result,
-  tip,
+  drill,
+  answers,
+  rows,
+  pickedArticle,
+  separableSentence,
+  onSpeak,
   keep,
   status,
   canMarkKnown,
@@ -5301,7 +5392,12 @@ function Result({
 }: {
   word: VocabWord;
   result: { earned: number; possible: number };
-  tip: string;
+  drill: Drill;
+  answers: { text: string; ok: boolean }[];
+  rows: { person: string; expected: string; answer: string; ok: boolean }[] | null;
+  pickedArticle: Article | "" | null;
+  separableSentence?: string;
+  onSpeak: () => void;
   keep: boolean;
   status: Status;
   canMarkKnown: boolean;
@@ -5312,46 +5408,78 @@ function Result({
 }) {
   const locale = useContext(LocaleContext);
   const perfect = result.earned === result.possible;
+  const chips = [
+    ...(pickedArticle && word.article ? [{ text: pickedArticle, ok: pickedArticle === word.article }] : []),
+    ...answers,
+  ];
   return localizeNode((
-    <div data-result className={`result-bar ${perfect ? "perfect" : "retry"}`}>
-      <div>
-        <strong>{perfect ? "Perfekt!" : "Let’s practice this one"}</strong>
-      <SessionFooter>
-      <div className="result-actions">
-        {perfect && canMarkKnown && (
-          <Button onClick={onMarkKnown}>
-            <Check size={17} /> Move to known
-          </Button>
-        )}
-        {!perfect && status === "known" && (
-          <Button onClick={() => onNext(true)}>
-            Add to practice <Brain size={17} />
-          </Button>
-        )}
-        {keep && !perfect && (
-          <Button variant="outline" onClick={onKeep}>
-            <Check size={17} /> Keep known
-          </Button>
-        )}
-        <Button variant="secondary" onClick={onSkip}>
-          Next <ChevronRight size={17} />
-        </Button>
-      </div>
-      </SessionFooter>
-        <p className="result-answer-line">
-          <span>
-            <b>{label(word)}</b>
-            {word.kind === "noun" ? ` · plural ${pluralText(word)}` : ""}
-          </span>
-          {hasPlural(word) && <PluralSpeechButton word={word} />}
-        </p>
-        {hasConjugation(word) && <ConjugationSummary word={word} compact />}
-        {tip && (
-          <p className="result-memory-tip">
-            <Lightbulb size={13} /> {tip}
+    <div data-result className={`result-wrap ${perfect ? "perfect" : "retry"}`}>
+    <div className={`result-card ${perfect ? "perfect" : "retry"}`}>
+      <WordPicture wordId={word.id} size="lg" />
+      <WordTitle word={word} onSpeak={onSpeak} />
+      <p className="result-card-meaning">{meaningForLocale(word.meaning, locale)}</p>
+      {drill === "forms" && word.kind === "noun" && (
+        <div className="plural-with-audio">
+          <p>
+            Plural: <b>{pluralText(word)}</b>
           </p>
-        )}
-      </div>
+          {hasPlural(word) && <PluralSpeechButton word={word} />}
+        </div>
+      )}
+      {drill === "past" && word.past?.kind === "perfekt" && (
+        <p className="result-card-form">
+          {word.past.auxiliary === "haben" ? "ich habe" : "ich bin"} {word.past.participle}
+        </p>
+      )}
+      {drill === "separable" && separableSentence && (
+        <p className="result-card-form">{separableSentence}</p>
+      )}
+      {chips.length > 0 && (
+        <div className="result-chips">
+          {chips.map((chip, i) => (
+            <span key={i} className={`result-chip ${chip.ok ? "ok" : "bad"}`}>
+              {chip.ok ? <Check size={15} strokeWidth={3} /> : <X size={15} strokeWidth={3} />}
+              {chip.text}
+            </span>
+          ))}
+        </div>
+      )}
+      {rows && (
+        <div className="result-rows">
+          {rows.map((row) => (
+            <div key={row.person} className={`result-row ${row.ok ? "ok" : "bad"}`}>
+              <small>{row.person}</small>
+              <b>{row.expected}</b>
+              <span className="result-row-mark">
+                {row.ok ? <Check size={15} strokeWidth={3} /> : <><X size={15} strokeWidth={3} />{row.answer || "…"}</>}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+    <SessionFooter>
+    <div className="result-actions">
+      {perfect && canMarkKnown && (
+        <Button onClick={onMarkKnown}>
+          <Check size={17} /> Move to known
+        </Button>
+      )}
+      {!perfect && status === "known" && (
+        <Button onClick={() => onNext(true)}>
+          Add to practice <Brain size={17} />
+        </Button>
+      )}
+      {keep && !perfect && (
+        <Button variant="outline" onClick={onKeep}>
+          <Check size={17} /> Keep known
+        </Button>
+      )}
+      <Button variant="secondary" onClick={onSkip}>
+        Next <ChevronRight size={17} />
+      </Button>
+    </div>
+    </SessionFooter>
     </div>
   ), locale);
 }

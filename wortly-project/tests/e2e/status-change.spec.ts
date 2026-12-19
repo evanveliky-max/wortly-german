@@ -47,7 +47,7 @@ test.describe("Add to practice", () => {
     await chooseMode(page, "Meaning");
     await startSession(page);
     await answerAndCheck(page);
-    await expect(page.locator(".session-window .result-bar.retry")).toBeVisible();
+    await expect(page.locator(".session-window [data-result].retry")).toBeVisible();
     await expect(page.getByRole("button", { name: "Add to practice" })).toHaveCount(0);
   });
 
@@ -56,7 +56,7 @@ test.describe("Add to practice", () => {
     await page.getByText("Refresh known", { exact: true }).first().click();
     await startSession(page);
     await answerAndCheck(page);
-    await expect(page.locator(".session-window .result-bar.retry")).toBeVisible();
+    await expect(page.locator(".session-window [data-result].retry")).toBeVisible();
     await expect(page.getByRole("button", { name: "Add to practice" })).toBeVisible();
   });
 });

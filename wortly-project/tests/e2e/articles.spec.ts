@@ -21,7 +21,7 @@ test.describe("article picker", () => {
     await expect(page.locator("[data-result]")).toHaveCount(1);
   });
 
-  test("Check needs an article; after checking, the right one is marked and a wrong pick is crossed", async ({ page }) => {
+  test("Check needs an article; after checking, the picked article is shown with a tick or a cross", async ({ page }) => {
     await markWords(page, "Learning", 20);
     await chooseMode(page, "Recall");
     await startSession(page);
@@ -42,16 +42,18 @@ test.describe("article picker", () => {
     await expect(picker).not.toHaveClass(/shake/);
 
     const buttons = picker.locator("button");
+    const pickedArticle = ((await buttons.first().textContent()) ?? "").trim();
     await buttons.first().click();
     await expect(buttons.first()).toHaveClass(/picked/);
     await expect(primaryCheck(page)).toBeEnabled();
     await primaryCheck(page).click();
     await waitForScrollEnd(page);
 
-    await expect(picker.locator("button.right")).toHaveCount(1);
-    const firstClass = (await buttons.first().getAttribute("class")) ?? "";
-    // The picked (first) button is either the correct one or marked wrong.
-    expect(/\bright\b|\bwrong\b/.test(firstClass), `picked button class: ${firstClass}`).toBe(true);
-    await expect(picker.locator("button:disabled")).toHaveCount(3);
+    // The result card shows the word with its article and the picked article as the first tag:
+    // green with a tick when it is right, red with a cross when it is wrong.
+    const title = ((await page.locator(".session-window .result-card > h2").textContent()) ?? "").trim();
+    const chip = page.locator(".session-window .result-chips .result-chip").first();
+    await expect(chip).toHaveText(pickedArticle);
+    await expect(chip).toHaveClass(title.startsWith(`${pickedArticle} `) ? /\bok\b/ : /\bbad\b/);
   });
 });

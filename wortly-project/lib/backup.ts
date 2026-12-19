@@ -23,7 +23,8 @@ export type BackupPayload = {
   format: "wortly-backup";
   version: 1;
   exportedAt: string;
-  data: Partial<Record<(typeof DATA_KEYS)[number], string>>;
+  // DATA_KEYS plus own photos, one `wortly-img-v1-<wordId>` key each (lib/picture.ts).
+  data: Partial<Record<(typeof DATA_KEYS)[number] | `wortly-img-v1-${string}`, string>>;
 };
 export function isBackupPayload(value: unknown): value is BackupPayload {
   if (!value || typeof value !== "object") return false;
