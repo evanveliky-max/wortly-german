@@ -1127,3 +1127,6 @@ html.session-short .session-window .result-card>h2{font-size:22px!important}
 html.session-short .result-chips{margin-top:4px;padding-top:8px}
 html.session-short .result-rows{margin-top:4px;padding-top:4px}
 html.session-short .result-row{padding:1px 4px;font-size:14px}
+/* v28: result buttons are pinned in the footer in every drill (keyboard closed on Check, owner 2026-12-19). The card may shrink
+   and scroll so the taller footer (three buttons) never pushes Next off a short screen. */
+.session-window .practice-card:has(>[data-result]){min-height:0;flex:1 1 auto}
