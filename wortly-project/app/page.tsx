@@ -5460,12 +5460,12 @@ function Result({
     </div>
     <SessionFooter>
     <div className="result-actions">
-      {perfect && canMarkKnown && (
+      {((perfect && canMarkKnown) || status === "learning") && (
         <Button onClick={onMarkKnown}>
           <Check size={17} /> Move to known
         </Button>
       )}
-      {!perfect && status === "known" && (
+      {((!perfect && status === "known") || status === "learning") && (
         <Button onClick={() => onNext(true)}>
           Add to practice <Brain size={17} />
         </Button>
