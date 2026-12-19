@@ -1,6 +1,8 @@
 # Word pictures plan
 
-Status: **approved direction, not built yet.** Owner (2026-12-19): emoji for built-in words, own photos in Add/Edit word. svgrepo, SVG files, SVG upload and image links were considered and dropped.
+Status: **built 2026-12-19** (phases 1 to 4; the manual iPhone check is still open). One change from the plan below: drill questions show no picture before Check in any mode (not only Meaning), to keep the question screen as it was; the picture shows in the result line. CSS block is `v25` (`v24` was taken).
+
+Earlier status: approved direction. Owner (2026-12-19): emoji for built-in words, own photos in Add/Edit word. svgrepo, SVG files, SVG upload and image links were considered and dropped.
 
 ## Decisions
 

@@ -27,6 +27,7 @@ Three mode buttons sit under the filters:
 - Shows only words you haven't sorted yet (e.g. "494 words") with a progress bar and counter (e.g. 485 / 494).
 - **Continue** resumes where you left off.
 - Words are presented as a swipeable card deck in random order each session, so you decide whether you know each word or need to practice it.
+- **Pictures:** the card shows the word's picture above it: a built-in emoji (about 570 of the 698 words, e.g. 🍎 for der Apfel; abstract words like aber or weil have none) or your own photo.
 - **Rounds of 15:** the start card shows "Round 1 of 47"; in the session the bar and counter show the current round (e.g. 7 / 15). After each round a short break screen shows "Round 1 done", how many words were added to learning and skipped, how many are left, and **Next round** or **Done**. A list of 15 words or fewer (e.g. Modal verbs) is one round. To sort one topic only, pick it in the Category picker.
 
 #### Smart mix
@@ -46,6 +47,7 @@ A menu ("Choose a drill") with focused exercises:
 ### In-session screen
 - Close (**✕**) button, a progress bar with a pixel sausage mascot on it (it stands still, runs along the bar after each answered word and hops and waves on a perfect answer; it celebrates on the complete screen), a streak flame, and a counter (e.g. 0 / 23).
 - Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
+- After **Check**, the result shows the word's picture (emoji or your own photo) next to the answer. Drill questions show no picture before Check, so it never gives the answer away (in Meaning a picture of an apple would say "apple").
 - Answers are checked automatically; the app includes pixel-art effects and a streak indicator for motivation (animations can be turned off in settings).
 
 ---
@@ -75,7 +77,7 @@ A progress card showing:
 
 ### Word cards
 Each word is a card with:
-- Word type badge (e.g. Pronoun), the German word, and English meaning
+- Word type badge (e.g. Pronoun), the German word with its picture (emoji or your own photo), and English meaning
 - A **speaker** button to hear the pronunciation
 - An **edit** (pencil) button
 - Collapsible **Learning help** (memory tip / hint)
@@ -89,6 +91,7 @@ Opens a form to update:
 - **Hint** (optional) – shown before you answer. 115 built-in words that share or nearly share an English meaning (Arzt / Doktor, kennen / wissen, legen / stellen...) come with a built-in hint, shown in **Recall** only (it would give the answer away in Meaning). The form starts with it; change it to make your own hint (shown in every drill), or clear it to go back to the built-in one.
 - Words with two meanings are two cards: **die Bank** (bank, plural Banken / bench, plural Bänke) and **sein** (to be / his). In **Meaning**, where only the German word is shown, either meaning counts as correct.
 - **Memory tip** (optional) – shown as help, e.g. "ihr (nom.)"
+- **Photo** (optional) – **Choose photo** (on iPhone: Photo Library, Take Photo or Files), **Change photo**, **Remove photo**. Your photo replaces the built-in emoji. Only kept when you tap Save. Photos only (JPG, PNG, HEIC...), no SVG.
 
 ---
 
@@ -98,6 +101,7 @@ Add any noun, verb, phrase, or other word you need:
 - **Article** (der / die / das, for nouns)
 - **German** word, **Plural** (for nouns), **English meaning**
 - **Hint** (optional) and **Memory tip** (optional), e.g. "an + fangen → starts separately"
+- **Photo** (optional), the same as in Edit word
 
 Custom words join the word bank and can be practised like built-in ones.
 
@@ -140,4 +144,4 @@ Custom words join the word bank and can be practised like built-in ones.
 | **Known** | You know it; reviewed in Refresh known |
 
 ## Data & privacy
-All progress, custom words, and language preference are stored locally in the browser (`localStorage`). Nothing is sent to a server, and progress is not shared across devices — use **Download backup / Restore backup** to move it.
+All progress, custom words, photos (shrunk to at most 256 px, one storage entry each, included in backups) and language preference are stored locally in the browser (`localStorage`). Nothing is sent to a server, and progress is not shared across devices — use **Download backup / Restore backup** to move it.

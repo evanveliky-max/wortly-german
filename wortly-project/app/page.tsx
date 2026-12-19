@@ -21,6 +21,7 @@ import {
   ArrowRight,
   BookOpen,
   Brain,
+  Camera,
   Clock3,
   GraduationCap,
   Check,
@@ -112,6 +113,8 @@ import { DATA_KEYS, isBackupPayload, type BackupPayload } from "@/lib/backup";
 import { readTutorialState, tutorialEntry, writeTutorialState, type TourStep } from "@/lib/tutorial";
 import { IntroScreen, TourOverlay } from "@/components/tutorial/Tutorial";
 import { Perch } from "@/components/perch/Perch";
+import { PictureContext, WordPicture } from "@/components/word-picture";
+import { isPictureKey, isPictureValue, photoToDataUrl, pictureFileProblem, pictureKey, readPictures } from "@/lib/picture";
 
 type Drill = "meaning" | "recall" | "forms" | "conjugation" | "past" | "separable";
 type Mode = "learn" | Drill | "conjugation_irregular" | "smart" | "refresh";
@@ -179,6 +182,9 @@ const PERCH_ENABLED = true;
 // many words, with a short break screen and the round's stats between rounds. A list this size or smaller is
 // one round. Set to Infinity to go back to one long list.
 const ROUND_SIZE = 15;
+// WORD_PICTURES_ENABLED: emoji on built-in words and own photos (Add / Edit word). false hides all pictures
+// (saved photos are kept).
+const WORD_PICTURES_ENABLED = true;
 // Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
 const SWIPE_COMMIT_PX = 90;
 const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
@@ -296,6 +302,14 @@ function createBackupPayload(): BackupPayload {
     const value = localStorage.getItem(key);
     if (value !== null) data[key] = value;
   });
+  // Own photos (one key per word).
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (isPictureKey(key)) {
+      const value = localStorage.getItem(key);
+      if (value !== null) data[key] = value;
+    }
+  }
   return {
     format: "wortly-backup",
     version: 1,
@@ -1775,6 +1789,10 @@ export default function Home() {
   const [editPastAuxiliary, setEditPastAuxiliary] = useState<"haben" | "sein">("haben");
   const [newTip, setNewTip] = useState("");
   const [editStatus, setEditStatus] = useState<Status>("new");
+  // Own photos by word id; photoDraft: the dialog's unsaved choice (undefined = unchanged, null = remove).
+  const [pictures, setPictures] = useState<Record<string, string>>({});
+  const [photoDraft, setPhotoDraft] = useState<string | null | undefined>(undefined);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const detected = browserLocale();
     setLocale(detected);
@@ -1783,6 +1801,7 @@ export default function Home() {
       try {
         setProgress(restoreProgress());
         setCustom(restoreCustom());
+        setPictures(readPictures(localStorage));
         setWordEdits(
           parseStored<WordEdits>(
             localStorage.getItem("wortly-word-edits-v1"),
@@ -2825,15 +2844,19 @@ export default function Home() {
     try {
       const parsed: unknown = JSON.parse(await file.text());
       if (!isBackupPayload(parsed)) throw new Error("Invalid backup");
-      localStorage.setItem(
-        "wortly-pre-import-backup-v1",
-        JSON.stringify(createBackupPayload()),
-      );
+      // Photos are left out of the safety copy (too big for it); restore below never deletes a photo.
+      const safety = createBackupPayload();
+      for (const key of Object.keys(safety.data)) if (isPictureKey(key)) delete safety.data[key];
+      localStorage.setItem("wortly-pre-import-backup-v1", JSON.stringify(safety));
       DATA_KEYS.forEach((key) => {
         const value = parsed.data[key];
         if (typeof value === "string") localStorage.setItem(key, value);
         else localStorage.removeItem(key);
       });
+      // Photos in the backup are added (or replace the same word's photo); others stay.
+      for (const [key, value] of Object.entries(parsed.data)) {
+        if (isPictureKey(key) && isPictureValue(value)) localStorage.setItem(key, value);
+      }
       toast.success(localizeText("Backup restored. Reloading…", locale));
       // Make sure the restored data reaches the cloud copy before reloading,
       // otherwise the old cloud copy would be loaded back over it.
@@ -2855,10 +2878,12 @@ export default function Home() {
     setNewTip(personalTip || w.family || "");
     setNewHint(hintsRef.current[w.id] || defaultHint(w.id, locale));
     setEditStatus(state(w, itemProgress));
+    setPhotoDraft(undefined);
     setDialog(true);
   }, [locale]);
   const save = (e: FormEvent) => {
     e.preventDefault();
+    let photoSaved = true;
     if (editing) {
       const editedWord: VocabWord = {
         ...editing,
@@ -2921,6 +2946,7 @@ export default function Home() {
                   },
         };
       });
+      photoSaved = savePhoto(editing.id);
     } else {
       const w: VocabWord = {
         id: `custom-${Date.now()}`,
@@ -2939,9 +2965,46 @@ export default function Home() {
       };
       setCustom((c) => [w, ...c]);
       if (newHint.trim()) setHints((h) => ({ ...h, [w.id]: newHint.trim() }));
+      photoSaved = savePhoto(w.id);
     }
     setDialog(false);
-    toast.success(localizeText("Saved", locale));
+    // When the photo did not fit, the word is saved without it and only the error toast shows.
+    if (photoSaved) toast.success(localizeText("Saved", locale));
+  };
+  // Writes the dialog's photo choice under the word's own key. false (and a toast) if storage is full;
+  // the word itself is saved anyway, without the new photo.
+  const savePhoto = (wordId: string): boolean => {
+    const draft = photoDraft;
+    if (draft === undefined) return true;
+    try {
+      if (draft) localStorage.setItem(pictureKey(wordId), draft);
+      else localStorage.removeItem(pictureKey(wordId));
+    } catch {
+      toast.error(localizeText("Not enough space for this photo", locale));
+      setPhotoDraft(undefined);
+      return false;
+    }
+    setPictures((current) => {
+      const { [wordId]: _old, ...rest } = current;
+      return draft ? { ...rest, [wordId]: draft } : rest;
+    });
+    setPhotoDraft(undefined);
+    return true;
+  };
+  const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const problem = pictureFileProblem(file);
+    if (problem) {
+      toast.error(localizeText(problem === "size" ? "This photo is too large" : "Please choose a photo", locale));
+      return;
+    }
+    try {
+      setPhotoDraft(await photoToDataUrl(file));
+    } catch {
+      toast.error(localizeText("This photo could not be opened", locale));
+    }
   };
   const copyFiltered = async () => {
     const text = filtered
@@ -3288,6 +3351,7 @@ export default function Home() {
   };
   return (
     <LocaleContext.Provider value={locale}>
+    <PictureContext.Provider value={WORD_PICTURES_ENABLED ? pictures : null}>
       {localizeNode((
     <main>
       <Toaster position="top-center" />
@@ -3396,6 +3460,7 @@ export default function Home() {
             setEditPastAuxiliary("haben");
             setNewTip("");
             setNewHint("");
+            setPhotoDraft(undefined);
             setDialog(true);
           }}
         >
@@ -4605,6 +4670,38 @@ export default function Home() {
                 placeholder="an + fangen → starts separately"
               />
             </label>
+            {WORD_PICTURES_ENABLED && (() => {
+              const savedPhoto = editing ? pictures[editing.id] : undefined;
+              const shownPhoto = photoDraft === undefined ? savedPhoto : photoDraft;
+              return (
+                <div className="word-photo-field">
+                  <span className="word-photo-label">Photo (optional)</span>
+                  <div className="word-photo-row">
+                    {shownPhoto ? (
+                      <img className="word-photo-preview" src={shownPhoto} alt="" />
+                    ) : editing ? (
+                      <WordPicture wordId={editing.id} size="md" className="word-photo-emoji" />
+                    ) : null}
+                    <Button type="button" variant="outline" onClick={() => photoInputRef.current?.click()}>
+                      <Camera size={16} /> {shownPhoto ? "Change photo" : "Choose photo"}
+                    </Button>
+                    {shownPhoto && (
+                      <Button type="button" variant="ghost" onClick={() => setPhotoDraft(null)}>
+                        Remove photo
+                      </Button>
+                    )}
+                  </div>
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    data-testid="word-photo-input"
+                    onChange={choosePhoto}
+                  />
+                </div>
+              );
+            })()}
             <Button type="submit">Save</Button>
           </form>
         </DialogContent>
@@ -4628,6 +4725,7 @@ export default function Home() {
         <TourOverlay t={tr} onStepEnter={enterTourStep} onClose={closeTour} />
       )}
       <Perch active={PERCH_ENABLED && animations && perchOn && !sessionOpen && !tutorial} />
+    </PictureContext.Provider>
     </LocaleContext.Provider>
   );
 }
@@ -4701,7 +4799,10 @@ const WordBankCard = memo(function WordBankCard({
           </Button>
         </div>
       </div>
-      <WordTitle word={word} />
+      <div className="word-card-title">
+        <WordPicture wordId={word.id} size="md" />
+        <WordTitle word={word} />
+      </div>
       <p className="word-card-meaning">{meaningForLocale(word.meaning, locale)}</p>
       {word.kind === "noun" && (
         <small className="plural-card-line">
@@ -4790,6 +4891,7 @@ function SortWordBody({ word, tip, onSpeak }: { word: VocabWord; tip: string; on
   return localizeNode((
     <div className="sort-card">
       <span className="eyebrow">New word</span>
+      <WordPicture wordId={word.id} size="lg" />
       <WordTitle word={word} onSpeak={onSpeak} />
       <p className="sort-meaning">{meaningForLocale(word.meaning, locale)}</p>
       {word.kind === "noun" && (
@@ -5269,6 +5371,7 @@ function Result({
       </div>
       </SessionFooter>
         <p className="result-answer-line">
+          <WordPicture wordId={word.id} size="sm" />
           <span>
             <b>{label(word)}</b>
             {word.kind === "noun" ? ` · plural ${pluralText(word)}` : ""}

@@ -1304,4 +1304,12 @@ export const UI_UK: Record<string, string> = {
   "Language, animations and backup. Your progress lives only in this browser, so download a backup now and then. You can replay this tour here too.": "Мова, анімації та резервна копія. Ваш прогрес зберігається лише в цьому браузері, тож час від часу завантажуйте резервну копію. Тут також можна знову переглянути цей огляд.",
   "That's it!": "Ось і все!",
   "Ready? Let's sort your first words.": "Готові? Давайте відсортуємо перші слова.",
+  "Photo (optional)": "Фото (необов’язково)",
+  "Choose photo": "Вибрати фото",
+  "Change photo": "Змінити фото",
+  "Remove photo": "Видалити фото",
+  "Not enough space for this photo": "Недостатньо місця для цього фото",
+  "This photo is too large": "Це фото завелике",
+  "Please choose a photo": "Будь ласка, виберіть фото",
+  "This photo could not be opened": "Не вдалося відкрити це фото",
 };

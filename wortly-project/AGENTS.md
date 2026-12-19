@@ -37,7 +37,7 @@ A German A1 vocabulary trainer (about 698 built-in words, Goethe A1) with an Eng
 | `lib/tutorial.ts` | Intro and tour: `wortly-tutorial-v1` state (`readTutorialState`, `writeTutorialState`, `tutorialEntry`), the 13 `TOUR_STEPS` (target = a `data-tour` attribute in page.tsx, pose, title, text, which tab/mode to show), `TUTORIAL_UI_STRINGS`. Unit tested. |
 | `components/tutorial/` | `Tutorial.tsx`: `IntroScreen` and `TourOverlay` (spotlight, placement below or above the target, scroll, focus, keys). `TutorialMascot.tsx`: Wursti poses from `poses/<pose>.svg` (picked up automatically, drawn with `<img>`, pixelated; an optional `<pose>-2.svg` is a second frame; missing pose falls back to a close one, then to `Char`). The 10 tour poses (wave, talk, card, point, point-up, point-down, think, read, thumbs-up, celebrate) and the 5 perch poses (crouch, jump, sit, sit-2, sit-look; seat line on canvas row 39) are 48x48 pixel art made from the `FRONT` sprite, feet on row 42; render them at multiples of 48 px (96, 144) so pixels stay even. Styles: CSS block `v21`. Plan and pose spec: `TUTORIAL_PLAN.md`. |
 | `components/perch/Perch.tsx`, `lib/perch.ts` | Wursti perch: outside a session he jumps onto the tapped (or keyboard-focused) element and sits on its top edge. `lib/perch.ts`: pure geometry (seat line = pose canvas row 39, body centre column 22, free-spot probes, jump arc), unit tested. `Perch.tsx`: listeners, free-spot check (`elementFromPoint`: no text, icons, fields or pinned bar under his body), page-absolute layer (no JS per scroll; `position: fixed` only on sticky/fixed elements), home spots `[data-perch-home]` (start card, empty state, bank toolbar). Position and visibility are written to the DOM directly; React only renders the pose. Styles: CSS block `v22`. Plan: `PERCH_PLAN.md`. Traps: menus that open on pointer down (word status, Settings) make the click land on `<html>`, so the pointer-down element is used; some controls are drawn anew on tap (the Refresh known tab), so the element under the tap point is looked up again; the seat is clamped into the screen only after the visibility check; in tests wait for the jump to start before waiting for the landing (`landed()` in `perch.spec.ts`). |
-| `IMAGES_PLAN.md` | Plan (approved, not built yet) for word pictures: emoji for built-in words and an own photo in the Add/Edit word dialog. |
+| `app/word-emoji.ts`, `components/word-picture.tsx`, `lib/picture.ts` | Word pictures (plan and decisions: `IMAGES_PLAN.md`). `WORD_EMOJI`: built-in word id to one emoji (571 words; abstract words left out on purpose; unit test checks ids, one emoji each and the count). `WordPicture`: own photo first, then emoji, else nothing; `PictureContext` holds the photos (null = pictures off). `lib/picture.ts`: photo keys `wortly-img-v1-<wordId>`, `readPictures`, `pictureFileProblem` (photos only, SVG refused), `photoToDataUrl` (canvas, max 256 px, WebP or JPEG). Shown on the Sort card, in the result line after Check, on Word bank cards and in the word dialog (Photo field). Styles: CSS block `v25`. |
 | `tools/gen-wursti-poses.py` | Generates the Wursti pose SVGs from the `FRONT` sprite (`tools/front.json`). Edit the script and rerun it instead of hand-editing the SVGs. |
 | `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
 | `tests/unit/`, `tests/e2e/` | Vitest unit tests and Playwright regression tests (see "Testing"). |
@@ -107,12 +107,14 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 - `AUTO_KEYBOARD = true`: keep the keyboard open between questions.
 - `PERCH_ENABLED = true`: Wursti sits on the tapped element outside sessions (`false` removes him from the page).
 - `ROUND_SIZE = 15`: rounds in every session (`Infinity` goes back to one long list).
+- `WORD_PICTURES_ENABLED = true`: emoji and own photos (`false` hides all pictures; saved photos are kept).
 
 ## Data and persistence
 
 - All user data lives in localStorage under `wortly-*` keys (progress `wortly-progress-v4`, custom words `wortly-custom-v3`, sessions, queues, hints, locale, animations `wortly-fx-v1`, tutorial seen `wortly-tutorial-v1`, and more). Inside Claude, `persist.ts` mirrors them to the artifact database.
 - **Never rename or reshape a key without a migration.** Users would lose progress.
 - Backup download and Restore must keep working (`createBackupPayload`, `isBackupPayload`).
+- **Own photos** (`wortly-img-v1-<wordId>`, one key per photo, a WebP or JPEG data URL of at most 256 px, about 10 to 40 KB). One key each because `persist.ts` skips values of 240 000 characters or more and localStorage holds about 5 MB. They are not in `DATA_KEYS` (a fixed list): `createBackupPayload` adds every key with the prefix, Restore adds or replaces photos from the backup and never deletes one, and the pre-restore safety copy (`wortly-pre-import-backup-v1`) leaves photos out. Written only on Save; a full storage shows a toast and saves the word without the photo. Stored values are only used if they are raster data URLs (`isPictureValue`); never render a user file as inline SVG.
 - `wortly-tutorial-v1` is deliberately not in `DATA_KEYS` (like locale and Animations): restoring a backup does not replay the tour. Bump `TUTORIAL_VERSION` only to show the intro again to everyone.
 
 ## Testing
@@ -120,8 +122,8 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history and findings).
 
 ```bash
-npm test            # unit tests (Vitest): 65 tests, about 1 second
-npm run test:e2e    # Playwright regression: 78 tests, about 5 minutes
+npm test            # unit tests (Vitest): 73 tests, about 1 second
+npm run test:e2e    # Playwright regression: 85 tests, about 6 minutes
 npm run test:all    # both
 ```
 
@@ -135,6 +137,7 @@ npm run test:all    # both
 | Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `rounds`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and char, rounds (Sort: break summary, Next round, Done then Continue, small topic is one round, end screen; drill: round stats, focus after Next round, overall stats only at the end; Refresh: round 2 stats exclude round 1, also after a reload), Animations off, small UI fixes |
 | Tutorial | `tests/unit/tutorial.test.ts`, `tests/e2e/tutorial.spec.ts` | saved state, steps translated; intro, skip, existing user, full tour at 332 and 700 px (target lit, bubble on screen and not covering it, focus), Back/keys/Skip restore, replay from Settings, Animations off, Ukrainian. `fixtures.ts` marks the tutorial as seen for every other test; `test.use({ freshUser: true })` keeps the intro. |
 | Perch | `tests/unit/perch.test.ts`, `tests/e2e/perch.spec.ts` | seat line and side maths, probes, jump arc; home spot at load (still), jump onto a mode with no text under his body, never blocks taps, kick on a second tap and nothing loops, hidden in a session and back after, follows page scroll, drop-in on the Word bank home after a tab switch, Animations off (Settings, saved, reduced motion), own Settings item (off, saved over reload, back on; greyed with Animations off), hidden during the intro, keyboard Tab focus and a tab on desktop, hidden when scrolled out of a sideways strip (the test builds the strip; today's layout has none). |
+| Pictures | `tests/unit/word-pictures.test.ts`, `tests/e2e/pictures.spec.ts` | every emoji id is a real word, one emoji each, count; photo keys, stored values (raster data URLs only), file check (SVG refused, size), scaling; emoji on the Word bank and Sort card, none on a drill question before Check and shown in the result, add/show/reload/remove an own photo, photo replaces the emoji, Close without Save keeps nothing, SVG refused and not run, backup includes photos and Restore brings them back (safety copy without photos) |
 | Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
 | Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
 | Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** |
@@ -165,6 +168,7 @@ npm run test:all    # both
 - Check and Next reachable with the keyboard open; the card scrolls.
 - Tapping an article does not close the keyboard.
 - Keyboard closes on the complete screen.
+- Pictures: Choose photo offers Photo Library, Take Photo and Files; a camera photo (HEIC) saves and shows; emoji look right on the Sort card and in the result; Check and Next still reachable with the keyboard open.
 - Perch: tap tabs, modes, the category picker and word statuses: Wursti lands on the right element; momentum scrolling moves him with it (no lag); the address bar hiding or showing does not shift him; the bank search field opens the keyboard and he stays on the field.
 
 ## Definition of done
@@ -195,4 +199,5 @@ npm run test:all    # both
 - One meaning per word (owner, 2026-12-19): die Bank is split into bank (Banken) and bench (Bänke, `goethe-noun-bank-bench`); sein into the verb "to be" (keeps id `goethe-other-sein` and its progress, now kind verb) and "his" (`goethe-other-sein-his`). Split entries live in `SPLIT_WORDS` in word-data.ts.
 - Topics by meaning (owner, 2026-12-19): the source list's topics often followed the example sentence, so 342 words were moved (`TOPIC_FIXES` in word-data.ts, by id). Topic only filters lists; progress and saved sessions use ids. Unit tests check every word has a real category and Modal verbs holds only the seven modal verbs (their kind comes from that topic). Meaning mode accepts the meaning of any built-in word with the same German text and article (`meaningAnswer` in page.tsx). Verb forms (`IRREGULAR_PRESENT`, past of sein) are only given to verbs.
 - Sort new words in rounds of 15 (owner, 2026-12-19; earlier rounds of 20 had been removed). Topic buttons on the Sort start card were tried and rejected by the owner the same day: the Category picker stays the only topic control. Rounds of 15 in Smart mix, drills and Refresh known too, with each round's stats on its break screen and the usual overall stats at the end (owner, 2026-12-19).
+- Word pictures (owner, 2026-12-19): emoji characters for built-in words (svgrepo SVGs, image links and SVG upload were considered and dropped), own photos in Add/Edit word (photos only), an own photo replaces the emoji. Pictures show on the Sort card, after Check, in the Word bank and the dialog; never on a drill question before Check (it could give the answer away). No Settings switch, rollback constant `WORD_PICTURES_ENABLED`. Test: `tests/e2e/pictures.spec.ts`.
 - Mascot name: **Wursti**. Intro on first visit for new and existing users, once, always skippable; EN / UK switch on the intro; Wursti says "Hallo!" (spoken) on the first tap. The tour does not open a real session. One-time tips inside sessions: maybe later.
