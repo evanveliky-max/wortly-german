@@ -40,26 +40,17 @@ export function IntroScreen({
   t,
   locale,
   onLocale,
-  onGreet,
   onStart,
   onSkip,
 }: {
   t: T;
   locale: "en" | "uk";
   onLocale: (l: "en" | "uk") => void;
-  onGreet: () => void;
   onStart: () => void;
   onSkip: () => void;
 }) {
   const [page, setPage] = React.useState(0);
-  const greeted = React.useRef(false);
   const primary = React.useRef<HTMLButtonElement>(null);
-  // Browsers block speech before the first tap, so Wursti says "Hallo!" on the first tap anywhere on the intro.
-  const greet = () => {
-    if (greeted.current) return;
-    greeted.current = true;
-    onGreet();
-  };
   React.useEffect(() => {
     primary.current?.focus({ preventScroll: true });
   }, [page]);
@@ -76,7 +67,6 @@ export function IntroScreen({
       role="dialog"
       aria-modal="true"
       aria-label={t("Wortly tutorial")}
-      onPointerDownCapture={greet}
     >
       <div className="tut-lang" role="group" aria-label={t("Language")}>
         <button type="button" aria-pressed={locale === "en"} onClick={() => onLocale("en")}>

@@ -48,6 +48,8 @@ A menu ("Choose a drill") with focused exercises:
 - Close (**✕**) button, a progress bar with a pixel sausage mascot on it (it stands still, runs along the bar after each answered word and hops and waves on a perfect answer; it celebrates on the complete screen), a streak flame, and a counter (e.g. 0 / 23).
 - Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
 - After **Check** the question is replaced by one plain word card: picture, the German word with its article colour and speaker, the meaning, and the form the drill asked for (plural in Noun forms, the Perfekt form, the full separable sentence). Below a thin line, your answer as small tags: green with a tick when right, red with a cross when wrong; the picked article is the first tag (Recall of a noun, Noun forms). Conjugation and Past of sein / haben show one row per person: the correct form, then a tick or your wrong answer in red. No verdict text, no tip. The buttons (**Next**, and Add to practice / Move to known / Keep known when they apply) come below the card, low on the screen; on a short screen the card scrolls so they stay in view. Drill questions show no picture before Check, so it never gives the answer away (in Meaning a picture of an apple would say "apple").
+- After a wrong answer on a **Known** word, an **Add to practice** button moves it to Needs practice. Words already in Learning or Needs practice get no such button.
+- **Fresh sessions stay current:** when a word's status changes (in the Word bank or in a session), every session you have not started yet (nothing answered) is rebuilt from the current list, so a word you just moved away no longer shows up in its old list. Sessions you already started keep their words.
 - Answers are checked automatically; the app includes pixel-art effects and a streak indicator for motivation (animations can be turned off in settings).
 
 ---
@@ -119,7 +121,7 @@ Custom words join the word bank and can be practised like built-in ones.
 ---
 
 ## 6. Intro and tutorial
-- **Intro screen** on the first visit (new and existing users, once): Wursti, the pixel sausage mascot, says "Hallo!" (spoken German, on the first tap) and explains that Wortly is a flash card trainer for the Goethe A1 words. A second card shows how it works: sort, practice, refresh. An **EN / UK** switch sits at the top.
+- **Intro screen** on the first visit (new and existing users, once): Wursti, the pixel sausage mascot, greets you ("Hallo!", text only, no sound) and explains that Wortly is a flash card trainer for the Goethe A1 words. A second card shows how it works: sort, practice, refresh. An **EN / UK** switch sits at the top.
 - **Show me around** starts the guided tour; **Skip, I'll explore** closes it for good.
 - **Guided tour** (13 steps): the screen dims, the feature is highlighted and Wursti jumps next to it with a speech bubble: tabs, category picker, Sort new words, Smart mix, More drills, what happens in a session, Refresh known, Word bank search and filters, stats, word cards, Add word, Settings and backup. **Back**, **Next**, **Skip tour** (also Esc and the arrow keys). The last step offers **Sort my first words**.
 - The tour never starts a real session and never changes progress. Skip or Close puts you back on the tab and mode you were on.
