@@ -1711,8 +1711,9 @@ export default function Home() {
     if (!AUTO_KEYBOARD || !question || !TEXT_MODES.includes(resolved)) return;
     proxyRef.current?.focus({ preventScroll: true });
   };
-  // Tapping an article / helping-verb button must not close the keyboard: keep focus in the field.
-  const ANSWER_BUTTONS = ".article-picker button, .past-helper button";
+  // Tapping an article / helping-verb / speaker button must not close the keyboard: keep focus in the field.
+  const ANSWER_BUTTONS =
+    ".article-picker button, .past-helper button, .speak-in-word, .plural-speech-button, .conjugation-speech-button";
   const keepFocusDown = (e: React.MouseEvent) => {
     if (AUTO_KEYBOARD && (e.target as HTMLElement).closest(ANSWER_BUTTONS)) e.preventDefault();
   };
