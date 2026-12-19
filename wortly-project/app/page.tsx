@@ -175,6 +175,9 @@ const COMPACT_ON_PHONES = true;
 const AUTO_KEYBOARD = true;
 // PERCH_ENABLED: outside a session Wursti jumps onto the tapped element and sits on it (only with Animations on).
 const PERCH_ENABLED = true;
+// SORT_ROUND_SIZE: Sort new words is split into rounds of this many cards, with a short break screen
+// between rounds. A list this size or smaller is one round. Set to Infinity to go back to one long list.
+const SORT_ROUND_SIZE = 15;
 // Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
 const SWIPE_COMMIT_PX = 90;
 const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
@@ -1609,6 +1612,11 @@ function localizeText(value: string, locale: "en" | "uk" = "uk"): string {
     [/^(\d+) words$/, m => `${m[1]} слів`],
     [/^Type the German (.+)\.$/, () => "Впишіть німецькою мовою."],
     [/^(\d+) studied$/, m => `Вивчено: ${m[1]}`],
+    [/^(\d+) left$/, m => `Залишилось: ${m[1]}`],
+    [/^Round (\d+) of (\d+)$/, m => `Раунд ${m[1]} з ${m[2]}`],
+    [/^Round (\d+) done$/, m => `Раунд ${m[1]} завершено`],
+    [/^(\d+) added to learning$/, m => `Додано до вивчення: ${m[1]}`],
+    [/^(\d+) skipped$/, m => `Пропущено: ${m[1]}`],
     [/^Showing (\d+) of (\d+)$/, m => `Показано ${m[1]} із ${m[2]}`],
     [/^(.+) stats$/, m => `Статистика: ${m[1]}`],
     [/^(\d+) (session|sessions)$/, m => `${m[1]} ${m[2] === "session" ? "заняття" : "занять"}`],
@@ -1660,6 +1668,9 @@ export default function Home() {
   hintsRef.current = hints;
   const [newHint, setNewHint] = useState("");
   const [sessionOpen, setSessionOpen] = useState(false);
+  // Sort new words rounds: the sorted count at which the last round break was dismissed
+  // (or the session was opened), so the break shows once per round.
+  const [roundAck, setRoundAck] = useState(0);
   const [animations, setAnimations] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem("wortly-fx-v1");
@@ -2408,6 +2419,7 @@ export default function Home() {
     }
     setSessionDone([]);
     setSessionScore(EMPTY_SESSION_SCORE);
+    setRoundAck(0);
     reset();
   };
   const restartRefresh = () => {
@@ -2998,6 +3010,43 @@ export default function Home() {
   const sessionProgress = sessionTotal
     ? (sessionCompleted / sessionTotal) * 100
     : 0;
+  const sortRounds = mode === "learn" && sessionTotal > SORT_ROUND_SIZE;
+  const roundBreak =
+    sortRounds &&
+    sessionOpen &&
+    Boolean(question) &&
+    sessionCompleted > 0 &&
+    sessionCompleted % SORT_ROUND_SIZE === 0 &&
+    roundAck !== sessionCompleted;
+  const roundStart = !sortRounds
+    ? 0
+    : roundBreak
+      ? sessionCompleted - SORT_ROUND_SIZE
+      : Math.floor(sessionCompleted / SORT_ROUND_SIZE) * SORT_ROUND_SIZE;
+  const roundTotal = sortRounds
+    ? Math.min(SORT_ROUND_SIZE, sessionTotal - roundStart)
+    : sessionTotal;
+  const roundCompleted = sessionCompleted - roundStart;
+  const roundNumber = Math.floor(roundStart / SORT_ROUND_SIZE) + 1;
+  const roundCount = Math.ceil(sessionTotal / SORT_ROUND_SIZE);
+  const roundProgress = roundTotal ? (roundCompleted / roundTotal) * 100 : 0;
+  const roundSummary = useMemo(() => {
+    if (!roundBreak) return { added: 0, skipped: 0 };
+    const inPool = new Set(pool.map((word) => word.id));
+    const ids = sessionDone
+      .filter((id) => inPool.has(id))
+      .slice(roundStart, roundStart + roundTotal);
+    const byId = new Map(pool.map((word) => [word.id, word]));
+    const added = ids.filter((id) => {
+      const word = byId.get(id);
+      return word && state(word, progress[id]) !== "new";
+    }).length;
+    return { added, skipped: ids.length - added };
+  }, [roundBreak, pool, sessionDone, roundStart, roundTotal, progress]);
+  const openSession = () => {
+    setRoundAck(sessionCompleted);
+    setSessionOpen(true);
+  };
   const showComplete =
     !question &&
     ((mode === "refresh" && refreshTotal > 0) || (pool.length > 0 && focusedQueue.length === 0));
@@ -3466,7 +3515,7 @@ export default function Home() {
               )}
             </aside>}
             <div className={`trainer${sessionOpen ? " session-window" : ""}${inlineActions ? " session-inline" : ""}`}>
-              {sessionOpen && !question && (
+              {sessionOpen && (!question || roundBreak) && (
                 <button
                   type="button"
                   className="session-close"
@@ -3495,6 +3544,9 @@ export default function Home() {
                     }[mode]}
                   </h2>
                   <p>{sessionTotal} words</p>
+                  {sortRounds && (
+                    <small className="round-info">{`Round ${roundNumber} of ${roundCount}`}</small>
+                  )}
                   {sessionCompleted > 0 && (
                     <div className="session-start-progress">
                       <Progress value={sessionProgress} />
@@ -3507,11 +3559,30 @@ export default function Home() {
                     // A fresh Sort new words session gets a fresh random order; "Continue" keeps the saved one.
                     if (mode === "learn" && sessionCompleted === 0) resetSession();
                     holdKeyboard();
-                    setSessionOpen(true);
+                    openSession();
                   }}>
                     <Play size={18} />
                     {sessionCompleted > 0 ? "Continue" : "Start session"}
                   </Button>
+                </div>
+              ) : question && roundBreak ? (
+                <div className="empty-state session-complete round-break">
+                  <div className="fx win-char"><Char pose="win" px={5} /></div>
+                  <h2>{`Round ${roundNumber} done`}</h2>
+                  <ul className="round-summary">
+                    <li className="round-added">{`${roundSummary.added} added to learning`}</li>
+                    <li className="round-skipped">{`${roundSummary.skipped} skipped`}</li>
+                  </ul>
+                  <p>{`${sessionTotal - sessionCompleted} left`}</p>
+                  <div className="session-complete-actions">
+                    <Button onClick={() => setRoundAck(sessionCompleted)}>
+                      Next round
+                      <ArrowRight size={17} />
+                    </Button>
+                    <Button variant="ghost" onClick={() => setSessionOpen(false)}>
+                      Done
+                    </Button>
+                  </div>
                 </div>
               ) : question ? (
                 <>
@@ -3528,12 +3599,13 @@ export default function Home() {
                   )}
                   <div className="session-progress-label">
                     <span className="sr-only">{sessionProgressLabel[mode]}</span>
+                    {sortRounds && <span className="sr-only">{`Round ${roundNumber} of ${roundCount}`}</span>}
                     <div className="progress-run">
-                      <Progress value={sessionProgress} />
+                      <Progress value={roundProgress} />
                       {animations && (
                         <span
                           className="char-slot"
-                          style={{ left: `clamp(11px, ${sessionProgress}%, calc(100% - 11px))` }}
+                          style={{ left: `clamp(11px, ${roundProgress}%, calc(100% - 11px))` }}
                         >
                           <Char pose={charRun ? "run" : "idle"} hopKey={cheer} />
                         </span>
@@ -3542,7 +3614,7 @@ export default function Home() {
                     <div className="session-progress-actions">
                       {resolved !== "learn" && <StreakFire streak={streak} broke={streakBroke} />}
                       <strong>
-                        <span key={sessionCompleted} className="tick">{sessionCompleted}</span> / {sessionTotal}
+                        <span key={roundCompleted} className="tick">{roundCompleted}</span> / {roundTotal}
                       </strong>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
