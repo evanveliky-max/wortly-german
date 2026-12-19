@@ -47,8 +47,7 @@ A menu ("Choose a drill") with focused exercises:
 ### In-session screen
 - Close (**✕**) button, a progress bar with a pixel sausage mascot on it (it stands still, runs along the bar after each answered word and hops and waves on a perfect answer; it celebrates on the complete screen), a streak flame, and a counter (e.g. 0 / 23).
 - Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
-- After **Check**, the result shows the word's picture big (emoji or your own photo) beside the correct word, under **Next**. Drill questions show no picture before Check, so it never gives the answer away (in Meaning a picture of an apple would say "apple").
-- A wrong typed answer stays in its field, smaller, struck through and muted red; the correct answer is shown below ("Correct: ...").
+- After **Check** the question is replaced by one word card: the verdict (**Perfekt!** or **Let's practice this one**), big picture, the German word with its article colour and speaker, the meaning, the article boxes with a tick on the right one and a cross on a wrong pick (Recall of a noun, Noun forms), **Your answer** in green (right) or red (wrong), and the form the drill asked for (plural, present tense, past form or the full separable sentence). No tip. The buttons (**Next**, and Add to practice / Move to known / Keep known when they apply) come below the card, low on the screen; on a short screen the card scrolls so they stay in view. Drill questions show no picture before Check, so it never gives the answer away (in Meaning a picture of an apple would say "apple").
 - Answers are checked automatically; the app includes pixel-art effects and a streak indicator for motivation (animations can be turned off in settings).
 
 ---

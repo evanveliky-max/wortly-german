@@ -35,6 +35,6 @@ test.describe("built-in hints", () => {
     await startSession(page);
     await page.locator(".session-window .answer-input input").fill("bank");
     await page.locator(".session-window .practice-card .primary-action").first().click();
-    await expect(page.locator(".session-window .answer-input.right")).toBeVisible();
+    await expect(page.locator(".session-window [data-result].perfect")).toBeVisible();
   });
 });

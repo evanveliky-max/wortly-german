@@ -2544,11 +2544,14 @@ export default function Home() {
       const body = document.querySelector<HTMLElement>(".session-window .practice-card");
       if (body) {
         if (body.scrollHeight > body.clientHeight) {
-          // Bring the top of the result (verdict and Next) into view, not the bottom of the details.
+          // Show the result card from its top; if card and buttons do not fit, keep the buttons (Next) in view.
           const res = body.querySelector<HTMLElement>("[data-result]");
-          const top = res
-            ? res.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 6
-            : body.scrollHeight;
+          const actions = body.querySelector<HTMLElement>(".result-actions");
+          const offset = (el: HTMLElement, edge: "top" | "bottom") =>
+            el.getBoundingClientRect()[edge] - body.getBoundingClientRect().top + body.scrollTop;
+          let top = res ? offset(res, "top") - 6 : body.scrollHeight;
+          if (res && actions && offset(actions, "bottom") + 8 - top > body.clientHeight)
+            top = offset(actions, "bottom") + 8 - body.clientHeight;
           body.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         }
         return;
@@ -3056,6 +3059,36 @@ export default function Home() {
     toast.success(localizeText(`${label(question)} moved to ${stateLabel[nextStatus]}`, locale));
     reset();
   };
+  // After Check: what the user typed, part by part, each marked right or wrong (shown in the result card in
+  // green or red). The article is shown separately with the article boxes.
+  const checkedAnswers: { text: string; ok: boolean }[] = (() => {
+    if (!checked || !question) return [];
+    const out: { text: string; ok: boolean }[] = [];
+    const add = (text: string, ok: boolean) => { if (text.trim()) out.push({ text: text.trim(), ok }); };
+    const rows = (list: readonly (readonly [string, string])[], answers: Record<string, string>) =>
+      list.forEach(([person, expected]) => {
+        const answer = answers[person] || "";
+        add(`${person} ${answer || "…"}`, matchesConjugation(answer, expected));
+      });
+    if (resolved === "meaning")
+      add(meaning, matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : ""));
+    else if (resolved === "recall") add(recall, matchesGerman(recall, question));
+    else if (resolved === "forms") add(plural, matchesPlural(plural, question));
+    else if (resolved === "conjugation") rows(conjugationRows, conjugationAnswers);
+    else if (resolved === "past" && past?.kind === "perfekt") {
+      if (pastAuxiliary) add(pastAuxiliary, pastAuxiliary === past.auxiliary);
+      add(pastParticiple, matchesConjugation(pastParticiple, past.participle));
+    } else if (resolved === "past" && past?.kind === "preterite") rows(pastRows, pastAnswers);
+    else if (resolved === "separable" && separablePrompt) {
+      add(separableVerb, matchesConjugation(separableVerb, separablePrompt.verb));
+      add(separablePrefix, matchesConjugation(separablePrefix, separablePrompt.prefix));
+    }
+    return out;
+  })();
+  // The article boxes come back in the result card for drills that asked for the article.
+  const checkedArticle = checked && question?.article && ((resolved === "recall" && isNoun) || resolved === "forms")
+    ? (article || "")
+    : null;
   const canMarkQuestionKnown = Boolean(
     question &&
       result &&
@@ -3815,6 +3848,26 @@ export default function Home() {
                       </div>
                       </SessionFooter>
                     </>
+                  ) : checked && result ? (
+                    // After Check the question is replaced by the result: verdict, Next, one word card.
+                    <Result
+                      word={question}
+                      result={result}
+                      drill={resolved as Drill}
+                      answers={checkedAnswers}
+                      pickedArticle={checkedArticle}
+                      separableSentence={resolved === "separable" && separablePrompt
+                        ? `${separablePrompt.before} ${separablePrompt.verb} ${separablePrompt.middle} ${separablePrompt.prefix}.`
+                        : undefined}
+                      onSpeak={() => speak(question)}
+                      keep={mode === "refresh" && resolved !== "separable" && resolved !== "past"}
+                      status={questionStatus}
+                      canMarkKnown={canMarkQuestionKnown}
+                      onNext={(moveToPractice) => advance(false, false, moveToPractice)}
+                      onKeep={() => advance(true)}
+                      onSkip={skip}
+                      onMarkKnown={() => advance(false, true)}
+                    />
                   ) : resolved === "meaning" ? (
                     <>
                       <span className="eyebrow">Choose the meaning</span>
@@ -3857,22 +3910,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "recall" ? (
                     <>
@@ -3927,22 +3965,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "separable" && separablePrompt ? (
                     <>
@@ -3996,16 +4019,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question} result={result!} tip={questionTip}
-                          keep={false} status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) => advance(false, false, moveToPractice)}
-                          onKeep={() => advance(true)} onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "past" && past ? (
                     <>
@@ -4086,16 +4100,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question} result={result!} tip={questionTip}
-                          keep={false} status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) => advance(false, false, moveToPractice)}
-                          onKeep={() => advance(true)} onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : resolved === "conjugation" ? (
                     <>
@@ -4160,22 +4165,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   ) : (
                     <>
@@ -4230,22 +4220,7 @@ export default function Home() {
                           </Button>
                           <button type="button" className="skip-link" onClick={skip}>Skip word</button>
                         </div></SessionFooter>
-                      ) : (
-                        <Result
-                          word={question}
-                          result={result!}
-                          tip={questionTip}
-                          keep={mode === "refresh"}
-                          status={questionStatus}
-                          canMarkKnown={canMarkQuestionKnown}
-                          onNext={(moveToPractice) =>
-                            advance(false, false, moveToPractice)
-                          }
-                          onKeep={() => advance(true)}
-                          onSkip={skip}
-                          onMarkKnown={() => advance(false, true)}
-                        />
-                      )}
+                      ) : null}
                     </>
                   )}
                 </div>
@@ -5319,10 +5294,18 @@ function ActivityChart({ days }: { days: Array<{ day: string; sessions: number }
   ), locale);
 }
 
+// After Check (every typing mode): the question is replaced by this (owner, 2026-12-19). One word card: the verdict,
+// big picture, the word, its meaning, the user's answer in green or red, the article boxes with a tick or a cross
+// (drills that asked for the article) and the form the drill asked for. The buttons come last, low on the screen
+// where a thumb reaches them. No tip.
 function Result({
   word,
   result,
-  tip,
+  drill,
+  answers,
+  pickedArticle,
+  separableSentence,
+  onSpeak,
   keep,
   status,
   canMarkKnown,
@@ -5333,7 +5316,11 @@ function Result({
 }: {
   word: VocabWord;
   result: { earned: number; possible: number };
-  tip: string;
+  drill: Drill;
+  answers: { text: string; ok: boolean }[];
+  pickedArticle: Article | "" | null;
+  separableSentence?: string;
+  onSpeak: () => void;
   keep: boolean;
   status: Status;
   canMarkKnown: boolean;
@@ -5345,50 +5332,61 @@ function Result({
   const locale = useContext(LocaleContext);
   const perfect = result.earned === result.possible;
   return localizeNode((
-    <div data-result className={`result-bar ${perfect ? "perfect" : "retry"}`}>
-      <div>
-        <strong>{perfect ? "Perfekt!" : "Let’s practice this one"}</strong>
-      <SessionFooter>
-      <div className="result-actions">
-        {perfect && canMarkKnown && (
-          <Button onClick={onMarkKnown}>
-            <Check size={17} /> Move to known
-          </Button>
-        )}
-        {!perfect && (status === "learning" || status === "known") && (
-          <Button onClick={() => onNext(true)}>
-            Add to practice <Brain size={17} />
-          </Button>
-        )}
-        {keep && !perfect && (
-          <Button variant="outline" onClick={onKeep}>
-            <Check size={17} /> Keep known
-          </Button>
-        )}
-        <Button variant="secondary" onClick={onSkip}>
-          Next <ChevronRight size={17} />
-        </Button>
-      </div>
-      </SessionFooter>
-        {/* The answer with a big picture. It sits below Next, so it never pushes Next down, and the card's
-            scroll to the result keeps it in view on a phone with the keyboard open. */}
-        <div className="result-word">
-          <WordPicture wordId={word.id} size="lg" />
-          <p className="result-answer-line">
-            <span>
-              <b>{label(word)}</b>
-              {word.kind === "noun" ? ` · plural ${pluralText(word)}` : ""}
-            </span>
-            {hasPlural(word) && <PluralSpeechButton word={word} />}
-          </p>
+    <div data-result className={`result-wrap ${perfect ? "perfect" : "retry"}`}>
+    <div className={`result-card ${perfect ? "perfect" : "retry"}`}>
+      <div className="result-card-head">
+        <WordPicture wordId={word.id} size="md" />
+        <div className="result-card-word">
+          <WordTitle word={word} onSpeak={onSpeak} />
+          <p className="result-card-meaning">{meaningForLocale(word.meaning, locale)}</p>
         </div>
-        {hasConjugation(word) && <ConjugationSummary word={word} compact />}
-        {tip && (
-          <p className="result-memory-tip">
-            <Lightbulb size={13} /> {tip}
-          </p>
-        )}
       </div>
+      {pickedArticle !== null && word.article && (
+        <ArticlePicker value={pickedArticle} set={() => {}} checked answer={word.article} />
+      )}
+      {answers.length > 0 && (
+        <p className="result-your-answer">
+          {answers.map((part, i) => (
+            <b key={i} className={part.ok ? "ok" : "bad"}>{part.text}</b>
+          ))}
+        </p>
+      )}
+      {drill === "forms" && word.kind === "noun" && (
+        <div className="plural-with-audio">
+          <p>
+            Plural: <b>{pluralText(word)}</b>
+          </p>
+          {hasPlural(word) && <PluralSpeechButton word={word} />}
+        </div>
+      )}
+      {drill === "conjugation" && <ConjugationSummary word={word} compact />}
+      {drill === "past" && <PastSummary word={word} />}
+      {drill === "separable" && separableSentence && (
+        <p className="result-card-sentence">{separableSentence}</p>
+      )}
+    </div>
+    <SessionFooter>
+    <div className="result-actions">
+      {perfect && canMarkKnown && (
+        <Button onClick={onMarkKnown}>
+          <Check size={17} /> Move to known
+        </Button>
+      )}
+      {!perfect && (status === "learning" || status === "known") && (
+        <Button onClick={() => onNext(true)}>
+          Add to practice <Brain size={17} />
+        </Button>
+      )}
+      {keep && !perfect && (
+        <Button variant="outline" onClick={onKeep}>
+          <Check size={17} /> Keep known
+        </Button>
+      )}
+      <Button variant="secondary" onClick={onSkip}>
+        Next <ChevronRight size={17} />
+      </Button>
+    </div>
+    </SessionFooter>
     </div>
   ), locale);
 }
