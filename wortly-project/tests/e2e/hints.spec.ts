@@ -28,4 +28,13 @@ test.describe("built-in hints", () => {
     await expect(page.locator(".session-window .practice-card")).toBeVisible();
     await expect(page.locator(".session-window .hint-box")).toHaveCount(0);
   });
+
+  test("Meaning accepts either meaning of a split word (die Bank: bench entry, answer bank)", async ({ page }) => {
+    await learnOnly(page, "bench");
+    await chooseMode(page, "Meaning");
+    await startSession(page);
+    await page.locator(".session-window .answer-input input").fill("bank");
+    await page.locator(".session-window .practice-card .primary-action").first().click();
+    await expect(page.locator(".session-window .answer-input.right")).toBeVisible();
+  });
 });

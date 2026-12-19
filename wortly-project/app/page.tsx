@@ -1087,7 +1087,7 @@ const UK_MEANINGS: Record<string, string> = {
   "to have": "мати",
   "to have breakfast": "снідати",
   "to have (food/drink) / to take": "їсти|пити|замовляти",
-  "to do / to make / to come to / …": "робити|займатися",
+  "to do / to make / to come to (a price)": "робити|займатися|коштувати",
   "to do": "робити",
   "to order": "замовляти",
   "to recommend": "рекомендувати|радити",
@@ -1188,7 +1188,8 @@ const UK_MEANINGS: Record<string, string> = {
   "our": "наш|наша|наше",
   "your / yours": "твій|ваш|твоя|ваша",
   "your [pl.]": "ваш|ваша|ваше|ваші",
-  "his / to be": "його|бути",
+  "his": "його",
+  "to be": "бути",
   "him": "йому|його",
   "him/her": "йому|їй|його|її",
   "family": "сім'я",
@@ -1297,7 +1298,8 @@ const UK_MEANINGS: Record<string, string> = {
   "cafe": "кафе",
   "shop": "магазин",
   "bakery": "пекарня",
-  "bank / bench": "банк|лавка",
+  "bank": "банк",
+  "bench": "лавка|лава",
   "post office / post / mail": "пошта|поштове відділення",
   "hotel": "готель",
   "doctor": "лікар",
@@ -1337,7 +1339,7 @@ const UK_MEANINGS: Record<string, string> = {
   "tired": "втомлений",
   "happy": "щасливий|радий",
   "angry": "сердитий|злий",
-  "good / …": "добрий|хороший",
+  "good / well": "добрий|хороший|добре",
   "better": "кращий|ліпший",
   "best": "найкращий",
   "new": "новий",
@@ -1502,7 +1504,7 @@ const UK_MEANINGS: Record<string, string> = {
   "(female) partner": "партнерка",
   "(male) partner": "партнер",
   "friend / girlfriend": "друг|подруга|дівчина",
-  "glass / glasses": "склянка|окуляри",
+  "glass (for drinking)": "склянка|келих",
   "card / menu": "картка|меню",
   "bank holiday": "державне свято|вихідний",
   "double room": "двомісний номер",
@@ -1517,7 +1519,7 @@ const UK_MEANINGS: Record<string, string> = {
   "from where": "звідки",
   "to where": "куди",
   "what kind of": "який саме|якого виду",
-  "what / like / as / how / …": "що|як|який",
+  "how / what / like / as": "як|що|який",
   "that / the": "той|та|те|цей",
   "the": "означений артикль",
   "yourself": "сам|сама|себе",
@@ -1531,6 +1533,23 @@ const meaningForLocale = (meaning: string, locale: "en" | "uk") =>
   locale === "uk"
     ? (UK_MEANINGS[meaning] || UI_UK[meaning] || meaning).split("|")[0].trim()
     : meaning;
+
+// Built-in words with the same German text and article (die Bank = bank or bench; sein = to be or his).
+// Meaning mode shows only the German word, so it accepts the meaning of any of them.
+const SAME_GERMAN = GOETHE_WORDS.reduce<Map<string, VocabWord[]>>((map, w) => {
+  const key = `${w.article ?? ""}|${w.german}`;
+  map.set(key, [...(map.get(key) ?? []), w]);
+  return map;
+}, new Map());
+const meaningsOf = (w: VocabWord) => [
+  w.meaning,
+  ...(SAME_GERMAN.get(`${w.article ?? ""}|${w.german}`) ?? []).filter((o) => o.id !== w.id).map((o) => o.meaning),
+];
+const meaningAnswer = (w: VocabWord) => meaningsOf(w).join(" / ");
+const ukMeaningAnswer = (w: VocabWord) =>
+  meaningsOf(w).map((m) => UK_MEANINGS[m] || UI_UK[m] || "").filter(Boolean).join("|");
+const meaningAnswerText = (w: VocabWord, locale: "en" | "uk") =>
+  meaningsOf(w).map((m) => meaningForLocale(m, locale)).join(" / ");
 
 function germanAnswerText(word: VocabWord) {
   const bare = word.german.replace(/^\(sich\)\s+/i, "");
@@ -2519,7 +2538,7 @@ export default function Home() {
     }
     holdKeyboard();
     if (resolved === "meaning")
-      stage(matchesMeaning(meaning, question.meaning, locale === "uk" ? UK_MEANINGS[question.meaning] || UI_UK[question.meaning] || "" : "") ? 1 : 0, 1);
+      stage(matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : "") ? 1 : 0, 1);
     else if (resolved === "recall")
       stage(
         (matchesGerman(recall, question) ? 1 : 0) +
@@ -3604,7 +3623,7 @@ export default function Home() {
                       <span className="eyebrow">Choose the meaning</span>
                       <WordTitle word={question} onSpeak={() => speak(question)} />
                       <label
-                        className={`answer-input ${checked ? (matchesMeaning(meaning, question.meaning, locale === "uk" ? UK_MEANINGS[question.meaning] || UI_UK[question.meaning] || "" : "") ? "right" : "wrong") : ""}`}
+                        className={`answer-input ${checked ? (matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : "") ? "right" : "wrong") : ""}`}
                       >
                         <span>{locale === "uk" ? "Значення українською" : "English meaning"}</span>
                         <input
@@ -3619,9 +3638,9 @@ export default function Home() {
                         />
                       </label>
                       {checked &&
-                        !matchesMeaning(meaning, question.meaning, locale === "uk" ? UK_MEANINGS[question.meaning] || UI_UK[question.meaning] || "" : "") && (
+                        !matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : "") && (
                           <p className="correction">
-                            {locale === "uk" ? "Правильна відповідь:" : "Correct:"} <b>{meaningForLocale(question.meaning, locale)}</b>
+                            {locale === "uk" ? "Правильна відповідь:" : "Correct:"} <b>{meaningAnswerText(question, locale)}</b>
                           </p>
                       )}
                       {!checked && questionHint && (

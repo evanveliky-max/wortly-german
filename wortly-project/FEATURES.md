@@ -1,6 +1,6 @@
 # Wortly – Feature Guide
 
-Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **696 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
+Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **698 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
 
 ## App layout
 
@@ -85,6 +85,7 @@ Opens a form to update:
 - **Status**, **Word type**
 - **German** word and **English meaning**
 - **Hint** (optional) – shown before you answer. 115 built-in words that share or nearly share an English meaning (Arzt / Doktor, kennen / wissen, legen / stellen...) come with a built-in hint, shown in **Recall** only (it would give the answer away in Meaning). The form starts with it; change it to make your own hint (shown in every drill), or clear it to go back to the built-in one.
+- Words with two meanings are two cards: **die Bank** (bank, plural Banken / bench, plural Bänke) and **sein** (to be / his). In **Meaning**, where only the German word is shown, either meaning counts as correct.
 - **Memory tip** (optional) – shown as help, e.g. "ihr (nom.)"
 
 ---

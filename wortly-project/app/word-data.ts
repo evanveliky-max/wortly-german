@@ -6292,7 +6292,8 @@ const WORD_FIXES: Record<string, Partial<VocabWord>> = {
   "goethe-noun-bahnhof": { plural: "Bahnhöfe" },
   "goethe-noun-bahnsteig": { plural: "Bahnsteige" },
   "goethe-noun-balkon": { plural: "Balkone" },
-  "goethe-noun-bank": { plural: "Banken / Bänke" },
+  // Bank is split in two (see SPLIT_WORDS): this entry is the money bank.
+  "goethe-noun-bank": { meaning: "bank", plural: "Banken" },
   "goethe-noun-bauch": { plural: "Bäuche" },
   "goethe-noun-bier": { plural: "Biere" },
   "goethe-noun-blick": { plural: "Blicke" },
@@ -6476,14 +6477,50 @@ const WORD_FIXES: Record<string, Partial<VocabWord>> = {
   "goethe-verb-unten": { kind: "other", meaning: "downstairs / below" },
   "goethe-verb-wohin": { kind: "other", meaning: "where to" },
   "goethe-verb-zwischen": { kind: "preposition", meaning: "between" },
+  // sein is split in two (see SPLIT_WORDS): this entry keeps its id and progress as the verb.
+  "goethe-other-sein": { kind: "verb", meaning: "to be", example: "Herr Müller ist heute nicht zu Hause." },
+  "goethe-noun-glas": { meaning: "glass (for drinking)" },
+  "goethe-other-gut": { meaning: "good / well" },
+  "goethe-verb-machen": { meaning: "to do / to make / to come to (a price)" },
+  "goethe-other-wie": { meaning: "how / what / like / as" },
 };
+
+// Second meanings of words that had two in one entry. Each goes right after the entry named.
+const SPLIT_WORDS: Array<{ after: string; word: VocabWord }> = [
+  {
+    after: "goethe-noun-bank",
+    word: {
+      id: "goethe-noun-bank-bench",
+      kind: "noun",
+      german: "Bank",
+      meaning: "bench",
+      topic: "Leisure & nature",
+      example: "Wir sitzen auf einer Bank im Park.",
+      article: "die",
+      plural: "Bänke",
+    },
+  },
+  {
+    after: "goethe-other-sein",
+    word: {
+      id: "goethe-other-sein-his",
+      kind: "other",
+      german: "sein",
+      meaning: "his",
+      topic: "Grammar helpers",
+      example: "Herr Müller ist in seinem Zimmer.",
+    },
+  },
+];
 
 export const GOETHE_WORDS: VocabWord[] = SOURCE_WORDS
   .filter((word) => word.id !== "goethe-noun-frauen")
+  .flatMap((word) => [word, ...SPLIT_WORDS.filter((s) => s.after === word.id).map((s) => s.word)])
   .map((word): VocabWord => {
     const fixed = { ...word, ...WORD_FIXES[word.id] };
     const kind = fixed.topic === "Modal verbs" ? "modal verb" : fixed.kind;
-    const irregular = IRREGULAR_PRESENT[fixed.german];
+    // Verb forms only for verbs: "sein" (his) must not get the forms of "sein" (to be).
+    const irregular = kind === "verb" || kind === "modal verb" ? IRREGULAR_PRESENT[fixed.german] : undefined;
     return {
       ...fixed,
       kind,

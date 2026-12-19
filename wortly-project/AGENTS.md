@@ -16,7 +16,7 @@ If a section is wrong, fix it. A stale AGENTS.md is worse than none. Mention in 
 
 ## What Wortly is
 
-A German A1 vocabulary trainer (about 696 built-in words, Goethe A1) with an English and Ukrainian UI. It runs fully in the browser; there is no backend. The owner uses it daily on an **iPhone in Chrome**, mainly from GitHub Pages, sometimes inside a Claude artifact.
+A German A1 vocabulary trainer (about 698 built-in words, Goethe A1) with an English and Ukrainian UI. It runs fully in the browser; there is no backend. The owner uses it daily on an **iPhone in Chrome**, mainly from GitHub Pages, sometimes inside a Claude artifact.
 
 ## Stack
 
@@ -80,7 +80,7 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 - **New session = new order (Sort new words):** pressing "Start session" with 0 answered calls `resetSession()` (fresh seed in `wortly-order-seeds-v1`). "Continue" (some answered) keeps the saved order. Other modes are not reshuffled this way (`resetSession` drops the priority sort).
 - **Result:** after Check, Next sits right under the verdict, and the card scrolls to the top of the result.
 - **Refresh known** has its own code path (`refreshIds`, `refreshTotal`, saved snapshots). Always test it separately from the other modes.
-- **Progress and char:** the header bar and char show overall progress (`sessionProgress`). In very long lists (Sort new words, 696 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The char is only drawn when Animations is on (`{animations && ...}` around `.char-slot`).
+- **Progress and char:** the header bar and char show overall progress (`sessionProgress`). In very long lists (Sort new words, 698 words) each answer moves them only slightly. Rounds of 20 were tried and removed at the owner's request. The char is only drawn when Animations is on (`{animations && ...}` around `.char-slot`).
 - **Debug panel:** open the app with `?debug=1` to see live viewport, header, card scroll and touch-lock numbers. Use it to collect facts from the owner's phone.
 
 ## Mascot animation rules (from the owner)
@@ -117,8 +117,8 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history and findings).
 
 ```bash
-npm test            # unit tests (Vitest): 59 tests, about 1 second
-npm run test:e2e    # Playwright regression: 71 tests, about 4 minutes
+npm test            # unit tests (Vitest): 62 tests, about 1 second
+npm run test:e2e    # Playwright regression: 72 tests, about 4 minutes
 npm run test:all    # both
 ```
 
@@ -127,7 +127,7 @@ npm run test:all    # both
 | Layer | Files | Covers |
 | --- | --- | --- |
 | Unit | `tests/unit/answers.test.ts`, `locale.test.ts`, `backup.test.ts` | answer checking, language detection, backup file validation (current behaviour; "owner to decide" lines may be unintended, change only with the owner's OK) |
-| Data safety | `tests/unit/word-data.test.ts`, `storage-keys.test.ts` | 696 words (update the count on purpose), articles, verb forms; built-in hints (each has a word, EN and UK text, never the answer; every word whose English meaning is shared has one); frozen list of saved `wortly-*` keys (if it fails: migration first, then update the list) |
+| Data safety | `tests/unit/word-data.test.ts`, `storage-keys.test.ts` | 698 words (update the count on purpose), articles, verb forms; split words (Bank, sein) and no meaning ending in "…"; built-in hints (each has a word, EN and UK text, never the answer; every word whose English meaning is shared has one); frozen list of saved `wortly-*` keys (if it fails: migration first, then update the list) |
 | Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no empty, untranslated or non-Cyrillic values (allow-list inside) |
 | Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and char, Animations off, small UI fixes |
 | Tutorial | `tests/unit/tutorial.test.ts`, `tests/e2e/tutorial.spec.ts` | saved state, steps translated; intro, skip, existing user, full tour at 332 and 700 px (target lit, bubble on screen and not covering it, focus), Back/keys/Skip restore, replay from Settings, Animations off, Ukrainian. `fixtures.ts` marks the tutorial as seen for every other test; `test.use({ freshUser: true })` keeps the intro. |
@@ -189,4 +189,5 @@ npm run test:all    # both
 - Perch has its own Settings item "Wursti jumps around" (owner's request, 2026-12-18; key `wortly-perch-v1` "on"/"off", default on, not in `DATA_KEYS` like `wortly-fx-v1`); Animations off still hides him and greys the item. Earlier rule "no new Settings toggles" was waived for this one.
 - Perch (2026-12-18, owner's defaults): Wursti follows taps as well as keyboard focus (iPhone does not focus buttons on tap); the jump is allowed as an exception to "Small", outside sessions only; before the first tap he sits on the start card; a tap on his own element gives a short kick; Practice and Word bank tabs. Off with Animations; no Settings switch, rollback constant `PERCH_ENABLED`.
 - Built-in hints for words with the same or a close English meaning (owner, 2026-12-19): they use the existing Hint box, show in Recall only, and a personal hint replaces them. Test: `tests/e2e/hints.spec.ts`.
+- One meaning per word (owner, 2026-12-19): die Bank is split into bank (Banken) and bench (Bänke, `goethe-noun-bank-bench`); sein into the verb "to be" (keeps id `goethe-other-sein` and its progress, now kind verb) and "his" (`goethe-other-sein-his`). Split entries live in `SPLIT_WORDS` in word-data.ts. Meaning mode accepts the meaning of any built-in word with the same German text and article (`meaningAnswer` in page.tsx). Verb forms (`IRREGULAR_PRESENT`, past of sein) are only given to verbs.
 - Mascot name: **Wursti**. Intro on first visit for new and existing users, once, always skippable; EN / UK switch on the intro; Wursti says "Hallo!" (spoken) on the first tap. The tour does not open a real session. One-time tips inside sessions: maybe later.

@@ -7,7 +7,7 @@ const isVerb = (kind: string) => kind === "verb" || kind === "modal verb";
 
 describe("word list", () => {
   test("has the known size (update on purpose when words are added)", () => {
-    expect(words.length).toBe(696);
+    expect(words.length).toBe(698);
   });
   test("ids are unique and look like goethe-<kind>-<slug>", () => {
     const ids = words.map((w) => w.id);
@@ -48,7 +48,8 @@ describe("verbs", () => {
     }
   });
   test("irregular verbs from verb-forms.ts end up with a conjugation in the word list", () => {
-    const byGerman = new Map(words.map((w) => [w.german, w]));
+    // Verbs only: "sein" is also the possessive "his", which has no verb forms.
+    const byGerman = new Map(words.filter((w) => isVerb(w.kind)).map((w) => [w.german, w]));
     for (const verb of Object.keys(IRREGULAR_PRESENT)) {
       const w = byGerman.get(verb);
       if (!w) continue; // unused spare entries are checked below
@@ -71,6 +72,22 @@ describe("verbs", () => {
       "hinten", "können", "lieber", "möchten", "mögen", "müssen", "sollen", "verboten",
       "weg sein", "weh tun", "wollen", "zu sein", "zufrieden", "zusammen",
     ].sort());
+  });
+});
+
+describe("words split by meaning", () => {
+  test("die Bank: bank (Banken) and bench (Bänke) are separate words", () => {
+    const banks = words.filter((w) => w.german === "Bank");
+    expect(banks.map((w) => [w.meaning, w.plural])).toEqual([["bank", "Banken"], ["bench", "Bänke"]]);
+  });
+  test("sein: the verb has its forms, the possessive has none", () => {
+    const verb = words.find((w) => w.id === "goethe-other-sein")!;
+    const his = words.find((w) => w.id === "goethe-other-sein-his")!;
+    expect([verb.kind, verb.meaning, verb.conjugation?.ich, Boolean(verb.past)]).toEqual(["verb", "to be", "bin", true]);
+    expect([his.kind, his.meaning, his.conjugation, his.past]).toEqual(["other", "his", undefined, undefined]);
+  });
+  test("no meaning ends with an unfinished ellipsis", () => {
+    for (const w of words) expect(w.meaning, w.id).not.toMatch(/…\s*$/);
   });
 });
 
