@@ -1059,7 +1059,7 @@ html.fx-off .tut-mascot,html.fx-off .tut-mascot *{animation:none!important}
 .perch.kick .tut-mascot.has-f2 .f1{animation:tut-f1 .3s steps(1) 2}
 .perch.kick .tut-mascot.has-f2 .f2{animation:tut-f2 .3s steps(1) 2}
 html.fx-off .perch{display:none!important}
-/* v23: Sort new words in rounds (SORT_ROUND_SIZE in page.tsx): round number on the start card and the break
+/* v23: rounds (ROUND_SIZE in page.tsx): round number on the start card and the break
    screen between rounds (.round-break, reuses .session-complete). */
 .session-start .round-info{color:var(--muted-ink);font-size:12px;font-weight:700}
 .round-break h2{margin-top:4px}
@@ -1067,3 +1067,5 @@ html.fx-off .perch{display:none!important}
 .round-summary li{padding:6px 11px;border-radius:99px;font-size:13px;font-weight:800}
 .round-added{background:#fff0c9;color:#7d5b16}
 .round-skipped{background:#eeece6;color:#77736a}
+/* v24: rounds in every mode. The break screen shows the round's results with the usual summary tiles. */
+.round-break .session-summary{margin:14px auto 10px}

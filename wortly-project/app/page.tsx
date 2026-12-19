@@ -175,9 +175,10 @@ const COMPACT_ON_PHONES = true;
 const AUTO_KEYBOARD = true;
 // PERCH_ENABLED: outside a session Wursti jumps onto the tapped element and sits on it (only with Animations on).
 const PERCH_ENABLED = true;
-// SORT_ROUND_SIZE: Sort new words is split into rounds of this many cards, with a short break screen
-// between rounds. A list this size or smaller is one round. Set to Infinity to go back to one long list.
-const SORT_ROUND_SIZE = 15;
+// ROUND_SIZE: every session (Sort new words, Smart mix, drills, Refresh known) is split into rounds of this
+// many words, with a short break screen and the round's stats between rounds. A list this size or smaller is
+// one round. Set to Infinity to go back to one long list.
+const ROUND_SIZE = 15;
 // Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
 const SWIPE_COMMIT_PX = 90;
 const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
@@ -3010,39 +3011,97 @@ export default function Home() {
   const sessionProgress = sessionTotal
     ? (sessionCompleted / sessionTotal) * 100
     : 0;
-  const sortRounds = mode === "learn" && sessionTotal > SORT_ROUND_SIZE;
+  const inRounds = sessionTotal > ROUND_SIZE;
   const roundBreak =
-    sortRounds &&
+    inRounds &&
     sessionOpen &&
     Boolean(question) &&
     sessionCompleted > 0 &&
-    sessionCompleted % SORT_ROUND_SIZE === 0 &&
+    sessionCompleted % ROUND_SIZE === 0 &&
     roundAck !== sessionCompleted;
-  const roundStart = !sortRounds
+  const roundStart = !inRounds
     ? 0
     : roundBreak
-      ? sessionCompleted - SORT_ROUND_SIZE
-      : Math.floor(sessionCompleted / SORT_ROUND_SIZE) * SORT_ROUND_SIZE;
-  const roundTotal = sortRounds
-    ? Math.min(SORT_ROUND_SIZE, sessionTotal - roundStart)
+      ? sessionCompleted - ROUND_SIZE
+      : Math.floor(sessionCompleted / ROUND_SIZE) * ROUND_SIZE;
+  const roundTotal = inRounds
+    ? Math.min(ROUND_SIZE, sessionTotal - roundStart)
     : sessionTotal;
   const roundCompleted = sessionCompleted - roundStart;
-  const roundNumber = Math.floor(roundStart / SORT_ROUND_SIZE) + 1;
-  const roundCount = Math.ceil(sessionTotal / SORT_ROUND_SIZE);
+  const roundNumber = Math.floor(roundStart / ROUND_SIZE) + 1;
+  const roundCount = Math.ceil(sessionTotal / ROUND_SIZE);
   const roundProgress = roundTotal ? (roundCompleted / roundTotal) * 100 : 0;
-  const roundSummary = useMemo(() => {
-    if (!roundBreak) return { added: 0, skipped: 0 };
+  // Practice and Refresh rounds: the session score (cumulative) at the end of each round, saved inside
+  // wortly-session-scores-v1 under "<score key>|<order seed>|round:<n>". A new run of the list gets a new
+  // seed, so old marks never mix in; marks of the same list with another seed are pruned on write.
+  const scoreKeyNow = scoreSessionKey(mode, topic, focus, refreshRound);
+  const roundMarkPrefix = `${scoreKeyNow}|${orderSeed}|round:`;
+  const [roundMarks, setRoundMarks] = useState<{ prefix: string; marks: Record<number, SessionScore> }>({ prefix: "", marks: {} });
+  const marks = roundMarks.prefix === roundMarkPrefix ? roundMarks.marks : null;
+  useEffect(() => {
+    if (!ready || marks) return;
+    const loaded: Record<number, SessionScore> = {};
+    for (const [key, value] of Object.entries(restoreSessionScores()))
+      if (key.startsWith(roundMarkPrefix)) loaded[Number(key.slice(roundMarkPrefix.length))] = value;
+    setRoundMarks({ prefix: roundMarkPrefix, marks: loaded });
+  }, [ready, marks, roundMarkPrefix]);
+  useEffect(() => {
+    if (!ready || !roundBreak || mode === "learn" || !marks) return;
+    const saved = marks[roundNumber];
+    if (saved && JSON.stringify(saved) === JSON.stringify(sessionScore)) return;
+    setRoundMarks({ prefix: roundMarkPrefix, marks: { ...marks, [roundNumber]: sessionScore } });
+    try {
+      const scores = restoreSessionScores();
+      for (const key of Object.keys(scores))
+        if (key.startsWith(`${scoreKeyNow}|`) && !key.startsWith(roundMarkPrefix)) delete scores[key];
+      scores[`${roundMarkPrefix}${roundNumber}`] = sessionScore;
+      localStorage.setItem("wortly-session-scores-v1", JSON.stringify(scores));
+    } catch { /* Stats per round are a convenience; the session itself is saved elsewhere. */ }
+  }, [ready, roundBreak, mode, marks, roundNumber, sessionScore, roundMarkPrefix, scoreKeyNow]);
+  const scoreBetween = (end: SessionScore, start: SessionScore): SessionScore => ({
+    attempts: end.attempts - start.attempts,
+    correct: end.correct - start.correct,
+    withErrors: end.withErrors - start.withErrors,
+    accuracySum: end.accuracySum - start.accuracySum,
+  });
+  // Score of round n (1-based) on its break screen; null when the mark it starts from is missing
+  // (a session started before rounds).
+  const roundScore = (n: number): SessionScore | null => {
+    const start = n === 1 ? EMPTY_SESSION_SCORE : marks?.[n - 1];
+    return start ? scoreBetween(sessionScore, start) : null;
+  };
+  // Sort new words: words added / skipped in a slice of the sorted list.
+  const sortedIds = useMemo(() => {
+    if (mode !== "learn") return [];
     const inPool = new Set(pool.map((word) => word.id));
-    const ids = sessionDone
-      .filter((id) => inPool.has(id))
-      .slice(roundStart, roundStart + roundTotal);
+    return sessionDone.filter((id) => inPool.has(id));
+  }, [mode, pool, sessionDone]);
+  const sortCounts = (from: number, to: number) => {
     const byId = new Map(pool.map((word) => [word.id, word]));
+    const ids = sortedIds.slice(from, to);
     const added = ids.filter((id) => {
       const word = byId.get(id);
       return word && state(word, progress[id]) !== "new";
     }).length;
     return { added, skipped: ids.length - added };
-  }, [roundBreak, pool, sessionDone, roundStart, roundTotal, progress]);
+  };
+  // The break screen has no field: after Next round, put the cursor back in the card's first field.
+  useEffect(() => {
+    if (!sessionOpen || roundBreak || !question) return;
+    const id = requestAnimationFrame(() => {
+      if (document.activeElement !== proxyRef.current) return;
+      document
+        .querySelector<HTMLElement>(".session-window .practice-card input:not([type=checkbox]):not([disabled])")
+        ?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [roundBreak]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The break screen has nothing to type: let the keyboard go.
+  useEffect(() => {
+    if (!roundBreak) return;
+    proxyRef.current?.blur();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+  }, [roundBreak]);
   const openSession = () => {
     setRoundAck(sessionCompleted);
     setSessionOpen(true);
@@ -3544,7 +3603,7 @@ export default function Home() {
                     }[mode]}
                   </h2>
                   <p>{sessionTotal} words</p>
-                  {sortRounds && (
+                  {inRounds && (
                     <small className="round-info">{`Round ${roundNumber} of ${roundCount}`}</small>
                   )}
                   {sessionCompleted > 0 && (
@@ -3569,13 +3628,14 @@ export default function Home() {
                 <div className="empty-state session-complete round-break">
                   <div className="fx win-char"><Char pose="win" px={5} /></div>
                   <h2>{`Round ${roundNumber} done`}</h2>
-                  <ul className="round-summary">
-                    <li className="round-added">{`${roundSummary.added} added to learning`}</li>
-                    <li className="round-skipped">{`${roundSummary.skipped} skipped`}</li>
-                  </ul>
+                  {mode === "learn" ? (
+                    <SortCounts {...sortCounts(roundStart, roundStart + roundTotal)} />
+                  ) : (
+                    <SessionSummary score={roundScore(roundNumber) ?? EMPTY_SESSION_SCORE} />
+                  )}
                   <p>{`${sessionTotal - sessionCompleted} left`}</p>
                   <div className="session-complete-actions">
-                    <Button onClick={() => setRoundAck(sessionCompleted)}>
+                    <Button onClick={() => { holdKeyboard(); setRoundAck(sessionCompleted); }}>
                       Next round
                       <ArrowRight size={17} />
                     </Button>
@@ -3599,7 +3659,7 @@ export default function Home() {
                   )}
                   <div className="session-progress-label">
                     <span className="sr-only">{sessionProgressLabel[mode]}</span>
-                    {sortRounds && <span className="sr-only">{`Round ${roundNumber} of ${roundCount}`}</span>}
+                    {inRounds && <span className="sr-only">{`Round ${roundNumber} of ${roundCount}`}</span>}
                     <div className="progress-run">
                       <Progress value={roundProgress} />
                       {animations && (
@@ -4958,6 +5018,15 @@ function ArticlePicker({
       ))}
     </div>
   );
+}
+function SortCounts({ added, skipped }: { added: number; skipped: number }) {
+  const locale = useContext(LocaleContext);
+  return localizeNode((
+    <ul className="round-summary">
+      <li className="round-added">{`${added} added to learning`}</li>
+      <li className="round-skipped">{`${skipped} skipped`}</li>
+    </ul>
+  ), locale);
 }
 function SessionSummary({ score }: { score: SessionScore }) {
   const locale = useContext(LocaleContext);
