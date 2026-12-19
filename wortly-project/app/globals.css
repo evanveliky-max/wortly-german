@@ -1100,3 +1100,6 @@ html.session-short .sort-card .word-picture-lg{width:46px;height:46px;font-size:
 .result-bar .result-word>.word-picture.has-photo{background:#fff}
 .result-bar .result-word .result-answer-line{flex:1 1 auto;min-width:0;font-size:14px}
 .result-bar .result-word .result-answer-line>span{font-size:14px}
+/* v28: after Check, a wrong typed answer is shown smaller, struck through and muted (owner, 2026-12-19). The correct
+   answer is shown below the field ("Correct: ..."). Higher specificity than the older input size rules. */
+.session-window .answer-input.wrong input,.answer-input.wrong input:disabled{font-size:14px!important;font-weight:600;color:#8f4141;-webkit-text-fill-color:#8f4141;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#c53b3b;opacity:1}
