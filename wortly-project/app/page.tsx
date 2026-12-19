@@ -3065,27 +3065,31 @@ export default function Home() {
     if (!checked || !question) return [];
     const out: { text: string; ok: boolean }[] = [];
     const add = (text: string, ok: boolean) => { if (text.trim()) out.push({ text: text.trim(), ok }); };
-    const rows = (list: readonly (readonly [string, string])[], answers: Record<string, string>) =>
-      list.forEach(([person, expected]) => {
-        const answer = answers[person] || "";
-        add(`${person} ${answer || "…"}`, matchesConjugation(answer, expected));
-      });
     if (resolved === "meaning")
       add(meaning, matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : ""));
     else if (resolved === "recall") add(recall, matchesGerman(recall, question));
     else if (resolved === "forms") add(plural, matchesPlural(plural, question));
-    else if (resolved === "conjugation") rows(conjugationRows, conjugationAnswers);
     else if (resolved === "past" && past?.kind === "perfekt") {
       if (pastAuxiliary) add(pastAuxiliary, pastAuxiliary === past.auxiliary);
       add(pastParticiple, matchesConjugation(pastParticiple, past.participle));
-    } else if (resolved === "past" && past?.kind === "preterite") rows(pastRows, pastAnswers);
-    else if (resolved === "separable" && separablePrompt) {
+    } else if (resolved === "separable" && separablePrompt) {
       add(separableVerb, matchesConjugation(separableVerb, separablePrompt.verb));
       add(separablePrefix, matchesConjugation(separablePrefix, separablePrompt.prefix));
     }
     return out;
   })();
-  // The article boxes come back in the result card for drills that asked for the article.
+  // Conjugation and Past of sein / haben: one row per person (correct form, then a tick or the user's wrong answer).
+  const checkedRows: { person: string; expected: string; answer: string; ok: boolean }[] | null = (() => {
+    if (!checked || !question) return null;
+    const list = resolved === "conjugation" ? conjugationRows : resolved === "past" && past?.kind === "preterite" ? pastRows : null;
+    if (!list) return null;
+    const answers: Record<string, string> = resolved === "conjugation" ? conjugationAnswers : pastAnswers;
+    return list.map(([person, expected]) => {
+      const answer = (answers[person] || "").trim();
+      return { person, expected, answer, ok: matchesConjugation(answer, expected) };
+    });
+  })();
+  // The picked article is shown as a tag with a tick or a cross for drills that asked for it.
   const checkedArticle = checked && question?.article && ((resolved === "recall" && isNoun) || resolved === "forms")
     ? (article || "")
     : null;
@@ -3849,12 +3853,13 @@ export default function Home() {
                       </SessionFooter>
                     </>
                   ) : checked && result ? (
-                    // After Check the question is replaced by the result: verdict, Next, one word card.
+                    // After Check the question is replaced by the result: one word card, then the buttons.
                     <Result
                       word={question}
                       result={result}
                       drill={resolved as Drill}
                       answers={checkedAnswers}
+                      rows={checkedRows}
                       pickedArticle={checkedArticle}
                       separableSentence={resolved === "separable" && separablePrompt
                         ? `${separablePrompt.before} ${separablePrompt.verb} ${separablePrompt.middle} ${separablePrompt.prefix}.`
@@ -5303,6 +5308,7 @@ function Result({
   result,
   drill,
   answers,
+  rows,
   pickedArticle,
   separableSentence,
   onSpeak,
@@ -5318,6 +5324,7 @@ function Result({
   result: { earned: number; possible: number };
   drill: Drill;
   answers: { text: string; ok: boolean }[];
+  rows: { person: string; expected: string; answer: string; ok: boolean }[] | null;
   pickedArticle: Article | "" | null;
   separableSentence?: string;
   onSpeak: () => void;
@@ -5331,26 +5338,16 @@ function Result({
 }) {
   const locale = useContext(LocaleContext);
   const perfect = result.earned === result.possible;
+  const chips = [
+    ...(pickedArticle && word.article ? [{ text: pickedArticle, ok: pickedArticle === word.article }] : []),
+    ...answers,
+  ];
   return localizeNode((
     <div data-result className={`result-wrap ${perfect ? "perfect" : "retry"}`}>
     <div className={`result-card ${perfect ? "perfect" : "retry"}`}>
-      <div className="result-card-head">
-        <WordPicture wordId={word.id} size="md" />
-        <div className="result-card-word">
-          <WordTitle word={word} onSpeak={onSpeak} />
-          <p className="result-card-meaning">{meaningForLocale(word.meaning, locale)}</p>
-        </div>
-      </div>
-      {pickedArticle !== null && word.article && (
-        <ArticlePicker value={pickedArticle} set={() => {}} checked answer={word.article} />
-      )}
-      {answers.length > 0 && (
-        <p className="result-your-answer">
-          {answers.map((part, i) => (
-            <b key={i} className={part.ok ? "ok" : "bad"}>{part.text}</b>
-          ))}
-        </p>
-      )}
+      <WordPicture wordId={word.id} size="lg" />
+      <WordTitle word={word} onSpeak={onSpeak} />
+      <p className="result-card-meaning">{meaningForLocale(word.meaning, locale)}</p>
       {drill === "forms" && word.kind === "noun" && (
         <div className="plural-with-audio">
           <p>
@@ -5359,10 +5356,36 @@ function Result({
           {hasPlural(word) && <PluralSpeechButton word={word} />}
         </div>
       )}
-      {drill === "conjugation" && <ConjugationSummary word={word} compact />}
-      {drill === "past" && <PastSummary word={word} />}
+      {drill === "past" && word.past?.kind === "perfekt" && (
+        <p className="result-card-form">
+          {word.past.auxiliary === "haben" ? "ich habe" : "ich bin"} {word.past.participle}
+        </p>
+      )}
       {drill === "separable" && separableSentence && (
-        <p className="result-card-sentence">{separableSentence}</p>
+        <p className="result-card-form">{separableSentence}</p>
+      )}
+      {chips.length > 0 && (
+        <div className="result-chips">
+          {chips.map((chip, i) => (
+            <span key={i} className={`result-chip ${chip.ok ? "ok" : "bad"}`}>
+              {chip.ok ? <Check size={15} strokeWidth={3} /> : <X size={15} strokeWidth={3} />}
+              {chip.text}
+            </span>
+          ))}
+        </div>
+      )}
+      {rows && (
+        <div className="result-rows">
+          {rows.map((row) => (
+            <div key={row.person} className={`result-row ${row.ok ? "ok" : "bad"}`}>
+              <small>{row.person}</small>
+              <b>{row.expected}</b>
+              <span className="result-row-mark">
+                {row.ok ? <Check size={15} strokeWidth={3} /> : <><X size={15} strokeWidth={3} />{row.answer || "…"}</>}
+              </span>
+            </div>
+          ))}
+        </div>
       )}
     </div>
     <SessionFooter>
