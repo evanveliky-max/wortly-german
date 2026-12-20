@@ -115,6 +115,7 @@ import { IntroScreen, TourOverlay } from "@/components/tutorial/Tutorial";
 import { Perch } from "@/components/perch/Perch";
 import { PictureContext, WordPicture } from "@/components/word-picture";
 import { isPictureKey, isPictureValue, photoToDataUrl, pictureFileProblem, pictureKey, readPictures } from "@/lib/picture";
+import { nextSessionOrder, seedCount, withSeedCount } from "@/lib/session-order";
 
 type Drill = "meaning" | "recall" | "forms" | "conjugation" | "past" | "separable";
 type Mode = "learn" | Drill | "conjugation_irregular" | "smart" | "refresh";
@@ -627,6 +628,12 @@ const createOrderSeed = () => {
   }
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 };
+function renewOrderSeed(key: string, count: number) {
+  const seeds = restoreOrderSeeds();
+  seeds[key] = withSeedCount(createOrderSeed(), count);
+  localStorage.setItem("wortly-order-seeds-v1", JSON.stringify(seeds));
+  return seeds[key];
+}
 function orderSeedFor(key: string, replace = false) {
   const seeds = restoreOrderSeeds();
   if (replace || !seeds[key]) {
@@ -2153,10 +2160,11 @@ export default function Home() {
     ? mode === "smart"
       ? (() => {
           // Mix exercise types: pick one of the word's unfinished drills, stable for this session.
+          // Each restart of the list moves every word on to its next drill (no repeat of last time).
           const all = required(question);
           const open = all.filter((m) => !progress[question.id]?.passed?.[m]);
           const pool = open.length ? open : all;
-          return pool[seededHash(orderSeed, question.id) % pool.length] || "recall";
+          return pool[(hash(question.id) + seedCount(orderSeed)) % pool.length] || "recall";
         })()
       : mode === "refresh"
         ? required(question)[
@@ -2420,25 +2428,21 @@ export default function Home() {
     // Refresh known uses the round to rotate the exercise type per word.
     // Resetting the session must advance it too, not only reshuffle the words.
     const nextRound = mode === "refresh" ? refreshRound + 1 : refreshRound;
-    const nextSeed = orderSeedFor(
+    // The seed counts restarts of this list; Smart mix rotates each word's exercise type with it.
+    const nextSeed = renewOrderSeed(
       orderSessionKey(mode, topic, focus, nextRound),
-      true,
+      seedCount(orderSeed) + 1,
     );
-    const ids = [...eligiblePool]
+    const shuffled = [...eligiblePool]
       .sort(
         (a, b) =>
           seededHash(nextSeed, a.id) - seededHash(nextSeed, b.id) ||
           hash(a.id) - hash(b.id),
       )
       .map((word) => word.id);
+    // Never repeat the previous order: its first round goes last, no word keeps its place.
     const previousIds = mode === "refresh" ? refreshIds : sessionIds;
-    if (
-      ids.length > 1 &&
-      previousIds?.length === ids.length &&
-      ids.every((id, index) => id === previousIds[index])
-    ) {
-      ids.push(ids.shift()!);
-    }
+    const ids = nextSessionOrder(shuffled, previousIds, ROUND_SIZE);
     setOrderSeed(nextSeed);
     if (mode === "refresh") {
       setRefreshRound(nextRound);
