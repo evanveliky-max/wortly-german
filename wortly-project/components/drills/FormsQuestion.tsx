@@ -1,12 +1,12 @@
 // Noun forms drill: article and plural fields with Check (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { ArticlePicker } from "@/components/word/ArticlePicker";
 import { matchesPlural } from "@/lib/answers";
 import { Lightbulb } from "lucide-react";
 import { SessionFooter } from "@/components/session/SessionFooter";
 import { Button } from "@/components/ui/button";
 import type { VocabWord, Article } from "@/app/word-data";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type FormsQuestionProps = {
   question: VocabWord;
@@ -23,8 +23,8 @@ export type FormsQuestionProps = {
 };
 
 export function FormsQuestion({ question, shakeId, shaking, article, setArticle, checked, plural, setPlural, check, questionHint, skip }: FormsQuestionProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <>
       <span className="eyebrow">Build the complete noun</span>
       <h1>{question.german}</h1>
@@ -79,5 +79,5 @@ export function FormsQuestion({ question, shakeId, shaking, article, setArticle,
         </div></SessionFooter>
       ) : null}
     </>
-  ), locale);
+  ));
 }

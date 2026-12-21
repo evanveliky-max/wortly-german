@@ -1,11 +1,11 @@
 // Conjugation drill: the six present-tense forms with Check (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { matchesConjugation } from "@/lib/answers";
 import { Lightbulb } from "lucide-react";
 import { SessionFooter } from "@/components/session/SessionFooter";
 import { Button } from "@/components/ui/button";
 import type { VocabWord, ConjugationPerson } from "@/app/word-data";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type ConjugationQuestionProps = {
   question: VocabWord;
@@ -20,8 +20,8 @@ export type ConjugationQuestionProps = {
 };
 
 export function ConjugationQuestion({ question, conjugationRows, conjugationAnswers, checked, setConjugationAnswers, conjugationReady, check, questionHint, skip }: ConjugationQuestionProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <>
       <span className="eyebrow">Conjugate in the present tense</span>
       <h1>{question.german}</h1>
@@ -86,5 +86,5 @@ export function ConjugationQuestion({ question, conjugationRows, conjugationAnsw
         </div></SessionFooter>
       ) : null}
     </>
-  ), locale);
+  ));
 }

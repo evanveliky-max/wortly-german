@@ -1,5 +1,5 @@
 // Session header: close button, round progress with the running Wursti, streak, and the word menu (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { X, MoreHorizontal, BookOpen, Brain, Check, RefreshCw } from "lucide-react";
 import { sessionProgressLabel } from "@/lib/labels";
 import { Progress } from "@/components/ui/progress";
@@ -7,7 +7,7 @@ import { Char, StreakFire } from "@/components/pixel-fx";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import type { Mode, Status } from "@/app/types";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 import type { sessionRounds } from "@/lib/rounds";
 import type { useMascotState } from "@/hooks/use-mascot";
 
@@ -27,8 +27,8 @@ export type SessionHeaderProps = {
 export function SessionHeader({ mascot, rounds, sessionOpen, setSessionOpen, mode, animations, resolved, questionStatus, moveCurrentWordTo, resetSession }: SessionHeaderProps) {
   const { charRun, cheer, streak, streakBroke } = mascot;
   const { inRounds, roundNumber, roundCount, roundProgress, roundCompleted, roundTotal } = rounds;
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <div className="session-header">
       {sessionOpen && (
         <button
@@ -102,5 +102,5 @@ export function SessionHeader({ mascot, rounds, sessionOpen, setSessionOpen, mod
         </div>
       </div>
       </div>
-  ), locale);
+  ));
 }

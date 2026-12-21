@@ -1,11 +1,11 @@
 // Word bank: the learning stats of the chosen category (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { Button } from "@/components/ui/button";
 import { Clock3 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import type { VocabWord } from "@/app/word-data";
 import type { Status } from "@/app/types";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type BankStatsProps = {
   topic: string;
@@ -16,8 +16,8 @@ export type BankStatsProps = {
 };
 
 export function BankStats({ topic, bankLearningStats, topicWords, setTab, bankCounts }: BankStatsProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <section className="bank-stats" data-tour="bank-stats" aria-label={`${topic} learning stats`}>
       <div className="bank-stats-head">
         <div>
@@ -67,5 +67,5 @@ export function BankStats({ topic, bankLearningStats, topicWords, setTab, bankCo
         </div>
       </div>
     </section>
-  ), locale);
+  ));
 }

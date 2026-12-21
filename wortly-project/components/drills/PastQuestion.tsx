@@ -1,12 +1,12 @@
 // Past tense drill: Perfekt (haben/sein + participle) or Präteritum forms, with Check (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { matchesConjugation } from "@/lib/answers";
 import { Lightbulb } from "lucide-react";
 import { SessionFooter } from "@/components/session/SessionFooter";
 import { Button } from "@/components/ui/button";
 import type { PastForm } from "@/app/verb-forms";
 import type { VocabWord, ConjugationPerson } from "@/app/word-data";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type PastQuestionProps = {
   past: PastForm;
@@ -26,8 +26,8 @@ export type PastQuestionProps = {
 };
 
 export function PastQuestion({ past, question, checked, pastAuxiliary, setPastAuxiliary, pastParticiple, setPastParticiple, pastReady, check, pastRows, pastAnswers, setPastAnswers, questionHint, skip }: PastQuestionProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <>
       <span className="eyebrow">{past.kind === "perfekt" ? "Talk about the past · Perfekt" : "Past of sein / haben"}</span>
       <h1>{question.german}</h1>
@@ -108,5 +108,5 @@ export function PastQuestion({ past, question, checked, pastAuxiliary, setPastAu
         </div></SessionFooter>
       ) : null}
     </>
-  ), locale);
+  ));
 }

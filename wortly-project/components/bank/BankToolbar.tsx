@@ -1,5 +1,4 @@
 // Word bank toolbar: search, status, kind and accuracy filters, Clear, Copy list (moved verbatim from app/page.tsx).
-import { useContext } from "react";
 import { Search, X, Copy } from "lucide-react";
 import { WORD_BANK_BATCH } from "@/app/config";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
@@ -8,7 +7,7 @@ import { WordKind } from "@/app/word-data";
 import { kinds } from "@/lib/labels";
 import { AccuracyRangeFilter } from "@/components/bank/AccuracyRangeFilter";
 import { Button } from "@/components/ui/button";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 import type { useWordBankFilters } from "@/hooks/use-word-bank-filters";
 
 export type BankToolbarProps = {
@@ -18,8 +17,8 @@ export type BankToolbarProps = {
 
 export function BankToolbar({ filters, topic }: BankToolbarProps) {
   const { filtered, search, setSearch, setVisibleWordCount, bankStatus, setBankStatus, bankKind, setBankKind, bankAccuracyMin, bankAccuracyMax, setBankAccuracyMin, setBankAccuracyMax, copyFiltered } = filters;
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <div className="bank-toolbar" data-tour="bank-toolbar" data-perch-home>
       <div>
         <span className="eyebrow">{topic}</span>
@@ -110,5 +109,5 @@ export function BankToolbar({ filters, topic }: BankToolbarProps) {
         Copy list ({filtered.length})
       </Button>
     </div>
-  ), locale);
+  ));
 }
