@@ -1,6 +1,6 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (all in PR #16). Next: Phase 3.
+Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phase 3 done (PR into the refactor branch). Next: Phase 4.
 
 Owner decisions (2026-12-21, "apply recommended options"):
 
@@ -107,6 +107,8 @@ They already take props and already localise themselves, so these are moves. Sam
 Result: `page.tsx` about 3,100 lines (just `Home`).
 
 ### Phase 3: state and effects out of `Home` into hooks, 13 PRs
+
+**DONE 2026-12-21**, one PR (decision 4), two commits. Every effect body moved verbatim; `Home` has no effects left, and the hook calls keep the original effect order (checked against the Phase 2 file: load, the 13 save effects, queue, swipe nudge, keyboard and window effects, Refresh fill, stale-session cleanup, round marks, round focus, run timer, History). `page.tsx` 3,191 to about 1,900 lines; 14 hook files, all under 300 lines. Differences from the list below: `changeLocale` stayed in `Home` (it moves with the Settings menu in 4.1); `useSettings` is `useDisplaySettings` + `useFxOffClass`; the round arithmetic became a pure `lib/rounds.ts` (`sessionRounds`, unit tested); 3.11 is `use-session-queue.ts` (queue, Refresh fill, stale cleanup, History log) plus `use-session-actions.ts` (`resetSession`, `restartRefresh`, `chooseMode`, `selectTopic`); `result`, `checked`, `revealed` and the session state stay in `Home` (the load effect and several hooks share them), so `useGrading` takes them as parameters; `withExit`, `changeWordStatus`, `moveCurrentWordTo`, backup download and restore stay in `Home` for now (Phase 4/5). Bundle 8 kB larger (0.6%, 2 kB gzipped): hook parameters are named objects, and property names survive minification. Owner's iPhone checklist before the next deploy (keyboard and session-window code moved).
 
 One hook per PR, in `hooks/`. Each hook is called from `Home` **at the position where its state and effects were declared**, so effect order is unchanged (trap 2). Hooks get what they need as parameters and return what `Home` needs; no global context. Order goes from independent to central:
 

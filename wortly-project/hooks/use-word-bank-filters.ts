@@ -1,13 +1,15 @@
-// Word bank filters: search, status, kind, accuracy range and the "Load more" window (moved verbatim from app/page.tsx).
+// Word bank filters: search, status, kind, accuracy range, the "Load more" window and Copy list (moved verbatim from app/page.tsx).
 import { useDeferredValue, useMemo, useState } from "react";
 import type { VocabWord, WordKind } from "@/app/word-data";
 import type { ProgressMap, Status } from "@/app/types";
 import { WORD_BANK_BATCH } from "@/app/config";
 import { clean } from "@/lib/answers";
 import { answerAccuracy, state } from "@/lib/progress";
-import { label } from "@/lib/words";
+import { toast } from "sonner";
+import { label, pluralText, hasConjugation, conjugationText } from "@/lib/words";
+import { localizeText } from "@/lib/localize";
 
-export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMap) {
+export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMap, locale: "en" | "uk") {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [visibleWordCount, setVisibleWordCount] = useState(WORD_BANK_BATCH);
@@ -38,8 +40,19 @@ export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMa
     () => filtered.slice(0, visibleWordCount),
     [filtered, visibleWordCount],
   );
+  const copyFiltered = async () => {
+    const text = filtered
+      .map(
+        (w, i) =>
+          `${i + 1}. ${label(w)} — ${w.meaning}${w.kind === "noun" ? ` · plural: ${pluralText(w)}` : hasConjugation(w) ? ` · forms: ${conjugationText(w)}` : ""}`,
+      )
+      .join("\n");
+    if (!text) return toast.error(localizeText("No words match these filters", locale));
+    await navigator.clipboard.writeText(text);
+    toast.success(localizeText(`${filtered.length} words copied`, locale));
+  };
   return {
     search, setSearch, visibleWordCount, setVisibleWordCount, bankStatus, setBankStatus, bankKind, setBankKind,
-    bankAccuracyMin, setBankAccuracyMin, bankAccuracyMax, setBankAccuracyMax, filtered, displayedWords,
+    bankAccuracyMin, setBankAccuracyMin, bankAccuracyMax, setBankAccuracyMax, filtered, displayedWords, copyFiltered,
   };
 }

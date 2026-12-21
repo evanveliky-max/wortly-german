@@ -1,8 +1,7 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, useCallback, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Camera, Clock3, GraduationCap, Check, ChevronDown, Copy, Download, Eye, Lightbulb, Languages, MoreHorizontal, Plus, RefreshCw, Search, Sparkles, Settings, Play, Upload, X } from "lucide-react";
-import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -38,7 +37,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
-import { Article, CONJUGATION_PERSONS, ConjugationPerson, GOETHE_WORDS, TOPICS, VocabWord, WordKind } from "./word-data";
+import { Article, CONJUGATION_PERSONS, GOETHE_WORDS, TOPICS, VocabWord, WordKind } from "./word-data";
 import { SEPARABLE_PROMPTS } from "./separable-prompts";
 import {
   matchesConjugation,
@@ -46,25 +45,24 @@ import {
   matchesMeaning,
   matchesPlural,
 } from "@/lib/answers";
-import { browserLocale } from "@/lib/locale";
 import { DATA_KEYS, isBackupPayload, createBackupPayload } from "@/lib/backup";
-import { readTutorialState, tutorialEntry, writeTutorialState, type TourStep } from "@/lib/tutorial";
+import { writeTutorialState } from "@/lib/tutorial";
 import { IntroScreen, TourOverlay } from "@/components/tutorial/Tutorial";
 import { Perch } from "@/components/perch/Perch";
 import { PictureContext, WordPicture } from "@/components/word-picture";
-import { isPictureKey, isPictureValue, photoToDataUrl, pictureFileProblem, pictureKey, readPictures } from "@/lib/picture";
-import { nextSessionOrder, seedCount } from "@/lib/session-order";
-import { Drill, Mode, Status, ProgressItem, ProgressMap, SavedView, SessionScore, SessionHistoryEntry, WordEdits } from "@/app/types";
-import { EMPTY_SESSION_SCORE, PERCH_ENABLED, ROUND_SIZE, WORD_PICTURES_ENABLED, SWIPE_COMMIT_PX, TEXT_MODES, WORD_BANK_BATCH } from "@/app/config";
+import { isPictureKey, isPictureValue } from "@/lib/picture";
+import { seedCount } from "@/lib/session-order";
+import { Drill, Mode, Status, ProgressItem, ProgressMap, SessionScore, SessionHistoryEntry, WordEdits } from "@/app/types";
+import { EMPTY_SESSION_SCORE, PERCH_ENABLED, WORD_PICTURES_ENABLED, TEXT_MODES, WORD_BANK_BATCH } from "@/app/config";
 import { sessionProgressLabel, kinds, stateLabel } from "@/lib/labels";
-import { label, hasPlural, pluralText, hasConjugation, conjugationText, germanAnswerText, defaultHint, isDefaultHint } from "@/lib/words";
-import { required, state, answerMistakes, answerCorrect, answerAccuracySum, answerAccuracyCount } from "@/lib/progress";
-import { parseStored, persistWithBackup, restoreProgress, restoreCustom, restoreRefreshSnapshots, restoreSortSnapshots, restorePracticeSnapshots, restoreSortQueues, restorePracticeQueues, restoreSessionScores, restoreSessionHistory } from "@/lib/storage";
-import { hash, seededHash, practiceSessionKey, orderSessionKey, scoreSessionKey, renewOrderSeed, orderSeedFor } from "@/lib/session-keys";
+import { label, hasConjugation, germanAnswerText, defaultHint } from "@/lib/words";
+import { required, state, answerAccuracySum, answerAccuracyCount } from "@/lib/progress";
+import { restorePracticeSnapshots, restorePracticeQueues, restoreSessionScores } from "@/lib/storage";
+import { hash, seededHash, practiceSessionKey, orderSessionKey, scoreSessionKey, orderSeedFor } from "@/lib/session-keys";
 import { memoryTip } from "@/lib/tips";
 import { meaningAnswer, ukMeaningAnswer, meaningAnswerText } from "@/lib/meanings";
 import { LocaleContext, localizeText, localizeNode } from "@/lib/localize";
-import { playWord, playPlural } from "@/lib/speech";
+import { playWord } from "@/lib/speech";
 import { WordTitle } from "@/components/word/WordTitle";
 import { SortWordBody } from "@/components/word/SortWordBody";
 import { ArticlePicker } from "@/components/word/ArticlePicker";
@@ -81,6 +79,16 @@ import { useSessionWindow } from "@/hooks/use-session-window";
 import { useDisplaySettings, useFxOffClass } from "@/hooks/use-settings";
 import { useMascotState, useMascotReset, useCharRun } from "@/hooks/use-mascot";
 import { useWordBankFilters } from "@/hooks/use-word-bank-filters";
+import { useLoadSavedData, usePersistData } from "@/hooks/use-stored-data";
+import { useSessionQueue, useRefreshQueueFill, useStaleSessionCleanup, useSessionHistoryLog } from "@/hooks/use-session-queue";
+import { useSessionActions } from "@/hooks/use-session-actions";
+import { useTutorialState, useTourActions } from "@/hooks/use-tutorial-flow";
+import { useGrading } from "@/hooks/use-grading";
+import { useAnswerForm } from "@/hooks/use-answer-form";
+import { sessionRounds } from "@/lib/rounds";
+import { useRoundMarks, useSortCounts } from "@/hooks/use-rounds";
+import { useSwipeDemo, useSwipeDeck } from "@/hooks/use-swipe-deck";
+import { useWordEditor } from "@/hooks/use-word-editor";
 
 export default function Home() {
   const [locale, setLocale] = useState<"en" | "uk">("en");
@@ -91,7 +99,6 @@ export default function Home() {
   const [hints, setHints] = useState<Record<string, string>>({});
   const hintsRef = useRef(hints);
   hintsRef.current = hints;
-  const [newHint, setNewHint] = useState("");
   const [sessionOpen, setSessionOpen] = useState(false);
   // Sort new words rounds: the sorted count at which the last round break was dismissed
   // (or the session was opened), so the break shows once per round.
@@ -102,8 +109,7 @@ export default function Home() {
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
   // First-run intro and guided tour (components/tutorial, lib/tutorial.ts). Never shown over an open session.
-  const [tutorial, setTutorial] = useState<"intro" | "tour" | null>(null);
-  const tourReturn = useRef<{ tab: string; mode: Mode } | null>(null);
+  const { tutorial, setTutorial, tourReturn } = useTutorialState();
   const [tab, setTab] = useState("practice");
   const [topic, setTopic] = useState<string>("All words");
   const [categoryOpen, setCategoryOpen] = useState(false);
@@ -115,20 +121,8 @@ export default function Home() {
   const [sessionHistory, setSessionHistory] = useState<SessionHistoryEntry[]>([]);
   const [historyEvent, setHistoryEvent] = useState(0);
   const lastHistoryEvent = useRef(0);
-  const [meaning, setMeaning] = useState("");
-  const [recall, setRecall] = useState("");
-  const [article, setArticle] = useState<Article | "">("");
-  const [shakeId, setShakeId] = useState(0);
-  const [shaking, setShaking] = useState(false);
-  const [plural, setPlural] = useState("");
-  const [conjugationAnswers, setConjugationAnswers] = useState<
-    Partial<Record<ConjugationPerson, string>>
-  >({});
-  const [pastAuxiliary, setPastAuxiliary] = useState<"haben" | "sein" | "">("");
-  const [pastParticiple, setPastParticiple] = useState("");
-  const [pastAnswers, setPastAnswers] = useState<Partial<Record<ConjugationPerson, string>>>({});
-  const [separableVerb, setSeparableVerb] = useState("");
-  const [separablePrefix, setSeparablePrefix] = useState("");
+  const answerForm = useAnswerForm();
+  const { meaning, setMeaning, recall, setRecall, article, setArticle, shakeId, setShakeId, shaking, setShaking, plural, setPlural, conjugationAnswers, setConjugationAnswers, pastAuxiliary, setPastAuxiliary, pastParticiple, setPastParticiple, pastAnswers, setPastAnswers, separableVerb, setSeparableVerb, separablePrefix, setSeparablePrefix, clearAnswers } = answerForm;
   const [revealed, setRevealed] = useState(false);
   const [checked, setChecked] = useState(false);
   const [result, setResult] = useState<{
@@ -139,206 +133,12 @@ export default function Home() {
   const [refreshTotal, setRefreshTotal] = useState(0);
   const [refreshRound, setRefreshRound] = useState(0);
   const [orderSeed, setOrderSeed] = useState("wortly-initial-order");
-  const [dialog, setDialog] = useState(false);
   const backupInputRef = useRef<HTMLInputElement>(null);
-  const [editing, setEditing] = useState<VocabWord | null>(null);
-  const [newKind, setNewKind] = useState<WordKind>("noun");
-  const [newGerman, setNewGerman] = useState("");
-  const [newMeaning, setNewMeaning] = useState("");
-  const [newArticle, setNewArticle] = useState<Article>("der");
-  const [newPlural, setNewPlural] = useState("");
-  const [editPastParticiple, setEditPastParticiple] = useState("");
-  const [editPastAuxiliary, setEditPastAuxiliary] = useState<"haben" | "sein">("haben");
-  const [newTip, setNewTip] = useState("");
-  const [editStatus, setEditStatus] = useState<Status>("new");
   // Own photos by word id; photoDraft: the dialog's unsaved choice (undefined = unchanged, null = remove).
   const [pictures, setPictures] = useState<Record<string, string>>({});
-  const [photoDraft, setPhotoDraft] = useState<string | null | undefined>(undefined);
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    const detected = browserLocale();
-    setLocale(detected);
-    document.documentElement.lang = detected;
-    queueMicrotask(() => {
-      try {
-        setProgress(restoreProgress());
-        setCustom(restoreCustom());
-        setPictures(readPictures(localStorage));
-        setWordEdits(
-          parseStored<WordEdits>(
-            localStorage.getItem("wortly-word-edits-v1"),
-            {},
-          ),
-        );
-        setTips(
-          parseStored<Record<string, string>>(
-            localStorage.getItem("wortly-tips-v2"),
-            {},
-          ),
-        );
-        setHints(
-          parseStored<Record<string, string>>(
-            localStorage.getItem("wortly-hints-v1"),
-            {},
-          ),
-        );
-        const saved = parseStored<Partial<SavedView>>(
-          localStorage.getItem("wortly-view-v1"),
-          {},
-        );
-        const savedTopic = TOPICS.includes(saved.topic as (typeof TOPICS)[number])
-          ? saved.topic!
-          : "All words";
-        const savedMode = (
-          ["learn", "meaning", "recall", "forms", "conjugation", "conjugation_irregular", "past", "separable", "smart", "refresh"] as Mode[]
-        ).includes(saved.mode as Mode)
-          ? saved.mode!
-          : "learn";
-        const savedFocus = (
-          ["new", "learning", "needs", "known"] as (Status | "priority")[]
-        ).includes(saved.focus as Status | "priority")
-          ? saved.focus!
-          : "learning";
-        if (saved.tab === "practice" || saved.tab === "bank" || saved.tab === "history")
-          setTab(saved.tab);
-        setTopic(savedTopic);
-        setMode(savedMode);
-        if (savedMode === "learn") {
-          setSessionIds(restoreSortQueues()[savedTopic] ?? null);
-          setSessionDone(restoreSortSnapshots()[savedTopic] || []);
-        } else if (savedMode !== "refresh") {
-          const savedSessionKey = practiceSessionKey(
-            savedMode,
-            savedTopic,
-            savedFocus,
-          );
-          setSessionIds(restorePracticeQueues()[savedSessionKey] ?? null);
-          setSessionDone(
-            restorePracticeSnapshots()[savedSessionKey] || [],
-          );
-        } else {
-          setSessionIds(null);
-          setSessionDone([]);
-        }
-        setFocus(savedFocus);
-        const savedRefresh =
-          savedMode === "refresh"
-            ? restoreRefreshSnapshots()[savedTopic]
-            : undefined;
-        if (savedMode === "refresh") {
-          const snapshot = savedRefresh;
-          if (snapshot) {
-            setRefreshIds(snapshot.ids);
-            setRefreshTotal(snapshot.total);
-            setRefreshRound(snapshot.round ?? 0);
-          }
-        }
-        setSessionScore(
-          restoreSessionScores()[
-            scoreSessionKey(
-              savedMode,
-              savedTopic,
-              savedFocus,
-              savedRefresh?.round ?? 0,
-            )
-          ] || EMPTY_SESSION_SCORE,
-        );
-        setSessionHistory(restoreSessionHistory());
-        setOrderSeed(
-          orderSeedFor(
-            orderSessionKey(
-              savedMode,
-              savedTopic,
-              savedFocus,
-              savedRefresh?.round ?? 0,
-            ),
-          ),
-        );
-        setReady(true);
-        if (tutorialEntry(readTutorialState(localStorage)) === "intro") setTutorial("intro");
-      } catch {
-        toast.error(localizeText("Saved data could not be loaded safely. Nothing was overwritten.", locale));
-      }
-    });
-  }, []);
-  useEffect(() => {
-    if (ready) persistWithBackup("wortly-progress-v4", progress);
-  }, [progress, ready]);
-  useEffect(() => {
-    if (ready) persistWithBackup("wortly-custom-v3", custom);
-  }, [custom, ready]);
-  useEffect(() => {
-    if (ready) persistWithBackup("wortly-word-edits-v1", wordEdits);
-  }, [wordEdits, ready]);
-  useEffect(() => {
-    if (ready) localStorage.setItem("wortly-tips-v2", JSON.stringify(tips));
-  }, [tips, ready]);
-  useEffect(() => {
-    if (ready) localStorage.setItem("wortly-hints-v1", JSON.stringify(hints));
-  }, [hints, ready]);
-  useEffect(() => {
-    if (ready)
-      localStorage.setItem(
-        "wortly-view-v1",
-        JSON.stringify({ tab, topic, mode, focus } satisfies SavedView),
-      );
-  }, [tab, topic, mode, focus, ready]);
-  useEffect(() => {
-    if (!ready) return;
-    const scores = restoreSessionScores();
-    scores[scoreSessionKey(mode, topic, focus, refreshRound)] = sessionScore;
-    localStorage.setItem("wortly-session-scores-v1", JSON.stringify(scores));
-  }, [ready, mode, topic, focus, refreshRound, sessionScore]);
-  useEffect(() => {
-    if (ready)
-      persistWithBackup("wortly-session-history-v1", sessionHistory);
-  }, [ready, sessionHistory]);
-  useEffect(() => {
-    if (!ready || mode !== "refresh" || refreshIds === null) return;
-    const snapshots = restoreRefreshSnapshots();
-    snapshots[topic] = {
-      ids: refreshIds,
-      total: refreshTotal,
-      round: refreshRound,
-    };
-    localStorage.setItem(
-      "wortly-refresh-sessions-v1",
-      JSON.stringify(snapshots),
-    );
-  }, [ready, mode, topic, refreshIds, refreshTotal, refreshRound]);
-  useEffect(() => {
-    if (!ready || mode !== "learn") return;
-    const snapshots = restoreSortSnapshots();
-    snapshots[topic] = sessionDone;
-    localStorage.setItem("wortly-sort-sessions-v1", JSON.stringify(snapshots));
-  }, [ready, mode, topic, sessionDone]);
-  useEffect(() => {
-    if (!ready || mode !== "learn" || sessionIds === null) return;
-    const queues = restoreSortQueues();
-    queues[topic] = sessionIds;
-    localStorage.setItem("wortly-sort-queues-v1", JSON.stringify(queues));
-  }, [ready, mode, topic, sessionIds]);
-  useEffect(() => {
-    if (!ready || mode === "learn" || mode === "refresh") return;
-    const snapshots = restorePracticeSnapshots();
-    snapshots[practiceSessionKey(mode, topic, focus)] = sessionDone;
-    localStorage.setItem(
-      "wortly-practice-sessions-v1",
-      JSON.stringify(snapshots),
-    );
-  }, [ready, mode, topic, focus, sessionDone]);
-  useEffect(() => {
-    if (
-      !ready ||
-      mode === "learn" ||
-      mode === "refresh" ||
-      sessionIds === null
-    )
-      return;
-    const queues = restorePracticeQueues();
-    queues[practiceSessionKey(mode, topic, focus)] = sessionIds;
-    localStorage.setItem("wortly-practice-queues-v1", JSON.stringify(queues));
-  }, [ready, mode, topic, focus, sessionIds]);
+  const { dialog, setDialog, editing, setEditing, newKind, setNewKind, newGerman, setNewGerman, newMeaning, setNewMeaning, newArticle, setNewArticle, newPlural, setNewPlural, editPastParticiple, setEditPastParticiple, editPastAuxiliary, setEditPastAuxiliary, newTip, setNewTip, editStatus, setEditStatus, newHint, setNewHint, photoDraft, setPhotoDraft, photoInputRef, openEdit, save, choosePhoto } = useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHints, setProgress, setCustom, setPictures });
+  useLoadSavedData({ setLocale, setProgress, setCustom, setPictures, setWordEdits, setTips, setHints, setTab, setTopic, setMode, setSessionIds, setSessionDone, setFocus, setRefreshIds, setRefreshTotal, setRefreshRound, setSessionScore, setSessionHistory, setOrderSeed, setReady, setTutorial }, locale);
+  usePersistData({ ready, progress, custom, wordEdits, tips, hints, tab, topic, mode, focus, refreshRound, sessionScore, sessionHistory, refreshIds, refreshTotal, sessionDone, sessionIds });
   const words = useMemo(
     () =>
       [...custom, ...GOETHE_WORDS].map((word) => {
@@ -417,8 +217,8 @@ export default function Home() {
   }, [topicWords, progress, bankCounts.new]);
   const {
     search, setSearch, visibleWordCount, setVisibleWordCount, bankStatus, setBankStatus, bankKind, setBankKind,
-    bankAccuracyMin, setBankAccuracyMin, bankAccuracyMax, setBankAccuracyMax, filtered, displayedWords,
-  } = useWordBankFilters(topicWords, progress);
+    bankAccuracyMin, setBankAccuracyMin, bankAccuracyMax, setBankAccuracyMax, filtered, displayedWords, copyFiltered,
+  } = useWordBankFilters(topicWords, progress, locale);
   const eligiblePool = useMemo(() => {
     let p = topicWords.filter((w) =>
       mode === "learn"
@@ -448,45 +248,7 @@ export default function Home() {
       );
     });
   }, [topicWords, mode, focus, progress, orderSeed]);
-  useEffect(() => {
-    const shouldRestoreEmptySession =
-      sessionIds !== null &&
-      sessionIds.length === 0 &&
-      eligiblePool.length > 0;
-    if (
-      !ready ||
-      mode === "refresh" ||
-      (sessionIds !== null && !shouldRestoreEmptySession)
-    )
-      return;
-    const ids = eligiblePool.map((word) => word.id);
-    const eligibleIds = new Set(ids);
-    queueMicrotask(() => {
-      setSessionIds((current) =>
-        current === null || (current.length === 0 && ids.length > 0)
-          ? ids
-          : current,
-      );
-      setSessionDone((done) =>
-        shouldRestoreEmptySession
-          ? []
-          : done.filter((id) => eligibleIds.has(id)),
-      );
-    });
-  }, [ready, mode, sessionIds, eligiblePool, orderSeed]);
-  const pool = useMemo(() => {
-    if (mode === "refresh" || sessionIds === null) return eligiblePool;
-    const byId = new Map(words.map((word) => [word.id, word]));
-    return sessionIds.flatMap((id) => byId.get(id) || []);
-  }, [mode, sessionIds, eligiblePool, words]);
-  const queue = useMemo(() => {
-    if (mode === "refresh" && refreshIds) {
-      const byId = new Map(pool.map((word) => [word.id, word]));
-      return refreshIds.flatMap((id) => byId.get(id) || []);
-    }
-    const completed = new Set(sessionDone);
-    return pool.filter((word) => !completed.has(word.id));
-  }, [mode, refreshIds, pool, sessionDone]);
+  const { pool, queue } = useSessionQueue({ ready, mode, sessionIds, eligiblePool, orderSeed, words, refreshIds, sessionDone, setSessionIds, setSessionDone });
   const focusedQueue = queue;
   const question = focusedQueue[0];
   const questionToken = question?.id;
@@ -534,13 +296,7 @@ export default function Home() {
   const questionTip = question ? memoryTip(question, tips) : "";
   const nextQuestion = focusedQueue[1];
   const afterNextQuestion = focusedQueue[2];
-  // When a Sort new words session opens, its top card nudges right and left once: a swipe hint.
-  const [swipeDemoFor, setSwipeDemoFor] = useState<string | null>(null);
-  useEffect(() => {
-    setSwipeDemoFor(sessionOpen && mode === "learn" ? questionToken ?? null : null);
-    // Only on opening; questionToken is read at that moment on purpose.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionOpen, mode]);
+  const { swipeDemoFor, setSwipeDemoFor } = useSwipeDemo({ sessionOpen, mode, questionToken });
   const questionHint = question
     ? (hints[question.id] || "").trim() || (resolved === "recall" ? defaultHint(question.id, locale) : "")
     : "";
@@ -561,369 +317,19 @@ export default function Home() {
   useFocusQuestionField(sessionOpen, question, resolved, proxyRef);
   useBlurOnClose(sessionOpen, proxyRef);
   const reset = () => {
-    setMeaning("");
-    setRecall("");
-    setArticle("");
-    setPlural("");
-    setConjugationAnswers({});
-    setPastAuxiliary("");
-    setPastParticiple("");
-    setPastAnswers({});
-    setSeparableVerb("");
-    setSeparablePrefix("");
+    clearAnswers();
     setRevealed(false);
     setChecked(false);
     setResult(null);
   };
-  const resetSession = () => {
-    // Refresh known uses the round to rotate the exercise type per word.
-    // Resetting the session must advance it too, not only reshuffle the words.
-    const nextRound = mode === "refresh" ? refreshRound + 1 : refreshRound;
-    // The seed counts restarts of this list; Smart mix rotates each word's exercise type with it.
-    const nextSeed = renewOrderSeed(
-      orderSessionKey(mode, topic, focus, nextRound),
-      seedCount(orderSeed) + 1,
-    );
-    const shuffled = [...eligiblePool]
-      .sort(
-        (a, b) =>
-          seededHash(nextSeed, a.id) - seededHash(nextSeed, b.id) ||
-          hash(a.id) - hash(b.id),
-      )
-      .map((word) => word.id);
-    // Never repeat the previous order: its first round goes last, no word keeps its place.
-    const previousIds = mode === "refresh" ? refreshIds : sessionIds;
-    const ids = nextSessionOrder(shuffled, previousIds, ROUND_SIZE);
-    setOrderSeed(nextSeed);
-    if (mode === "refresh") {
-      setRefreshRound(nextRound);
-      setRefreshIds(ids);
-      setRefreshTotal(ids.length);
-    } else {
-      setSessionIds(ids);
-    }
-    setSessionDone([]);
-    setSessionScore(EMPTY_SESSION_SCORE);
-    setRoundAck(0);
-    reset();
-  };
-  const restartRefresh = () => {
-    const nextRound = refreshRound + 1;
-    const nextSeed = orderSeedFor(
-      orderSessionKey("refresh", topic, focus, nextRound),
-      true,
-    );
-    const ids = [...pool]
-      .sort(
-        (a, b) =>
-          seededHash(nextSeed, a.id) - seededHash(nextSeed, b.id) ||
-          hash(a.id) - hash(b.id),
-      )
-      .map((word) => word.id);
-    setOrderSeed(nextSeed);
-    setRefreshRound(nextRound);
-    setRefreshIds(ids);
-    setRefreshTotal(ids.length);
-    setSessionDone([]);
-    setSessionScore(EMPTY_SESSION_SCORE);
-    reset();
-  };
-  const chooseMode = (m: Mode) => {
-    const snapshot = m === "refresh" ? restoreRefreshSnapshots()[topic] : null;
-    const nextRound = snapshot?.round ?? 0;
-    const nextSessionKey =
-      m === "learn" || m === "refresh"
-        ? null
-        : practiceSessionKey(m, topic, focus);
-    setMode(m);
-    setSessionIds(
-      m === "learn"
-        ? restoreSortQueues()[topic] ?? null
-        : m === "refresh"
-          ? null
-          : restorePracticeQueues()[nextSessionKey!] ?? null,
-    );
-    setSessionDone(
-      m === "learn"
-        ? restoreSortSnapshots()[topic] || []
-        : m === "refresh"
-          ? []
-          : restorePracticeSnapshots()[nextSessionKey!] || [],
-    );
-    setSessionScore(
-      restoreSessionScores()[scoreSessionKey(m, topic, focus, nextRound)] ||
-        EMPTY_SESSION_SCORE,
-    );
-    setRefreshIds(snapshot?.ids ?? null);
-    setRefreshTotal(snapshot?.total ?? 0);
-    setRefreshRound(nextRound);
-    setOrderSeed(
-      orderSeedFor(orderSessionKey(m, topic, focus, nextRound)),
-    );
-    reset();
-  };
-  useEffect(() => {
-    if (ready && mode === "refresh" && refreshIds === null)
-      queueMicrotask(() => {
-        const ids = pool.map((w) => w.id);
-        setRefreshIds(ids);
-        setRefreshTotal(ids.length);
-      });
-  }, [ready, mode, refreshIds, pool]);
-  // When any word's status changes, saved sessions with nothing answered yet
-  // are dropped, so they are built again from the current list.
-  const statusSignature = useMemo(
-    () => words.map((w) => `${w.id}:${state(w, progress[w.id])}`).join("|"),
-    [words, progress],
+  const { resetSession, restartRefresh, chooseMode, selectTopic } = useSessionActions({ mode, topic, focus, refreshRound, orderSeed, eligiblePool, pool, refreshIds, sessionIds, setOrderSeed, setRefreshRound, setRefreshIds, setRefreshTotal, setSessionIds, setSessionDone, setSessionScore, setRoundAck, setMode, setTopic, setCategoryOpen, setVisibleWordCount, reset });
+  useRefreshQueueFill({ ready, mode, refreshIds, pool, setRefreshIds, setRefreshTotal });
+  useStaleSessionCleanup({ ready, words, progress, mode, topic, focus, sessionOpen, refreshIds, refreshTotal, sessionIds, sessionDone, setRefreshIds, setSessionIds });
+  const { check, advanceNow, addLearningNow, skipNow } = useGrading(
+    { question, questionToken, questionStatus, resolved, isNoun, conjugationRows, past, pastRows, separablePrompt },
+    answerForm,
+    { locale, mode, progress, setProgress, checked, setChecked, result, setResult, setSessionScore, setHistoryEvent, setRefreshIds, setSessionDone, streak, setStreak, setStreakBroke, setCheer, reset },
   );
-  const statusSignatureRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (!ready) return;
-    const previous = statusSignatureRef.current;
-    statusSignatureRef.current = statusSignature;
-    if (previous === null || previous === statusSignature) return;
-    const currentKey =
-      mode === "learn"
-        ? topic
-        : mode === "refresh"
-          ? null
-          : practiceSessionKey(mode, topic, focus);
-    const sortQueues = restoreSortQueues();
-    const sortDone = restoreSortSnapshots();
-    for (const key of Object.keys(sortQueues))
-      if (!(mode === "learn" && key === currentKey) && !sortDone[key]?.length)
-        delete sortQueues[key];
-    localStorage.setItem("wortly-sort-queues-v1", JSON.stringify(sortQueues));
-    const practiceQueues = restorePracticeQueues();
-    const practiceDone = restorePracticeSnapshots();
-    for (const key of Object.keys(practiceQueues))
-      if (
-        !(mode !== "learn" && mode !== "refresh" && key === currentKey) &&
-        !practiceDone[key]?.length
-      )
-        delete practiceQueues[key];
-    localStorage.setItem(
-      "wortly-practice-queues-v1",
-      JSON.stringify(practiceQueues),
-    );
-    const refreshSnapshots = restoreRefreshSnapshots();
-    for (const [key, snapshot] of Object.entries(refreshSnapshots))
-      if (
-        !(mode === "refresh" && key === topic) &&
-        snapshot.ids.length >= snapshot.total
-      )
-        delete refreshSnapshots[key];
-    localStorage.setItem(
-      "wortly-refresh-sessions-v1",
-      JSON.stringify(refreshSnapshots),
-    );
-    // The open list: reset only if it is not on screen and nothing was answered.
-    if (sessionOpen) return;
-    if (mode === "refresh") {
-      if (refreshIds !== null && refreshIds.length >= refreshTotal) {
-        const snapshots = restoreRefreshSnapshots();
-        delete snapshots[topic];
-        localStorage.setItem(
-          "wortly-refresh-sessions-v1",
-          JSON.stringify(snapshots),
-        );
-        setRefreshIds(null);
-      }
-    } else if (sessionIds !== null && sessionDone.length === 0) {
-      const queues = mode === "learn" ? restoreSortQueues() : restorePracticeQueues();
-      delete queues[currentKey!];
-      localStorage.setItem(
-        mode === "learn" ? "wortly-sort-queues-v1" : "wortly-practice-queues-v1",
-        JSON.stringify(queues),
-      );
-      setSessionIds(null);
-    }
-    // Only a status change should trigger this; the rest is read as it is now.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, statusSignature]);
-  const stage =(earned: number, possible: number) => {
-    if (!question || checked) return;
-    const old = progress[question.id] || { seen: 0, earned: 0, possible: 0 };
-    const perfect = earned === possible;
-    const nextProgress: ProgressMap = {
-      ...progress,
-      [question.id]: {
-        ...old,
-        seen: old.seen + 1,
-        earned: old.earned + earned,
-        possible: old.possible + possible,
-        accuracySum: answerAccuracySum(old) + earned / possible,
-        accuracyCount: answerAccuracyCount(old) + 1,
-        statsVersion: 2,
-        correct: answerCorrect(old) + (perfect ? 1 : 0),
-        mistakes: answerMistakes(old) + (perfect ? 0 : 1),
-        status: old.status ?? questionStatus,
-        known: (old.status ?? questionStatus) === "known",
-      },
-    };
-    setProgress(nextProgress);
-    setSessionScore((score) => ({
-      attempts: score.attempts + 1,
-      correct: score.correct + (perfect ? 1 : 0),
-      withErrors: score.withErrors + (perfect ? 0 : 1),
-      accuracySum: score.accuracySum + earned / possible,
-    }));
-    setHistoryEvent((event) => event + 1);
-    setStreak((s) => (perfect ? s + 1 : 0));
-    setStreakBroke(!perfect && streak >= 2);
-    if (perfect) setCheer((c) => c + 1);
-    setResult({ earned, possible });
-    setChecked(true);
-    if (resolved === "forms" && hasPlural(question)) playPlural(question);
-    else playWord(question);
-    requestAnimationFrame(() => {
-      const body = document.querySelector<HTMLElement>(".session-window .practice-card");
-      if (body) {
-        if (body.scrollHeight > body.clientHeight) {
-          // Show the result card from its top; if card and buttons do not fit, keep the buttons (Next) in view.
-          const res = body.querySelector<HTMLElement>("[data-result]");
-          const actions = body.querySelector<HTMLElement>(".result-actions");
-          const offset = (el: HTMLElement, edge: "top" | "bottom") =>
-            el.getBoundingClientRect()[edge] - body.getBoundingClientRect().top + body.scrollTop;
-          let top = res ? offset(res, "top") - 6 : body.scrollHeight;
-          if (res && actions && offset(actions, "bottom") + 8 - top > body.clientHeight)
-            top = offset(actions, "bottom") + 8 - body.clientHeight;
-          body.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-        }
-        return;
-      }
-      document
-        .querySelector("[data-result]")
-        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-  };
-  const check = () => {
-    if (!question) return;
-    // An article is required before checking: shake the picker instead.
-    const needsArticle = (resolved === "recall" && isNoun) || resolved === "forms";
-    if (needsArticle && !article) {
-      setShakeId((n) => n + 1);
-      setShaking(true);
-      window.setTimeout(() => setShaking(false), 450);
-      return;
-    }
-    if (resolved === "meaning")
-      stage(matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : "") ? 1 : 0, 1);
-    else if (resolved === "recall")
-      stage(
-        (matchesGerman(recall, question) ? 1 : 0) +
-          (isNoun && article === question.article ? 1 : 0),
-        isNoun ? 2 : 1,
-      );
-    else if (resolved === "forms")
-      stage(
-        (article === question.article ? 1 : 0) +
-          (matchesPlural(plural, question) ? 1 : 0),
-        2,
-      );
-    else if (resolved === "conjugation")
-      stage(
-        conjugationRows.filter(([person, expected]) =>
-          matchesConjugation(conjugationAnswers[person] || "", expected),
-        ).length,
-        conjugationRows.length,
-      );
-    else if (resolved === "past" && past?.kind === "perfekt")
-      stage(
-        (pastAuxiliary === past.auxiliary ? 1 : 0) +
-        (matchesConjugation(pastParticiple, past.participle) ? 1 : 0),
-        2,
-      );
-    else if (resolved === "past" && past?.kind === "preterite")
-      stage(pastRows.filter(([person, expected]) => matchesConjugation(pastAnswers[person] || "", expected)).length, 6);
-    else if (resolved === "separable" && separablePrompt)
-      stage(
-        (matchesConjugation(separableVerb, separablePrompt.verb) ? 1 : 0) +
-          (matchesConjugation(separablePrefix, separablePrompt.prefix) ? 1 : 0),
-        2,
-      );
-  };
-  const advanceNow = (
-    keepKnown = false,
-    markKnown = false,
-    moveToPractice = false,
-  ) => {
-    if (!question || !result) return;
-    const drill = resolved as Drill;
-    const perfect = result.earned === result.possible;
-    setProgress((p) => {
-      const old = p[question.id] || { seen: 0, earned: 0, possible: 0 };
-      const nextStatus: Status = markKnown
-        ? "known"
-          : moveToPractice
-            ? "needs"
-            : keepKnown
-              ? "known"
-              : old.status ?? questionStatus;
-      return {
-        ...p,
-        [question.id]: {
-          ...old,
-          status: nextStatus,
-          known: nextStatus === "known",
-          lastPerfect: perfect,
-          passed: { ...old.passed, [drill]: perfect },
-        },
-      };
-    });
-    if (questionStatus === "known" && moveToPractice)
-      toast.info(localizeText(`${label(question)} moved from Known to practice`, locale));
-    if (mode === "refresh")
-      setRefreshIds((ids) => ids?.filter((id) => id !== question.id) || []);
-    else
-      setSessionDone((ids) =>
-        ids.includes(questionToken!) ? ids : [...ids, questionToken!],
-      );
-    setHistoryEvent((event) => event + 1);
-    reset();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-  const addLearningNow = () => {
-    if (!question) return;
-    setProgress((p) => ({
-      ...p,
-      [question.id]: {
-        ...(p[question.id] || { seen: 0, earned: 0, possible: 0 }),
-        statsVersion: 2,
-        status: "learning",
-        known: false,
-      },
-    }));
-    setSessionDone((ids) => [...ids, question.id]);
-    setHistoryEvent((event) => event + 1);
-    reset();
-  };
-  const skipNow = () => {
-    if (question && result) {
-      const drill = resolved as Drill;
-      setProgress((p) => {
-        const old = p[question.id] || { seen: 0, earned: 0, possible: 0 };
-        const perfect = result.earned === result.possible;
-        return {
-          ...p,
-          [question.id]: {
-            ...old,
-            status: old.status ?? questionStatus,
-            known: (old.status ?? questionStatus) === "known",
-            passed: { ...old.passed, [drill]: perfect },
-          },
-        };
-      });
-    }
-    if (question && mode === "refresh")
-      setRefreshIds((ids) => ids?.filter((id) => id !== question.id) || []);
-    else if (question)
-      setSessionDone((ids) =>
-        ids.includes(questionToken!) ? ids : [...ids, questionToken!],
-      );
-    if (question) setHistoryEvent((event) => event + 1);
-    reset();
-  };
   // Old card slides away before the next one comes in.
   const withExit =
     <A extends unknown[]>(fn: (...a: A) => void) =>
@@ -946,113 +352,7 @@ export default function Home() {
     };
   const advance = withExit(advanceNow);
   const skip = withExit(skipNow);
-  // Sort new words: a deck of cards. Drag the top card right to add the word to learning,
-  // left to skip it; the buttons fly the card the same way. The next card waits underneath
-  // and grows into place as the top one moves (CSS var --p on .sort-deck, 0..1).
-  // Vertical drags are left to the card's own scrolling.
-  const swipeRef = useRef<{
-    id: number; x: number; y: number; active: boolean; lastX: number; lastT: number; vx: number;
-  } | null>(null);
-  const deckOf = (card: HTMLElement) => card.closest<HTMLElement>(".sort-deck");
-  const setSwipeOffset = (card: HTMLElement, dx: number) => {
-    card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
-    const strength = Math.min(1, Math.abs(dx) / SWIPE_COMMIT_PX);
-    card.style.setProperty("--swipe-add", String(dx > 0 ? strength : 0));
-    card.style.setProperty("--swipe-skip", String(dx < 0 ? strength : 0));
-    deckOf(card)?.style.setProperty("--p", String(strength));
-  };
-  const resetSwipe = (card: HTMLElement) => {
-    const deck = deckOf(card);
-    deck?.classList.remove("dragging");
-    card.style.transition = "transform .25s cubic-bezier(.2,.9,.3,1.2)";
-    card.style.transform = "";
-    card.style.setProperty("--swipe-add", "0");
-    card.style.setProperty("--swipe-skip", "0");
-    deck?.style.setProperty("--p", "0");
-    window.setTimeout(() => {
-      card.style.transition = "";
-      card.classList.remove("swiping");
-    }, 260);
-  };
-  const flyCard = (dir: "right" | "left", card?: HTMLElement | null) => {
-    if (exitingRef.current) return;
-    const act = dir === "right" ? addLearningNow : skipNow;
-    card ??= document.querySelector<HTMLElement>(".session-window .sort-deck > .practice-card.swipeable");
-    const deck = card ? deckOf(card) : null;
-    if (!animations || !card || !deck) {
-      act();
-      return;
-    }
-    exitingRef.current = true;
-    deck.classList.remove("dragging");
-    card.classList.add("swiping", "flying");
-    const sign = dir === "right" ? 1 : -1;
-    card.style.transition = "transform .24s ease-in, opacity .24s ease-in";
-    card.style.transform = `translateX(${sign * Math.max(window.innerWidth, 480)}px) rotate(${sign * 18}deg)`;
-    card.style.opacity = "0";
-    card.style.setProperty(dir === "right" ? "--swipe-add" : "--swipe-skip", "1");
-    deck.style.setProperty("--p", "1");
-    window.setTimeout(() => {
-      exitingRef.current = false;
-      // Swap the cards in this same frame: the old "next" card is already full size,
-      // so the new top card appears exactly where it was.
-      flushSync(act);
-      deck.style.setProperty("--p", "0");
-    }, 240);
-  };
-  const swipeHandlers = {
-    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      if (exitingRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
-      swipeRef.current = {
-        id: e.pointerId, x: e.clientX, y: e.clientY, active: false,
-        lastX: e.clientX, lastT: e.timeStamp, vx: 0,
-      };
-    },
-    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
-      const s = swipeRef.current;
-      if (!s || s.id !== e.pointerId) return;
-      const card = e.currentTarget;
-      const dx = e.clientX - s.x;
-      const dy = e.clientY - s.y;
-      if (!s.active) {
-        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
-          swipeRef.current = null;
-          return;
-        }
-        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-        s.active = true;
-        card.classList.add("swiping");
-        card.style.transition = "";
-        deckOf(card)?.classList.add("dragging");
-        try {
-          card.setPointerCapture(e.pointerId);
-        } catch {}
-      }
-      const dt = e.timeStamp - s.lastT;
-      if (dt > 0) s.vx = 0.7 * ((e.clientX - s.lastX) / dt) + 0.3 * s.vx;
-      s.lastX = e.clientX;
-      s.lastT = e.timeStamp;
-      setSwipeOffset(card, dx);
-    },
-    onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
-      const s = swipeRef.current;
-      if (!s || s.id !== e.pointerId) return;
-      swipeRef.current = null;
-      if (!s.active) return;
-      const card = e.currentTarget;
-      const dx = e.clientX - s.x;
-      // A far drag, or a quick flick in one direction, counts as a swipe.
-      const flick = Math.abs(s.vx) > 0.6 && Math.abs(dx) > 30 && Math.sign(s.vx) === Math.sign(dx);
-      if (Math.abs(dx) >= SWIPE_COMMIT_PX || flick) flyCard(dx > 0 ? "right" : "left", card);
-      else resetSwipe(card);
-    },
-    onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
-      const s = swipeRef.current;
-      if (!s || s.id !== e.pointerId) return;
-      swipeRef.current = null;
-      if (s.active) resetSwipe(e.currentTarget);
-    },
-  };
+  const { flyCard, swipeHandlers } = useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow });
   const speak = (w: VocabWord) => playWord(w);
   const downloadBackup = async () => {
     const filename = `wortly-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1103,157 +403,6 @@ export default function Home() {
     } catch {
       toast.error(localizeText("That file is not a valid Wortly backup", locale));
     }
-  };
-  const openEdit = useCallback((w: VocabWord, itemProgress?: ProgressItem, personalTip?: string) => {
-    setEditing(w);
-    setNewKind(w.kind);
-    setNewGerman(w.german);
-    setNewMeaning(w.meaning);
-    setNewArticle(w.article || "der");
-    setNewPlural(w.plural === "—" ? "" : w.plural || "");
-    setEditPastParticiple(w.past?.kind === "perfekt" ? w.past.participle : "");
-    setEditPastAuxiliary(w.past?.kind === "perfekt" ? w.past.auxiliary : "haben");
-    setNewTip(personalTip || w.family || "");
-    setNewHint(hintsRef.current[w.id] || defaultHint(w.id, locale));
-    setEditStatus(state(w, itemProgress));
-    setPhotoDraft(undefined);
-    setDialog(true);
-  }, [locale]);
-  const save = (e: FormEvent) => {
-    e.preventDefault();
-    let photoSaved = true;
-    if (editing) {
-      const editedWord: VocabWord = {
-        ...editing,
-        kind: newKind,
-        german: newGerman.trim(),
-        meaning: newMeaning.trim(),
-        article: newKind === "noun" ? newArticle : undefined,
-        plural: newKind === "noun" ? newPlural.trim() || "—" : undefined,
-        past: newKind === "verb"
-          ? editPastParticiple.trim()
-            ? { kind: "perfekt", auxiliary: editPastAuxiliary, participle: editPastParticiple.trim() }
-            : editing.past?.kind === "preterite" ? editing.past : undefined
-          : undefined,
-      };
-      setWordEdits((edits) => ({
-        ...edits,
-        [editing.id]: {
-          kind: editedWord.kind,
-          german: editedWord.german,
-          meaning: editedWord.meaning,
-          article: editedWord.article,
-          plural: editedWord.plural,
-          past: editedWord.past,
-        },
-      }));
-      setTips((t) => ({ ...t, [editing.id]: newTip }));
-      setHints((h) => {
-        const { [editing.id]: _old, ...rest } = h;
-        // An unchanged built-in hint is not saved as a personal one.
-        return newHint.trim() && !isDefaultHint(editing.id, newHint.trim()) ? { ...rest, [editing.id]: newHint.trim() } : rest;
-      });
-      setProgress((p) => {
-        const old = p[editing.id] || { seen: 0, earned: 0, possible: 0 };
-        if (editStatus === state(editing, old)) return p;
-        return {
-          ...p,
-          [editing.id]:
-            editStatus === "new"
-              ? { ...old, status: "new", known: false }
-              : editStatus === "known"
-                ? {
-                    ...old,
-                    statsVersion: 2,
-                    status: "known",
-                    known: true,
-                    lastPerfect: true,
-                    passed: {
-                      ...old.passed,
-                      ...Object.fromEntries(
-                        required(editedWord).map((drill) => [drill, true]),
-                      ),
-                    },
-                  }
-                : {
-                    ...old,
-                    statsVersion: 2,
-                    status: editStatus,
-                    known: false,
-                    lastPerfect: editStatus !== "needs",
-                  },
-        };
-      });
-      photoSaved = savePhoto(editing.id);
-    } else {
-      const w: VocabWord = {
-        id: `custom-${Date.now()}`,
-        kind: newKind,
-        german: newGerman.trim(),
-        meaning: newMeaning.trim(),
-        topic: "My words",
-        custom: true,
-        family: newTip || undefined,
-        ...(newKind === "noun"
-          ? { article: newArticle, plural: newPlural || "—" }
-          : {}),
-        ...(newKind === "verb" && editPastParticiple.trim()
-          ? { past: { kind: "perfekt" as const, auxiliary: editPastAuxiliary, participle: editPastParticiple.trim() } }
-          : {}),
-      };
-      setCustom((c) => [w, ...c]);
-      if (newHint.trim()) setHints((h) => ({ ...h, [w.id]: newHint.trim() }));
-      photoSaved = savePhoto(w.id);
-    }
-    setDialog(false);
-    // When the photo did not fit, the word is saved without it and only the error toast shows.
-    if (photoSaved) toast.success(localizeText("Saved", locale));
-  };
-  // Writes the dialog's photo choice under the word's own key. false (and a toast) if storage is full;
-  // the word itself is saved anyway, without the new photo.
-  const savePhoto = (wordId: string): boolean => {
-    const draft = photoDraft;
-    if (draft === undefined) return true;
-    try {
-      if (draft) localStorage.setItem(pictureKey(wordId), draft);
-      else localStorage.removeItem(pictureKey(wordId));
-    } catch {
-      toast.error(localizeText("Not enough space for this photo", locale));
-      setPhotoDraft(undefined);
-      return false;
-    }
-    setPictures((current) => {
-      const { [wordId]: _old, ...rest } = current;
-      return draft ? { ...rest, [wordId]: draft } : rest;
-    });
-    setPhotoDraft(undefined);
-    return true;
-  };
-  const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    const problem = pictureFileProblem(file);
-    if (problem) {
-      toast.error(localizeText(problem === "size" ? "This photo is too large" : "Please choose a photo", locale));
-      return;
-    }
-    try {
-      setPhotoDraft(await photoToDataUrl(file));
-    } catch {
-      toast.error(localizeText("This photo could not be opened", locale));
-    }
-  };
-  const copyFiltered = async () => {
-    const text = filtered
-      .map(
-        (w, i) =>
-          `${i + 1}. ${label(w)} — ${w.meaning}${w.kind === "noun" ? ` · plural: ${pluralText(w)}` : hasConjugation(w) ? ` · forms: ${conjugationText(w)}` : ""}`,
-      )
-      .join("\n");
-    if (!text) return toast.error(localizeText("No words match these filters", locale));
-    await navigator.clipboard.writeText(text);
-    toast.success(localizeText(`${filtered.length} words copied`, locale));
   };
   const changeWordStatus = useCallback((w: VocabWord, nextStatus: Status) => {
     setProgress((p) => {
@@ -1337,89 +486,9 @@ export default function Home() {
         (drill) => drill === resolved || progress[question.id]?.passed?.[drill],
       ),
   );
-  const sessionTotal =
-    mode === "refresh" ? refreshTotal : pool.length;
-  const sessionCompleted =
-    mode === "refresh"
-      ? Math.max(0, sessionTotal - queue.length)
-      : Math.max(0, sessionTotal - queue.length);
-  const sessionProgress = sessionTotal
-    ? (sessionCompleted / sessionTotal) * 100
-    : 0;
-  const inRounds = sessionTotal > ROUND_SIZE;
-  const roundBreak =
-    inRounds &&
-    sessionOpen &&
-    Boolean(question) &&
-    sessionCompleted > 0 &&
-    sessionCompleted % ROUND_SIZE === 0 &&
-    roundAck !== sessionCompleted;
-  const roundStart = !inRounds
-    ? 0
-    : roundBreak
-      ? sessionCompleted - ROUND_SIZE
-      : Math.floor(sessionCompleted / ROUND_SIZE) * ROUND_SIZE;
-  const roundTotal = inRounds
-    ? Math.min(ROUND_SIZE, sessionTotal - roundStart)
-    : sessionTotal;
-  const roundCompleted = sessionCompleted - roundStart;
-  const roundNumber = Math.floor(roundStart / ROUND_SIZE) + 1;
-  const roundCount = Math.ceil(sessionTotal / ROUND_SIZE);
-  const roundProgress = roundTotal ? (roundCompleted / roundTotal) * 100 : 0;
-  // Practice and Refresh rounds: the session score (cumulative) at the end of each round, saved inside
-  // wortly-session-scores-v1 under "<score key>|<order seed>|round:<n>". A new run of the list gets a new
-  // seed, so old marks never mix in; marks of the same list with another seed are pruned on write.
-  const scoreKeyNow = scoreSessionKey(mode, topic, focus, refreshRound);
-  const roundMarkPrefix = `${scoreKeyNow}|${orderSeed}|round:`;
-  const [roundMarks, setRoundMarks] = useState<{ prefix: string; marks: Record<number, SessionScore> }>({ prefix: "", marks: {} });
-  const marks = roundMarks.prefix === roundMarkPrefix ? roundMarks.marks : null;
-  useEffect(() => {
-    if (!ready || marks) return;
-    const loaded: Record<number, SessionScore> = {};
-    for (const [key, value] of Object.entries(restoreSessionScores()))
-      if (key.startsWith(roundMarkPrefix)) loaded[Number(key.slice(roundMarkPrefix.length))] = value;
-    setRoundMarks({ prefix: roundMarkPrefix, marks: loaded });
-  }, [ready, marks, roundMarkPrefix]);
-  useEffect(() => {
-    if (!ready || !roundBreak || mode === "learn" || !marks) return;
-    const saved = marks[roundNumber];
-    if (saved && JSON.stringify(saved) === JSON.stringify(sessionScore)) return;
-    setRoundMarks({ prefix: roundMarkPrefix, marks: { ...marks, [roundNumber]: sessionScore } });
-    try {
-      const scores = restoreSessionScores();
-      for (const key of Object.keys(scores))
-        if (key.startsWith(`${scoreKeyNow}|`) && !key.startsWith(roundMarkPrefix)) delete scores[key];
-      scores[`${roundMarkPrefix}${roundNumber}`] = sessionScore;
-      localStorage.setItem("wortly-session-scores-v1", JSON.stringify(scores));
-    } catch { /* Stats per round are a convenience; the session itself is saved elsewhere. */ }
-  }, [ready, roundBreak, mode, marks, roundNumber, sessionScore, roundMarkPrefix, scoreKeyNow]);
-  const scoreBetween = (end: SessionScore, start: SessionScore): SessionScore => ({
-    attempts: end.attempts - start.attempts,
-    correct: end.correct - start.correct,
-    withErrors: end.withErrors - start.withErrors,
-    accuracySum: end.accuracySum - start.accuracySum,
-  });
-  // Score of round n (1-based) on its break screen; null when the mark it starts from is missing
-  // (a session started before rounds).
-  const roundScore = (n: number): SessionScore | null => {
-    const start = n === 1 ? EMPTY_SESSION_SCORE : marks?.[n - 1];
-    return start ? scoreBetween(sessionScore, start) : null;
-  };
-  // Sort new words: words added / skipped in a slice of the sorted list.
-  const sortedIds = useMemo(() => {
-    if (mode !== "learn") return [];
-    const inPool = new Set(pool.map((word) => word.id));
-    return sessionDone.filter((id) => inPool.has(id));
-  }, [mode, pool, sessionDone]);
-  const sortCounts = (from: number, to: number) => {
-    const byId = new Map(pool.map((word) => [word.id, word]));
-    const ids = sortedIds.slice(from, to);
-    const added = ids.filter((id) => {
-      const word = byId.get(id);
-      return word && state(word, progress[id]) !== "new";
-    }).length;
-    return { added, skipped: ids.length - added };
-  };
+  const { sessionTotal, sessionCompleted, sessionProgress, inRounds, roundBreak, roundStart, roundTotal, roundCompleted, roundNumber, roundCount, roundProgress } = sessionRounds({ mode, refreshTotal, pool, queue, sessionOpen, question, roundAck });
+  const { roundScore } = useRoundMarks({ ready, mode, topic, focus, refreshRound, orderSeed, roundBreak, roundNumber, sessionScore });
+  const { sortCounts } = useSortCounts({ mode, pool, sessionDone, progress });
   useRoundBreakFocus(sessionOpen, roundBreak, question, proxyRef);
   const openSession = () => {
     setRoundAck(sessionCompleted);
@@ -1430,66 +499,7 @@ export default function Home() {
     ((mode === "refresh" && refreshTotal > 0) || (pool.length > 0 && focusedQueue.length === 0));
   useBlurOnComplete(showComplete, proxyRef);
   useCharRun(sessionOpen, sessionCompleted, setCharRun);
-  useEffect(() => {
-    if (!ready || historyEvent === lastHistoryEvent.current) return;
-    lastHistoryEvent.current = historyEvent;
-    if (!sessionTotal || (!sessionCompleted && !sessionScore.attempts)) return;
-    const id = `${orderSessionKey(mode, topic, focus, refreshRound)}:${orderSeed}`;
-    const now = new Date().toISOString();
-    setSessionHistory((entries) => {
-      const previous = entries.find((entry) => entry.id === id);
-      const next: SessionHistoryEntry = {
-        id,
-        mode,
-        topic,
-        focus,
-        startedAt: previous?.startedAt || now,
-        updatedAt: now,
-        completed: sessionCompleted,
-        total: sessionTotal,
-        score: sessionScore,
-      };
-      return [next, ...entries.filter((entry) => entry.id !== id)];
-    });
-  }, [ready, historyEvent, mode, topic, focus, refreshRound, orderSeed, sessionCompleted, sessionTotal, sessionScore]);
-  const selectTopic = (nextTopic: string) => {
-    setTopic(nextTopic);
-    setCategoryOpen(false);
-    setVisibleWordCount(WORD_BANK_BATCH);
-    const snapshot =
-      mode === "refresh" ? restoreRefreshSnapshots()[nextTopic] : null;
-    setRefreshIds(snapshot?.ids ?? null);
-    setRefreshTotal(snapshot?.total ?? 0);
-    const nextRound = snapshot?.round ?? 0;
-    setRefreshRound(nextRound);
-    setOrderSeed(
-      orderSeedFor(orderSessionKey(mode, nextTopic, focus, nextRound)),
-    );
-    const nextSessionKey =
-      mode === "learn" || mode === "refresh"
-        ? null
-        : practiceSessionKey(mode, nextTopic, focus);
-    setSessionIds(
-      mode === "learn"
-        ? restoreSortQueues()[nextTopic] ?? null
-        : mode === "refresh"
-          ? null
-          : restorePracticeQueues()[nextSessionKey!] ?? null,
-    );
-    setSessionDone(
-      mode === "learn"
-        ? restoreSortSnapshots()[nextTopic] || []
-        : mode === "refresh"
-          ? []
-          : restorePracticeSnapshots()[nextSessionKey!] || [],
-    );
-    setSessionScore(
-      restoreSessionScores()[
-        scoreSessionKey(mode, nextTopic, focus, nextRound)
-      ] || EMPTY_SESSION_SCORE,
-    );
-    reset();
-  };
+  useSessionHistoryLog({ ready, historyEvent, lastHistoryEvent, sessionTotal, sessionCompleted, sessionScore, mode, topic, focus, refreshRound, orderSeed, setSessionHistory });
   const changeLocale = (selected: "en" | "uk") => {
     setLocale(selected);
     try {
@@ -1571,28 +581,7 @@ export default function Home() {
     </div>
   );
   const tr = (text: string) => localizeText(text, locale);
-  const startTour = () => {
-    tourReturn.current = { tab, mode };
-    setTutorial("tour");
-  };
-  const enterTourStep = (step: TourStep) => {
-    if (step.before?.tab) setTab(step.before.tab);
-    if (step.before?.mode && step.before.mode !== mode) chooseMode(step.before.mode);
-  };
-  const closeTour = (how: "skip" | "finish" | "sort") => {
-    writeTutorialState(localStorage, how === "skip" ? "skipped" : "done");
-    setTutorial(null);
-    const back = tourReturn.current;
-    tourReturn.current = null;
-    if (how === "sort") {
-      setTab("practice");
-      if (mode !== "learn") chooseMode("learn");
-    } else if (back) {
-      setTab(back.tab);
-      if (back.mode !== mode) chooseMode(back.mode);
-    }
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
+  const { startTour, enterTourStep, closeTour } = useTourActions({ tourReturn, setTutorial, tab, setTab, mode, chooseMode });
   return (
     <LocaleContext.Provider value={locale}>
     <PictureContext.Provider value={WORD_PICTURES_ENABLED ? pictures : null}>
