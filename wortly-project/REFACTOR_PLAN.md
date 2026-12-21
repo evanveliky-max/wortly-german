@@ -1,6 +1,14 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status: **plan, waiting for the owner's approval.** Nothing below has been done yet.
+Status (2026-12-21): **approved by the owner.** Phase 0 and Phase 1 done. Next: Phase 2.
+
+Owner decisions (2026-12-21, "apply recommended options"):
+
+1. Rule 10 as written in section 3, limit 300 lines.
+2. Duplicate `UI_UK` keys: earlier copies deleted (the later value already won, nothing on screen changed).
+3. e2e in CI: yes, as a separate job, with `--ignore-snapshots` (the runner's fonts differ from the sandbox where the visual snapshots were made).
+4. One PR per phase, one commit per step inside it.
+5. Phase 6.3 (merging CSS override blocks): later.
 
 Goal: split the large, fragile files into small files with one job each, make that a permanent rule in `AGENTS.md`, and apply the other SOLID principles only where they remove real risk or real repeated work. **No user-visible change at any step.** Every step is a pure move or a behaviour-preserving restructure, checked by the existing tests.
 
@@ -49,7 +57,7 @@ And a new section **"Splitting safely"** with the 9 traps from section 2, plus t
 
 Each numbered step is **one small PR** (or one commit if the owner prefers fewer PRs). Each ends with the checklist in section 5. Order: safety net first, pure moves next, the fragile hooks after that, SOLID changes last (they get small and safe once the code is split).
 
-### Phase 0: safety net and the rule (1 PR)
+### Phase 0: safety net and the rule (1 PR) - DONE 2026-12-21
 
 - **0.1 Type check.** Add `"typecheck": "tsc --noEmit"` to `package.json`. Make it pass:
   - add `@types/node` as a dev dependency (config files and two e2e specs use `path`, `__dirname`, `Buffer`);
@@ -64,7 +72,11 @@ Each numbered step is **one small PR** (or one commit if the owner prefers fewer
 - **0.4 AGENTS.md:** rule 10, "Splitting safely", the new commands, the Files table entry for this plan.
 - **0.5 Baseline.** Before any move: `npm run test:all` green, visual snapshots unchanged, note the byte size of `dist/index.html` and save a copy of the built CSS (`dist/index.html` inlines it) for the CSS phase comparisons.
 
-### Phase 1: pure code out of `page.tsx` (lines 1 to 1682), 8 PRs
+### Phase 1: pure code out of `page.tsx` (lines 1 to 1682) - DONE 2026-12-21
+
+Done as planned, with these differences: labels live in `lib/labels.ts` (with `stateLabel` and `kinds`); meanings in `lib/meanings.ts` (not `lib/words.ts`); `createBackupPayload` moved unchanged (the storage parameter comes with 5.2); `slug` lives in `lib/storage.ts` (only the v3 migration uses it). `SessionFooter` stays for 2.4. Imports that were already unused in `page.tsx` (`Children`, `DialogHeader`, `BackupPayload`) were dropped. New unit tests: `storage`, `session-keys`, `progress`, `tips`, `meanings`, `localize` (31 tests, in-memory `localStorage` in `tests/unit/memory-storage.ts`). Result: `page.tsx` 5,497 to 3,919 lines; `dist/index.html` 0.2 % smaller (the removed duplicate keys). Baseline and after: e2e 98/98.
+
+Original steps:
 
 Moves only: cut, paste, export, import. No renames, no logic edits. After each move, add unit tests for what just became importable (characterisation tests: they record today's behaviour, odd cases included).
 

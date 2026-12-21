@@ -1,4 +1,5 @@
 // Backup format. Moved unchanged from app/page.tsx.
+import { isPictureKey } from "@/lib/picture";
 export const DATA_KEYS = [
   "wortly-progress-v4",
   "wortly-progress-v4-backup",
@@ -31,4 +32,25 @@ export function isBackupPayload(value: unknown): value is BackupPayload {
   const candidate = value as Partial<BackupPayload>;
   return candidate.format === "wortly-backup" && candidate.version === 1 &&
     !!candidate.data && typeof candidate.data === "object";
+}
+export function createBackupPayload(): BackupPayload {
+  const data: BackupPayload["data"] = {};
+  DATA_KEYS.forEach((key) => {
+    const value = localStorage.getItem(key);
+    if (value !== null) data[key] = value;
+  });
+  // Own photos (one key per word).
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (isPictureKey(key)) {
+      const value = localStorage.getItem(key);
+      if (value !== null) data[key] = value;
+    }
+  }
+  return {
+    format: "wortly-backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data,
+  };
 }
