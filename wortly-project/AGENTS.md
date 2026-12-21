@@ -176,7 +176,7 @@ npm run test:all    # typecheck, unit and e2e
 | Desktop gate | `tests/unit/desktop-gate.test.ts`, `tests/e2e/desktop-gate.spec.ts` | computer on GitHub Pages gated; phones, iPad desktop mode, Android, Claude, localhost not; `?desktop=1` remembered, `?desktop=0` undoes it; texts in both languages; QR code and link shown, app not rendered |
 | Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
 | Ukrainian | `tests/e2e/ukrainian.spec.ts` | no English labels on the main screens and in a session |
-| Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** Trap: Wursti's 5x sprite sits on half pixels, so his edges can come out one pixel different depending on Chrome's paint history, with identical DOM and layout (force a re-layout with `display: none` and back to compare fairly). "complete screen" fails this way since Phase 4 (owner to decide, see `REFACTOR_PLAN.md`). |
+| Visual | `tests/e2e/visual.spec.ts` | 5 screenshots in `tests/e2e/visual.spec.ts-snapshots/` (Linux + system Chrome, Animations off, shuffle fixed by a test-only stub). **Never run `--update-snapshots` without the owner's OK.** Trap: Wursti's 5x sprite sits on half pixels, so his edges can come out one pixel different depending on Chrome's paint history, with identical DOM and layout (force a re-layout with `display: none` and back to compare fairly). "complete screen" was re-shot for this reason in Phase 4 (owner's OK, see `REFACTOR_PLAN.md`). |
 
 **Owner to decide (behaviour recorded, not changed)**
 
