@@ -1842,7 +1842,7 @@ export default function Home() {
           ? saved.mode!
           : "learn";
         const savedFocus = (
-          ["new", "learning", "needs", "known"] as const
+          ["new", "learning", "needs", "known"] as (Status | "priority")[]
         ).includes(saved.focus as Status | "priority")
           ? saved.focus!
           : "learning";
@@ -3716,7 +3716,7 @@ export default function Home() {
                   ] as const
                 ).map((m) => (
                   <button
-                    className={mode === m.id || (m.id === "conjugation" && mode === "conjugation_irregular") ? "selected" : ""}
+                    className={mode === m.id ? "selected" : ""}
                     key={m.id}
                     data-tour={`mode-${m.id}`}
                     onClick={() => chooseMode(m.id)}

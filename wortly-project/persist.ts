@@ -23,7 +23,7 @@ export async function initPersistence(): Promise<void> {
     if (!uid) return;
     const col = db.collection("data/users/" + uid);
 
-    const snap = await withTimeout(col.get(), 15000);
+    const snap = await withTimeout<any>(col.get(), 15000);
     if (snap === "timeout") return;
 
     // Database wins: copy stored values into localStorage before the app reads it.

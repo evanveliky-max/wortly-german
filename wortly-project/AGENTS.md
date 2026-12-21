@@ -22,7 +22,7 @@ A German A1 vocabulary trainer (about 699 built-in words, Goethe A1) with an Eng
 
 - Vite 8, React 19, TypeScript, Tailwind 4, shadcn/Radix UI components (`components/ui/`).
 - `vite-plugin-singlefile`: the build is **one file**, `dist/index.html`, with all JS and CSS inlined.
-- No test framework is installed yet (see "Testing").
+- Vitest (unit) and Playwright (e2e), see "Testing". `npm run typecheck` (`tsc --noEmit`) is the only type check: Vite strips types without checking them, so a missing import after moving code is otherwise a runtime `ReferenceError`, not a build error.
 
 ## Files
 
@@ -41,11 +41,12 @@ A German A1 vocabulary trainer (about 699 built-in words, Goethe A1) with an Eng
 | `app/word-emoji.ts`, `components/word-picture.tsx`, `lib/picture.ts` | Word pictures (plan and decisions: `IMAGES_PLAN.md`). `WORD_EMOJI`: built-in word id to one emoji (572 words; abstract words left out on purpose; unit test checks ids, one emoji each and the count). `WordPicture`: own photo first, then emoji, else nothing; `PictureContext` holds the photos (null = pictures off). `lib/picture.ts`: photo keys `wortly-img-v1-<wordId>`, `readPictures`, `pictureFileProblem` (photos only, SVG refused), `photoToDataUrl` (canvas, max 256 px, WebP or JPEG). Shown on the Sort card, big on the result card after Check, on Word bank cards and in the word dialog (Photo field). Styles: CSS blocks `v25` and `v27`. |
 | `lib/desktop-gate.ts`, `components/desktop-gate.tsx` | Desktop gate, checked in `main.tsx` before anything loads: on `*.github.io` only, a computer (no coarse pointer, no touch points, no mobile user agent) gets "Wortly is made for phones" with Wursti, a QR code of the page URL (`qrcode-generator`) and the link, instead of the app. Never gated: phones, tablets (an iPad in desktop mode has touch points), touch laptops, the Claude artifact, localhost. Escape hatch `?desktop=1` (saved as `wortly-desktop-ok-v1` = "1", not in `DATA_KEYS`), `?desktop=0` removes it. Texts EN/UK in `DESKTOP_GATE_STRINGS`. Tests set `window.__wortlyGateHost` to pretend to be on github.io. Styles: CSS block `v26`. |
 | `tools/gen-wursti-poses.py` | Generates the Wursti pose SVGs from the `FRONT` sprite (`tools/front.json`). Edit the script and rerun it instead of hand-editing the SVGs. |
-| `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). Duplicate keys exist: the later one wins. |
+| `lib/i18n.ts` | `UI_UK`, the Ukrainian interface strings (moved unchanged from page.tsx). No duplicate keys (63 earlier copies removed 2026-12-21, keeping the later value that already won, so nothing on screen changed; `tsc` and `i18n.test.ts` now fail on a duplicate). |
 | `tests/unit/`, `tests/e2e/` | Vitest unit tests and Playwright regression tests (see "Testing"). |
 | `persist.ts` | Mirrors `wortly-*` localStorage keys to the Claude artifact database when running inside Claude. |
 | `index.html`, `main.tsx` | Entry. The viewport meta includes `interactive-widget=resizes-content`. Keep it. |
 | `README.md` | Deploy and run instructions for humans. |
+| `REFACTOR_PLAN.md` | Plan and progress of the split into small files (rule 10) and the SOLID changes. Mark steps done there. |
 | `FEATURES.md` | Product feature guide: every screen, mode, drill, filter and setting, as the user sees it. **Keep it up to date with every user-visible change** (same change, same commit). |
 
 ## Commands
@@ -54,6 +55,7 @@ A German A1 vocabulary trainer (about 699 built-in words, Goethe A1) with an Eng
 npm install          # once
 npx vite             # dev server
 npx vite build       # production build -> dist/index.html (single file)
+npm run typecheck    # tsc --noEmit, must pass (CI and Deploy run it)
 ```
 
 Deploy (GitHub Pages, site under `evanveliky-max.github.io`, served from this repo `evanveliky-max/wortly-german`): merge to `main`, then run the manual workflow **Deploy Wortly to GitHub Pages** (`.github/workflows/deploy.yml`, `workflow_dispatch` on `main`; from the API: `POST repos/evanveliky-max/wortly-german/actions/workflows/deploy.yml/dispatches` with `ref=main`). It runs the unit tests, builds and publishes `wortly-project/dist`. There is no `index.html` to copy; a stale hand-uploaded one at the repo root was removed on 2026-12-21. Rollback: in the Actions tab, re-run an older successful Deploy run (a re-run uses that run's commit). For the Claude artifact, `dist/index.html` is published as `index.html`.
@@ -69,6 +71,21 @@ Deploy (GitHub Pages, site under `evanveliky-max.github.io`, served from this re
 7. Know the rollback before shipping a risky change: the last good Deploy run (see "Commands").
 8. Do not use em dashes in messages to the owner.
 9. **Animations must not distract from learning.** See "Mascot animation rules" below. Any new or changed animation follows them.
+10. **One job per file (SRP).** A file has one reason to change. Components, hooks and `lib/` modules stay under **300 lines**; `app/page.tsx` only wires hooks and screens together (target; see `REFACTOR_PLAN.md`). Pure data tables (word lists, translations, emoji, tips data) are exempt. When a change would push a file over the limit or give it a second job, split first, in its own commit, with no behaviour change, then make the change. New behaviour goes into a new module, never into `page.tsx`. `tests/unit/file-size.test.ts` enforces this with a ratchet: files already over the limit (`CEILING`) may only shrink, and their ceiling is lowered in the same change. Before splitting, read "Splitting safely".
+
+## Splitting safely (traps when moving code between files)
+
+- **Moves first, changes later.** A split commit only cuts, pastes, exports and imports. No renames, no logic edits, no "while I am here". Behaviour changes go in a separate commit.
+- **Translation does not cross component borders.** `localizeNode` (Ukrainian UI) rewrites only the JSX tree it is given; it cannot see what a child component renders. Every component that shows text calls `localizeNode(..., useContext(LocaleContext))` on its own output, like `WordBankCard` does. Forgetting it shows English in the Ukrainian UI, and `ukrainian.spec.ts` covers only the main screens.
+- **Effect order.** React runs a component's effects in declaration order, and a child's effects before its parent's. Moving effects into custom hooks called at the same place keeps the order; moving an effect into a child component changes it. Effects that depend on `ready` or on each other (load then persist, status signature, queue rebuild) stay in `Home`, through hooks.
+- **DOM order and class names are API.** Tests and CSS rely on them (`.sort-deck > .practice-card.swipeable`, deck cards after the top card, `[data-tour]`, `[data-perch-home]`, `[data-result]`). An extracted component renders the same elements in the same order: no extra wrapper elements.
+- **`SessionFooter` is a portal** into the pinned footer; its buttons are not inside `[data-result]`. Keep `SessionFooterContext` provided where it is.
+- **CSS order is behaviour.** Later blocks override earlier ones; a CSS split imports the pieces in exactly the current order.
+- **Storage keys never change** in a split: same key, same shape, written at the same moment.
+- **Rollback constants stay together** in one file (see "Constants").
+- **Never `--update-snapshots`** to make a split pass: a changed screenshot means the split is wrong.
+- **iOS code** (session window, keyboard holding, touch lock) is moved verbatim and needs the owner's manual iPhone checklist before the next deploy.
+- **Check every split:** `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` (snapshots unchanged), `dist/index.html` about the same size, AGENTS.md pointers to moved names updated.
 
 ## How the practice session works (fragile, read before touching)
 
@@ -125,9 +142,10 @@ The sausage (`Char` in `components/pixel-fx.tsx`, CSS block `v20`) must never pu
 All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history and findings).
 
 ```bash
-npm test            # unit tests (Vitest): 83 tests, about 1 second
+npm run typecheck   # tsc --noEmit
+npm test            # unit tests (Vitest): 91 tests, about 2 seconds
 npm run test:e2e    # Playwright regression: 98 tests, about 6 minutes
-npm run test:all    # both
+npm run test:all    # typecheck, unit and e2e
 ```
 
 **What each layer covers**
@@ -136,7 +154,8 @@ npm run test:all    # both
 | --- | --- | --- |
 | Unit | `tests/unit/answers.test.ts`, `locale.test.ts`, `backup.test.ts`, `session-order.test.ts` | answer checking, language detection, backup file validation, restarted list order (current behaviour; "owner to decide" lines may be unintended, change only with the owner's OK) |
 | Data safety | `tests/unit/word-data.test.ts`, `storage-keys.test.ts` | 699 words (update the count on purpose), articles, verb forms; split words (Bank, sein, morgen/der Morgen) and no meaning ending in "…"; every word in a real category, Modal verbs only modal verbs; built-in hints (each has a word, EN and UK text, never the answer; every word whose English meaning is shared has one); frozen list of saved `wortly-*` keys (if it fails: migration first, then update the list) |
-| Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no empty, untranslated or non-Cyrillic values (allow-list inside) |
+| Translations | `tests/unit/i18n.test.ts` | `UI_UK` has no duplicate keys and no empty, untranslated or non-Cyrillic values (allow-list inside) |
+| File size | `tests/unit/file-size.test.ts` | rule 10: code files under 300 lines; files in `CEILING` only shrink and their ceiling follows (data files in `EXEMPT`) |
 | Regression | `tests/e2e/layout`, `articles`, `session`, `progress`, `swipe`, `rounds`, `status-change`, `result-bottom`, `speaker-focus`, `practice-again`, `accessibility-and-fx` | Check/Next visible in all six typing modes at 332 and 700 px, header on one line, article picker and shake, complete screen rules, Skip word, resume after reload, progress and char, rounds (Sort: break summary, Next round, Done then Continue, small topic is one round, end screen; drill: round stats, focus after Next round, overall stats only at the end; Refresh: round 2 stats exclude round 1, also after a reload), status changes (a session not started is rebuilt, a started one keeps its words; Add to practice only for Known words), Practice this list again never repeats the last order and Smart mix moves to another drill, Animations off, small UI fixes |
 | Tutorial | `tests/unit/tutorial.test.ts`, `tests/e2e/tutorial.spec.ts` | saved state, steps translated; intro, skip, existing user, full tour at 332 and 700 px (target lit, bubble on screen and not covering it, focus), Back/keys/Skip restore, replay from Settings, Animations off, Ukrainian. `fixtures.ts` marks the tutorial as seen for every other test; `test.use({ freshUser: true })` keeps the intro. |
 | Perch | `tests/unit/perch.test.ts`, `tests/e2e/perch.spec.ts` | seat line and side maths, probes, jump arc; home spot at load (still), jump onto a mode with no text under his body, never blocks taps, kick on a second tap and nothing loops, hidden in a session and back after, follows page scroll, drop-in on the Word bank home after a tab switch, Animations off (Settings, saved, reduced motion), own Settings item (off, saved over reload, back on; greyed with Animations off), hidden during the intro, keyboard Tab focus and a tab on desktop, hidden when scrolled out of a sideways strip (the test builds the strip; today's layout has none). |
@@ -152,14 +171,14 @@ npm run test:all    # both
 - Typing "die" before a plural counts as wrong; a double space inside a phrase counts as wrong.
 - A word without a plural: an empty plural answer matches (Check is disabled when empty, so unreachable).
 - A Russian browser gets the Ukrainian interface.
-- Duplicate keys in `UI_UK` (the later one wins; the second "Check" with a points label was removed at the owner's request), 17 with different translations; 7 values with leading or trailing spaces.
+- 7 `UI_UK` values with leading or trailing spaces. (Duplicate keys: removed 2026-12-21 with the owner's OK, keeping the later value that already won.)
 - v3 migration ignores a `known` flag (status is inferred from passed modes and last result).
 - After a restore the app adds missing counters to each item on first load.
 - Spare entry "treffen" in `IRREGULAR_PRESENT`; 21 verb-kind entries without a past form (recorded in `word-data.test.ts`).
 
 **Rules**
 
-- **All tests must pass before shipping** (build, `npm test`, `npm run test:e2e`). A failing test is triaged as test bug or app bug; app bugs are reported to the owner, not silently fixed.
+- **All tests must pass before shipping** (build, `npm run typecheck`, `npm test`, `npm run test:e2e`). CI runs typecheck, unit tests and build, plus the e2e suite in a separate job with `--ignore-snapshots` (the runner's fonts differ from the sandbox where the snapshots were made, so visual comparisons only run locally). A failing test is triaged as test bug or app bug; app bugs are reported to the owner, not silently fixed.
 - A full e2e run exceeds a single shell call's time limit: run it in the background (`nohup ... > log &`) and poll the log. Check `pgrep -fa "playwright test|vite preview"` first and kill leftovers.
 - The suite uses the system Chrome (`/usr/bin/google-chrome`); the sandbox cannot download Playwright browsers.
 - Helpers are in `tests/e2e/helpers.ts`; `fixtures.ts` fails any test on an uncaught page error and makes toasts click-through (under touch emulation they never auto-dismiss and block taps).
@@ -177,7 +196,7 @@ npm run test:all    # both
 
 ## Definition of done
 
-1. `npx vite build` succeeds.
+1. `npx vite build` and `npm run typecheck` succeed.
 2. `npm run test:all` passes (layout tests cover 332 px and 700 px window heights).
 3. Only the requested areas changed.
 4. `FEATURES.md` matches the app if anything user-visible changed.
