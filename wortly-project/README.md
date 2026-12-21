@@ -12,7 +12,7 @@ A client-side German vocabulary practice app built with React and Vite.
 6. Open the **Actions** tab and wait for **Deploy Wortly to GitHub Pages** to finish.
 7. GitHub will show the published URL under **Settings → Pages**.
 
-Every push to `main` automatically rebuilds and republishes the app. You can also run the workflow manually from the Actions tab.
+In this repository the deploy workflow is manual: after merging to `main`, run **Deploy Wortly to GitHub Pages** from the Actions tab (Run workflow).
 
 The Vite configuration automatically sets the correct base path for a project repository (`https://USERNAME.github.io/REPOSITORY/`) and uses `/` for local development or a user/organization site repository.
 

@@ -56,7 +56,7 @@ npx vite             # dev server
 npx vite build       # production build -> dist/index.html (single file)
 ```
 
-Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the owner's site is `evanveliky-max.github.io`). For the Claude artifact, the same file is published as `index.html`.
+Deploy (GitHub Pages, site under `evanveliky-max.github.io`, served from this repo `evanveliky-max/wortly-german`): merge to `main`, then run the manual workflow **Deploy Wortly to GitHub Pages** (`.github/workflows/deploy.yml`, `workflow_dispatch` on `main`; from the API: `POST repos/evanveliky-max/wortly-german/actions/workflows/deploy.yml/dispatches` with `ref=main`). It runs the unit tests, builds and publishes `wortly-project/dist`. There is no `index.html` to copy; a stale hand-uploaded one at the repo root was removed on 2026-12-21. Rollback: in the Actions tab, re-run an older successful Deploy run (a re-run uses that run's commit). For the Claude artifact, `dist/index.html` is published as `index.html`.
 
 ## Working rules (from the owner, non-negotiable)
 
@@ -66,7 +66,7 @@ Deploy: copy `dist/index.html` to the GitHub Pages repo as `index.html` (the own
 4. **No new Settings toggles** unless explicitly requested. Reversibility is done with code constants and rollback copies, not UI switches.
 5. **Say what you could not verify.** Headless Chromium cannot reproduce the iOS keyboard. Say so instead of claiming a fix works on iPhone.
 6. **Every new UI string needs a Ukrainian translation** (add it to `UI_UK`).
-7. Keep a rollback copy of the last shipped `index.html` before shipping a risky change.
+7. Know the rollback before shipping a risky change: the last good Deploy run (see "Commands").
 8. Do not use em dashes in messages to the owner.
 9. **Animations must not distract from learning.** See "Mascot animation rules" below. Any new or changed animation follows them.
 
