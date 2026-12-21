@@ -25,7 +25,7 @@ const EXEMPT = [
 
 // Over the limit today. Lower these as the files shrink; remove an entry once its file is under LIMIT.
 const CEILING: Record<string, number> = {
-  "app/page.tsx": 3191,
+  "app/page.tsx": 1904,
   "app/globals.css": 1140,
   "components/perch/Perch.tsx": 352,
   "components/tutorial/Tutorial.tsx": 322,
