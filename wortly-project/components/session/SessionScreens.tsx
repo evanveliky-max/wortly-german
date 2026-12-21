@@ -1,0 +1,213 @@
+// What the trainer shows: the Ready card, a round break, the question, or the end of the list
+// (Refresh complete, Session complete, Done card, nothing to practice). One component, so React
+// reuses the same DOM between these screens as before the move (moved verbatim from app/page.tsx).
+import { useContext, type Dispatch, type SetStateAction } from "react";
+import { SessionFooterContext } from "@/components/session/SessionFooter";
+import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
+import { Play, ArrowRight, Check, RefreshCw, BookOpen } from "lucide-react";
+import { Char, Confetti } from "@/components/pixel-fx";
+import { SortCounts } from "@/components/stats/SortCounts";
+import { SessionSummary } from "@/components/stats/SessionSummary";
+import { EMPTY_SESSION_SCORE } from "@/app/config";
+import { QuestionView, type QuestionActions, type SwipeDeck } from "@/components/session/QuestionView";
+import type { CheckedOutcome } from "@/lib/checked-outcome";
+import type { Mode, SessionScore, ProgressMap } from "@/app/types";
+import { LocaleContext, localizeNode } from "@/lib/localize";
+import type { CurrentQuestion } from "@/lib/current-question";
+import type { sessionRounds } from "@/lib/rounds";
+import type { useAnswerForm } from "@/hooks/use-answer-form";
+import type { useMascotState } from "@/hooks/use-mascot";
+
+export type SessionFlow = {
+  resetSession: () => void;
+  holdKeyboard: () => void;
+  openSession: () => void;
+  setRoundAck: Dispatch<SetStateAction<number>>;
+  setSessionOpen: Dispatch<SetStateAction<boolean>>;
+  restartRefresh: () => void;
+  chooseMode: (m: Mode) => void;
+};
+
+export type SessionScreensProps = {
+  flow: SessionFlow;
+  q: CurrentQuestion;
+  rounds: ReturnType<typeof sessionRounds>;
+  sessionOpen: boolean;
+  inlineActions: boolean;
+  footerEl: HTMLDivElement | null;
+  mode: Mode;
+  sortCounts: (from: number, to: number) => { added: number; skipped: number; };
+  roundScore: (n: number) => SessionScore | null;
+  actions: QuestionActions;
+  outcome: CheckedOutcome;
+  swipe: SwipeDeck;
+  answerForm: ReturnType<typeof useAnswerForm>;
+  mascot: ReturnType<typeof useMascotState>;
+  animations: boolean;
+  progress: ProgressMap;
+  tips: Record<string, string>;
+  showComplete: boolean;
+  refreshTotal: number;
+  sessionScore: SessionScore;
+};
+
+export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, refreshTotal, sessionScore }: SessionScreensProps) {
+  const { resetSession, holdKeyboard, openSession, setRoundAck, setSessionOpen, restartRefresh, chooseMode } = flow;
+  const { question, resolved } = q;
+  const { sessionTotal, inRounds, roundNumber, roundCount, sessionCompleted, sessionProgress, roundBreak, roundStart, roundTotal } = rounds;
+  const locale = useContext(LocaleContext);
+  return localizeNode((
+    <SessionFooterContext.Provider value={sessionOpen && !inlineActions ? footerEl : null}>
+    {!sessionOpen && question ? (
+      <div className="session-start" data-tour="session-start" data-perch-home>
+        <span className="eyebrow">Ready</span>
+        <h2>
+          {{
+            learn: "Sort new words",
+            refresh: "Refresh known",
+            smart: "Smart mix",
+            meaning: "Meaning",
+            recall: "Recall",
+            forms: "Noun forms",
+            conjugation: "Conjugation",
+            conjugation_irregular: "Conjugation",
+            past: "Past tense",
+            separable: "Separable verbs",
+          }[mode]}
+        </h2>
+        <p>{sessionTotal} words</p>
+        {inRounds && (
+          <small className="round-info">{`Round ${roundNumber} of ${roundCount}`}</small>
+        )}
+        {sessionCompleted > 0 && (
+          <div className="session-start-progress">
+            <Progress value={sessionProgress} />
+            <small>
+              {sessionCompleted} / {sessionTotal}
+            </small>
+          </div>
+        )}
+        <Button className="primary-action" onClick={() => {
+          // A fresh Sort new words session gets a fresh random order; "Continue" keeps the saved one.
+          if (mode === "learn" && sessionCompleted === 0) resetSession();
+          holdKeyboard();
+          openSession();
+        }}>
+          <Play size={18} />
+          {sessionCompleted > 0 ? "Continue" : "Start session"}
+        </Button>
+      </div>
+    ) : question && roundBreak ? (
+      <div className="empty-state session-complete round-break">
+        <div className="fx win-char"><Char pose="win" px={5} /></div>
+        <h2>{`Round ${roundNumber} done`}</h2>
+        {mode === "learn" ? (
+          <SortCounts {...sortCounts(roundStart, roundStart + roundTotal)} />
+        ) : (
+          <SessionSummary score={roundScore(roundNumber) ?? EMPTY_SESSION_SCORE} />
+        )}
+        <p>{roundCount - roundNumber === 1 ? "1 round left" : `${roundCount - roundNumber} rounds left`}</p>
+        <div className="session-complete-actions">
+          <Button onClick={() => { holdKeyboard(); setRoundAck(sessionCompleted); }}>
+            Next round
+            <ArrowRight size={17} />
+          </Button>
+          <Button variant="ghost" onClick={() => setSessionOpen(false)}>
+            Done
+          </Button>
+        </div>
+      </div>
+    ) : question ? (
+      <QuestionView actions={actions} outcome={outcome} swipe={swipe} answers={answerForm} q={q} mascot={mascot} rounds={rounds} sessionOpen={sessionOpen} setSessionOpen={setSessionOpen} mode={mode} animations={animations} progress={progress} tips={tips} />
+    ) : sessionOpen && showComplete && mode === "refresh" ? (
+      <div className="empty-state session-complete">
+        <Confetti />
+        <div className="fx win-char"><Char pose="win" px={5} /></div>
+        <Check size={42} />
+        <h2>Refresh complete</h2>
+        <p>
+          You refreshed all {refreshTotal} known words in this topic.
+        </p>
+        <SessionSummary score={sessionScore} />
+        <div className="session-complete-actions">
+          <Button onClick={restartRefresh}>
+            <RefreshCw size={17} />
+            Refresh again
+          </Button>
+          {sessionOpen && (
+            <Button variant="ghost" onClick={() => setSessionOpen(false)}>
+              Done
+            </Button>
+          )}
+        </div>
+      </div>
+    ) : sessionOpen && showComplete ? (
+      <div className="empty-state session-complete">
+        <Confetti />
+        <div className="fx win-char"><Char pose="win" px={5} /></div>
+        <Check size={42} />
+        <h2>Session complete</h2>
+        <p>You finished every word in this list.</p>
+        <SessionSummary score={sessionScore} />
+        <div className="session-complete-actions">
+          <Button onClick={mode === "refresh" ? restartRefresh : resetSession}>
+            <RefreshCw size={17} />
+            {mode === "learn" ? "Start session" : "Practice this list again"}
+          </Button>
+          {sessionOpen && (
+            <Button variant="ghost" onClick={() => setSessionOpen(false)}>
+              Done
+            </Button>
+          )}
+        </div>
+      </div>
+    ) : showComplete ? (
+      <div className="session-start" data-tour="session-start" data-perch-home>
+        <span className="eyebrow">Done</span>
+        <h2>Session complete</h2>
+        <p>{sessionTotal} words</p>
+        <Button
+          className="primary-action"
+          onClick={() => {
+            holdKeyboard();
+            if (mode === "refresh") restartRefresh();
+            else resetSession();
+            setSessionOpen(true);
+          }}
+        >
+          <RefreshCw size={18} />
+          Start session
+        </Button>
+      </div>
+    ) : (
+      <div className="empty-state" data-perch-home>
+        <BookOpen size={38} />
+        <h2>
+          {mode === "learn"
+            ? "All new words are sorted"
+            : "Nothing to practice here"}
+        </h2>
+        <p>
+            {resolved === "forms"
+              ? "This mode contains studied nouns with plural information."
+              : resolved === "conjugation"
+                ? "This mode contains studied verbs with present-tense forms."
+              : resolved === "past"
+                ? "This mode contains studied verbs with A1 past forms."
+              : resolved === "separable"
+                ? "This mode contains studied separable verbs."
+              : "Try another topic, status, or mode."}
+        </p>
+        <Button
+          onClick={() =>
+            chooseMode(mode === "learn" ? "smart" : "learn")
+          }
+        >
+          {mode === "learn" ? "Start practice" : "Sort new words"}
+        </Button>
+      </div>
+    )}
+    </SessionFooterContext.Provider>
+  ), locale);
+}
