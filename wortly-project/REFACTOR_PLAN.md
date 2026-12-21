@@ -1,6 +1,6 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phase 3 done (PR into the refactor branch). Next: Phase 4.
+Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3 and 4 done (PRs into the refactor branch). Next: Phase 5.
 
 Owner decisions (2026-12-21, "apply recommended options"):
 
@@ -129,6 +129,13 @@ One hook per PR, in `hooks/`. Each hook is called from `Home` **at the position 
 Result: `Home` logic is about 150 lines of hook calls; the JSX (about 1,300 lines) is still inline.
 
 ### Phase 4: screens out of `Home`'s JSX, 6 PRs
+
+**DONE 2026-12-21**, one PR, two commits. `page.tsx` 1,904 to 281 lines; its `CEILING` entry is gone. JSX moved verbatim with a script that works out each component's props and imports from the type checker; every component localizes its own output. Differences from the list below:
+- 4.3 became `SessionScreens` (the whole screen chain in one component, so React reuses the DOM between the Ready card, round break, question and end screens exactly as before; separate components per screen would remount where the old code reused), `QuestionView` and `SessionHeader`. `SessionWindow` and `PracticeTab` were not needed: the trainer `div` and the Practice layout are short and stay in `Home`. `SortDeck` is inside `QuestionView`.
+- Long prop lists are grouped by what they belong to, not by screen: `q` (`lib/current-question.ts`, the question's derived values, pure), `answers` (`useAnswerForm`), `outcome` (`lib/checked-outcome.ts`, pure), `rounds` (`sessionRounds`), `mascot`, `actions`, `swipe`, `flow`, `filters` (`useWordBankFilters`), `editor` (`useWordEditor`). The drill components take single fields (Interface Segregation, 5.3).
+- To get `Home` under 300 lines, three more pieces left it: `hooks/use-word-lists.ts` (the word-list memos), `hooks/use-word-status.ts` (`changeWordStatus`, `moveCurrentWordTo`) and `cardExit` (in `use-swipe-deck.ts`). Small handler moves: `openNew` (Add word) into `useWordEditor`, `chooseFocus` (Practice list) into `useSessionActions` (with a guard for Sort and Refresh, where the picker is never shown), `downloadBackup`/`importBackup` into `lib/backup-file.ts` (they take the locale).
+- New unit tests: `question.test.ts` (8).
+- **Open, owner to decide:** the visual test "complete screen" fails since `QuestionView` became a component: 354 to 356 pixels inside Wursti on the end screen differ (the 5x sprite sits on half pixels, and Chrome rounds its edges one pixel differently). The DOM, the boxes and the animations are identical. Proof that the old baseline is a stale raster, not a layout change: with the code from before the split, making the end screen lay out again (`display: none` and back) gives exactly the same picture as the split code. The baseline is unchanged; updating `session-complete-linux.png` needs the owner's OK.
 
 Each screen gets **only the props it uses** (Interface Segregation, see 5.3). Each calls `localizeNode` on its own output (trap 1). Same elements, same order (trap 3).
 

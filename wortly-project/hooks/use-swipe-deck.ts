@@ -1,4 +1,4 @@
-// Sort new words: the swipe hint on opening and the card deck you drag right or left.
+// Sort new words: the swipe hint on opening and the card deck you drag right or left; the card exit of Next and Skip.
 // Moved verbatim from Home; each hook is called where its code was.
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
@@ -125,4 +125,28 @@ export function useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow }
     },
   };
   return { flyCard, swipeHandlers };
+}
+
+// Old card slides away before the next one comes in (Next and Skip). Moved verbatim from app/page.tsx.
+export function cardExit({ exitingRef, holdKeyboard, animations, sessionOpen }: { exitingRef: RefObject<boolean>; holdKeyboard: () => void; animations: boolean; sessionOpen: boolean }) {
+  const withExit =
+    <A extends unknown[]>(fn: (...a: A) => void) =>
+    (...a: A) => {
+      if (exitingRef.current) return;
+      holdKeyboard();
+      const card = animations && sessionOpen
+        ? document.querySelector<HTMLElement>(".session-window .practice-card")
+        : null;
+      if (!card) {
+        fn(...a);
+        return;
+      }
+      exitingRef.current = true;
+      card.classList.add("card-out");
+      window.setTimeout(() => {
+        exitingRef.current = false;
+        fn(...a);
+      }, 150);
+    };
+  return withExit;
 }

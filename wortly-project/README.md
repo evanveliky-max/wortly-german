@@ -29,7 +29,7 @@ The static site is generated in `dist/`.
 
 Practice progress and language preference are stored in the browser's `localStorage` on the published site's origin. They are not automatically shared between different browsers or devices. The optional hosted-viewer sync in `persist.ts` is inactive on ordinary GitHub Pages because that host does not provide the viewer-specific `window.claude` APIs.
 
-Ukrainian answer checking supports the built-in Ukrainian equivalents in `app/page.tsx`. For meanings without a Ukrainian entry, the app falls back to the English meaning.
+Ukrainian answer checking supports the built-in Ukrainian equivalents in `lib/uk-meanings.ts`. For meanings without a Ukrainian entry, the app falls back to the English meaning.
 
 ## Build and hosting notes (single-file build)
     npm install --legacy-peer-deps

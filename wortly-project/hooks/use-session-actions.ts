@@ -10,7 +10,7 @@ import { hash, seededHash, practiceSessionKey, orderSessionKey, scoreSessionKey,
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
-export function useSessionActions({ mode, topic, focus, refreshRound, orderSeed, eligiblePool, pool, refreshIds, sessionIds, setOrderSeed, setRefreshRound, setRefreshIds, setRefreshTotal, setSessionIds, setSessionDone, setSessionScore, setRoundAck, setMode, setTopic, setCategoryOpen, setVisibleWordCount, reset }: { mode: Mode; topic: string; focus: Status | "priority"; refreshRound: number; orderSeed: string; eligiblePool: VocabWord[]; pool: VocabWord[]; refreshIds: string[] | null; sessionIds: string[] | null; setOrderSeed: Setter<string>; setRefreshRound: Setter<number>; setRefreshIds: Setter<string[] | null>; setRefreshTotal: Setter<number>; setSessionIds: Setter<string[] | null>; setSessionDone: Setter<string[]>; setSessionScore: Setter<SessionScore>; setRoundAck: Setter<number>; setMode: Setter<Mode>; setTopic: Setter<string>; setCategoryOpen: Setter<boolean>; setVisibleWordCount: Setter<number>; reset: () => void }) {
+export function useSessionActions({ mode, topic, focus, refreshRound, orderSeed, eligiblePool, pool, refreshIds, sessionIds, setOrderSeed, setRefreshRound, setRefreshIds, setRefreshTotal, setSessionIds, setSessionDone, setSessionScore, setRoundAck, setMode, setFocus, setTopic, setCategoryOpen, setVisibleWordCount, reset }: { mode: Mode; topic: string; focus: Status | "priority"; refreshRound: number; orderSeed: string; eligiblePool: VocabWord[]; pool: VocabWord[]; refreshIds: string[] | null; sessionIds: string[] | null; setOrderSeed: Setter<string>; setRefreshRound: Setter<number>; setRefreshIds: Setter<string[] | null>; setRefreshTotal: Setter<number>; setSessionIds: Setter<string[] | null>; setSessionDone: Setter<string[]>; setSessionScore: Setter<SessionScore>; setRoundAck: Setter<number>; setMode: Setter<Mode>; setFocus: Setter<Status | "priority">; setTopic: Setter<string>; setCategoryOpen: Setter<boolean>; setVisibleWordCount: Setter<number>; reset: () => void }) {
   const resetSession = () => {
     // Refresh known uses the round to rotate the exercise type per word.
     // Resetting the session must advance it too, not only reshuffle the words.
@@ -136,5 +136,43 @@ export function useSessionActions({ mode, topic, focus, refreshRound, orderSeed,
     );
     reset();
   };
-  return { resetSession, restartRefresh, chooseMode, selectTopic };
+  // Practice list (Smart mix and drills): switch to the saved session of that list.
+  const chooseFocus = (nextFocus: Status | "priority") => {
+    // The picker only shows outside Sort new words and Refresh known.
+    if (mode === "learn" || mode === "refresh") return;
+    const nextSessionKey = practiceSessionKey(
+      mode,
+      topic,
+      nextFocus,
+    );
+    setFocus(nextFocus);
+    setOrderSeed(
+      orderSeedFor(
+        orderSessionKey(
+          mode,
+          topic,
+          nextFocus,
+          refreshRound,
+        ),
+      ),
+    );
+    setSessionIds(
+      restorePracticeQueues()[nextSessionKey] ?? null,
+    );
+    setSessionDone(
+      restorePracticeSnapshots()[nextSessionKey] || [],
+    );
+    setSessionScore(
+      restoreSessionScores()[
+        scoreSessionKey(
+          mode,
+          topic,
+          nextFocus,
+          refreshRound,
+        )
+      ] || EMPTY_SESSION_SCORE,
+    );
+    reset();
+  };
+  return { resetSession, restartRefresh, chooseMode, selectTopic, chooseFocus };
 }

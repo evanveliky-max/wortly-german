@@ -24,6 +24,7 @@ export function useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHint
   const [editPastAuxiliary, setEditPastAuxiliary] = useState<"haben" | "sein">("haben");
   const [newTip, setNewTip] = useState("");
   const [editStatus, setEditStatus] = useState<Status>("new");
+  // photoDraft: the dialog's unsaved photo choice (undefined = unchanged, null = remove).
   const [photoDraft, setPhotoDraft] = useState<string | null | undefined>(undefined);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const openEdit = useCallback((w: VocabWord, itemProgress?: ProgressItem, personalTip?: string) => {
@@ -41,6 +42,21 @@ export function useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHint
     setPhotoDraft(undefined);
     setDialog(true);
   }, [locale]);
+  // Add word: an empty dialog.
+  const openNew = () => {
+    setEditing(null);
+    setNewKind("noun");
+    setNewGerman("");
+    setNewMeaning("");
+    setNewArticle("der");
+    setNewPlural("");
+    setEditPastParticiple("");
+    setEditPastAuxiliary("haben");
+    setNewTip("");
+    setNewHint("");
+    setPhotoDraft(undefined);
+    setDialog(true);
+  };
   const save = (e: FormEvent) => {
     e.preventDefault();
     let photoSaved = true;
@@ -166,5 +182,5 @@ export function useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHint
       toast.error(localizeText("This photo could not be opened", locale));
     }
   };
-  return { dialog, setDialog, editing, setEditing, newKind, setNewKind, newGerman, setNewGerman, newMeaning, setNewMeaning, newArticle, setNewArticle, newPlural, setNewPlural, editPastParticiple, setEditPastParticiple, editPastAuxiliary, setEditPastAuxiliary, newTip, setNewTip, editStatus, setEditStatus, newHint, setNewHint, photoDraft, setPhotoDraft, photoInputRef, openEdit, save, choosePhoto };
+  return { dialog, setDialog, editing, setEditing, newKind, setNewKind, newGerman, setNewGerman, newMeaning, setNewMeaning, newArticle, setNewArticle, newPlural, setNewPlural, editPastParticiple, setEditPastParticiple, editPastAuxiliary, setEditPastAuxiliary, newTip, setNewTip, editStatus, setEditStatus, newHint, setNewHint, photoDraft, setPhotoDraft, photoInputRef, openEdit, openNew, save, choosePhoto };
 }
