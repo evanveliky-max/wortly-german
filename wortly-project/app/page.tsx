@@ -1,10 +1,9 @@
 "use client";
 
-import { ChangeEvent, useCallback, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Brain, Camera, Clock3, GraduationCap, Check, ChevronDown, Copy, Download, Eye, Lightbulb, Languages, MoreHorizontal, Plus, RefreshCw, Search, Sparkles, Settings, Play, Upload, X } from "lucide-react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, BookOpen, Brain, Clock3, Check, ChevronDown, Eye, Lightbulb, Languages, MoreHorizontal, RefreshCw, Sparkles, Play, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,7 +36,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
-import { Article, CONJUGATION_PERSONS, GOETHE_WORDS, TOPICS, VocabWord, WordKind } from "./word-data";
+import { CONJUGATION_PERSONS, GOETHE_WORDS, TOPICS, VocabWord } from "./word-data";
 import { SEPARABLE_PROMPTS } from "./separable-prompts";
 import {
   matchesConjugation,
@@ -45,16 +44,14 @@ import {
   matchesMeaning,
   matchesPlural,
 } from "@/lib/answers";
-import { DATA_KEYS, isBackupPayload, createBackupPayload } from "@/lib/backup";
 import { writeTutorialState } from "@/lib/tutorial";
 import { IntroScreen, TourOverlay } from "@/components/tutorial/Tutorial";
 import { Perch } from "@/components/perch/Perch";
-import { PictureContext, WordPicture } from "@/components/word-picture";
-import { isPictureKey, isPictureValue } from "@/lib/picture";
+import { PictureContext } from "@/components/word-picture";
 import { seedCount } from "@/lib/session-order";
 import { Drill, Mode, Status, ProgressItem, ProgressMap, SessionScore, SessionHistoryEntry, WordEdits } from "@/app/types";
-import { EMPTY_SESSION_SCORE, PERCH_ENABLED, WORD_PICTURES_ENABLED, TEXT_MODES, WORD_BANK_BATCH } from "@/app/config";
-import { sessionProgressLabel, kinds, stateLabel } from "@/lib/labels";
+import { EMPTY_SESSION_SCORE, PERCH_ENABLED, WORD_PICTURES_ENABLED, TEXT_MODES } from "@/app/config";
+import { sessionProgressLabel, stateLabel } from "@/lib/labels";
 import { label, hasConjugation, germanAnswerText, defaultHint } from "@/lib/words";
 import { required, state, answerAccuracySum, answerAccuracyCount } from "@/lib/progress";
 import { restorePracticeSnapshots, restorePracticeQueues, restoreSessionScores } from "@/lib/storage";
@@ -70,8 +67,6 @@ import { WordStats } from "@/components/word/WordStats";
 import { SortCounts } from "@/components/stats/SortCounts";
 import { SessionSummary } from "@/components/stats/SessionSummary";
 import { SessionHistory } from "@/components/stats/SessionHistory";
-import { AccuracyRangeFilter } from "@/components/bank/AccuracyRangeFilter";
-import { WordBankGrid } from "@/components/bank/WordBankGrid";
 import { Result } from "@/components/session/Result";
 import { SessionFooterContext, SessionFooter } from "@/components/session/SessionFooter";
 import { useKeyboardHold, useBlurOnResult, useAnswerFieldAttributes, useFocusQuestionField, useBlurOnClose, useRoundBreakFocus, useBlurOnComplete } from "@/hooks/use-keyboard";
@@ -89,6 +84,9 @@ import { sessionRounds } from "@/lib/rounds";
 import { useRoundMarks, useSortCounts } from "@/hooks/use-rounds";
 import { useSwipeDemo, useSwipeDeck } from "@/hooks/use-swipe-deck";
 import { useWordEditor } from "@/hooks/use-word-editor";
+import { WordDialog } from "@/components/word/WordDialog";
+import { AppHeader } from "@/components/app/AppHeader";
+import { WordBankTab } from "@/components/bank/WordBankTab";
 
 export default function Home() {
   const [locale, setLocale] = useState<"en" | "uk">("en");
@@ -133,10 +131,10 @@ export default function Home() {
   const [refreshTotal, setRefreshTotal] = useState(0);
   const [refreshRound, setRefreshRound] = useState(0);
   const [orderSeed, setOrderSeed] = useState("wortly-initial-order");
-  const backupInputRef = useRef<HTMLInputElement>(null);
-  // Own photos by word id; photoDraft: the dialog's unsaved choice (undefined = unchanged, null = remove).
+  // Own photos by word id (the dialog's unsaved choice is photoDraft in hooks/use-word-editor.ts).
   const [pictures, setPictures] = useState<Record<string, string>>({});
-  const { dialog, setDialog, editing, setEditing, newKind, setNewKind, newGerman, setNewGerman, newMeaning, setNewMeaning, newArticle, setNewArticle, newPlural, setNewPlural, editPastParticiple, setEditPastParticiple, editPastAuxiliary, setEditPastAuxiliary, newTip, setNewTip, editStatus, setEditStatus, newHint, setNewHint, photoDraft, setPhotoDraft, photoInputRef, openEdit, save, choosePhoto } = useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHints, setProgress, setCustom, setPictures });
+  const wordEditor = useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHints, setProgress, setCustom, setPictures });
+  const { openEdit, openNew } = wordEditor;
   useLoadSavedData({ setLocale, setProgress, setCustom, setPictures, setWordEdits, setTips, setHints, setTab, setTopic, setMode, setSessionIds, setSessionDone, setFocus, setRefreshIds, setRefreshTotal, setRefreshRound, setSessionScore, setSessionHistory, setOrderSeed, setReady, setTutorial }, locale);
   usePersistData({ ready, progress, custom, wordEdits, tips, hints, tab, topic, mode, focus, refreshRound, sessionScore, sessionHistory, refreshIds, refreshTotal, sessionDone, sessionIds });
   const words = useMemo(
@@ -215,10 +213,8 @@ export default function Home() {
       studied: topicWords.length - bankCounts.new,
     };
   }, [topicWords, progress, bankCounts.new]);
-  const {
-    search, setSearch, visibleWordCount, setVisibleWordCount, bankStatus, setBankStatus, bankKind, setBankKind,
-    bankAccuracyMin, setBankAccuracyMin, bankAccuracyMax, setBankAccuracyMax, filtered, displayedWords, copyFiltered,
-  } = useWordBankFilters(topicWords, progress, locale);
+  const bankFilters = useWordBankFilters(topicWords, progress, locale);
+  const { setVisibleWordCount } = bankFilters;
   const eligiblePool = useMemo(() => {
     let p = topicWords.filter((w) =>
       mode === "learn"
@@ -354,56 +350,6 @@ export default function Home() {
   const skip = withExit(skipNow);
   const { flyCard, swipeHandlers } = useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow });
   const speak = (w: VocabWord) => playWord(w);
-  const downloadBackup = async () => {
-    const filename = `wortly-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    try {
-      const dl = await (window as any).claude?.use?.("downloads");
-      if (dl) {
-        await dl.save({ filename, data: JSON.stringify(createBackupPayload(), null, 2) });
-        toast.success(localizeText("Backup downloaded", locale));
-        return;
-      }
-    } catch {}
-    const blob = new Blob([JSON.stringify(createBackupPayload(), null, 2)], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `wortly-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
-    toast.success(localizeText("Backup downloaded", locale));
-  };
-  const importBackup = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    try {
-      const parsed: unknown = JSON.parse(await file.text());
-      if (!isBackupPayload(parsed)) throw new Error("Invalid backup");
-      // Photos are left out of the safety copy (too big for it); restore below never deletes a photo.
-      const safety = createBackupPayload();
-      for (const key of Object.keys(safety.data)) if (isPictureKey(key)) delete safety.data[key];
-      localStorage.setItem("wortly-pre-import-backup-v1", JSON.stringify(safety));
-      DATA_KEYS.forEach((key) => {
-        const value = parsed.data[key];
-        if (typeof value === "string") localStorage.setItem(key, value);
-        else localStorage.removeItem(key);
-      });
-      // Photos in the backup are added (or replace the same word's photo); others stay.
-      for (const [key, value] of Object.entries(parsed.data)) {
-        if (isPictureKey(key) && isPictureValue(value)) localStorage.setItem(key, value);
-      }
-      toast.success(localizeText("Backup restored. Reloading…", locale));
-      // Make sure the restored data reaches the cloud copy before reloading,
-      // otherwise the old cloud copy would be loaded back over it.
-      try { await (window as any).__wortlyFlush?.(); } catch {}
-      window.setTimeout(() => window.location.reload(), 350);
-    } catch {
-      toast.error(localizeText("That file is not a valid Wortly backup", locale));
-    }
-  };
   const changeWordStatus = useCallback((w: VocabWord, nextStatus: Status) => {
     setProgress((p) => {
       const old = p[w.id] || { seen: 0, earned: 0, possible: 0 };
@@ -602,104 +548,7 @@ export default function Home() {
           e.target.value = "";
         }}
       />
-      <header className="app-header">
-        <div className="brand">
-          <span>W</span>
-          <div>
-            <strong>Wortly</strong>
-            <small>Goethe A1 memory trainer</small>
-          </div>
-        </div>
-        <div className="status-summary">
-          <b>{counts.new}</b> new <b>{counts.learning}</b> learning <b>{counts.needs}</b> need practice{" "}
-          <b>{counts.known}</b> known
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              className="header-backup-button"
-              aria-label="Settings"
-              data-tour="settings"
-            >
-              <Settings size={16} /> Settings
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="practice-word-menu">
-            <DropdownMenuLabel>Language</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={() => changeLocale("en")}>
-              <Check style={{ visibility: locale === "en" ? "visible" : "hidden" }} /> English
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => changeLocale("uk")}>
-              <Check style={{ visibility: locale === "uk" ? "visible" : "hidden" }} /> Українська
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onSelect={() => {
-                const next = !animations;
-                setAnimations(next);
-                try { localStorage.setItem("wortly-fx-v1", next ? "on" : "off"); } catch {}
-              }}
-            >
-              <Check style={{ visibility: animations ? "visible" : "hidden" }} /> Animations
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={!animations}
-              onSelect={() => {
-                const next = !perchOn;
-                setPerchOn(next);
-                try { localStorage.setItem("wortly-perch-v1", next ? "on" : "off"); } catch {}
-              }}
-            >
-              <Check style={{ visibility: perchOn ? "visible" : "hidden" }} /> Wursti jumps around
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => {
-                // Start after the menu has closed and returned focus to the gear button.
-                if (sessionOpen) return;
-                requestAnimationFrame(() => setTutorial("intro"));
-              }}
-            >
-              <GraduationCap /> Show tutorial
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel>Data safety</DropdownMenuLabel>
-            <DropdownMenuItem onSelect={downloadBackup}>
-              <Download /> Download backup
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => backupInputRef.current?.click()}>
-              <Upload /> Restore backup
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <input
-          ref={backupInputRef}
-          type="file"
-          accept="application/json,.json"
-          className="sr-only"
-          onChange={importBackup}
-          aria-label="Restore Wortly backup file"
-        />
-        <Button
-          data-tour="add-word"
-          onClick={() => {
-            setEditing(null);
-            setNewKind("noun");
-            setNewGerman("");
-            setNewMeaning("");
-            setNewArticle("der");
-            setNewPlural("");
-            setEditPastParticiple("");
-            setEditPastAuxiliary("haben");
-            setNewTip("");
-            setNewHint("");
-            setPhotoDraft(undefined);
-            setDialog(true);
-          }}
-        >
-          <Plus size={16} /> Add word
-        </Button>
-      </header>
+      <AppHeader counts={counts} changeLocale={changeLocale} animations={animations} setAnimations={setAnimations} perchOn={perchOn} setPerchOn={setPerchOn} sessionOpen={sessionOpen} setTutorial={setTutorial} openNew={openNew} />
       {tab === "history" ? (
         <SessionHistory history={sessionHistory} onBack={() => setTab("bank")} />
       ) : (
@@ -1530,356 +1379,11 @@ export default function Home() {
           </section>
         </TabsContent>
         <TabsContent value="bank">
-          <section className="bank">
-            <div className="bank-toolbar" data-tour="bank-toolbar" data-perch-home>
-              <div>
-                <span className="eyebrow">{topic}</span>
-                <h2>{filtered.length} matching words</h2>
-              </div>
-              <label>
-                <Search size={17} />
-                <input
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setVisibleWordCount(WORD_BANK_BATCH);
-                  }}
-                  placeholder="Search word, meaning, or example"
-                />
-              </label>
-              <Select
-                value={bankStatus}
-                onValueChange={(value) => {
-                  setBankStatus(value as Status | "all");
-                  setVisibleWordCount(WORD_BANK_BATCH);
-                }}
-              >
-                <SelectTrigger
-                  className="bank-filter"
-                  aria-label="Filter word bank by status"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All statuses</SelectItem>
-                  <SelectItem value="new">New</SelectItem>
-                  <SelectItem value="learning">Learning</SelectItem>
-                  <SelectItem value="needs">Needs practice</SelectItem>
-                  <SelectItem value="known">Known</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select
-                value={bankKind}
-                onValueChange={(value) => {
-                  setBankKind(value as WordKind | "all");
-                  setVisibleWordCount(WORD_BANK_BATCH);
-                }}
-              >
-                <SelectTrigger
-                  className="bank-filter"
-                  aria-label="Filter word bank by type"
-                >
-                  <SelectValue placeholder="All types" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All types</SelectItem>
-                  {kinds.map((kind) => (
-                    <SelectItem value={kind.value} key={kind.value}>
-                      {kind.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <AccuracyRangeFilter
-                key={`${bankAccuracyMin}-${bankAccuracyMax}`}
-                min={bankAccuracyMin}
-                max={bankAccuracyMax}
-                onCommit={(min, max) => {
-                  setBankAccuracyMin(min);
-                  setBankAccuracyMax(max);
-                  setVisibleWordCount(WORD_BANK_BATCH);
-                }}
-              />
-              {(search || bankStatus !== "all" || bankKind !== "all" || bankAccuracyMin !== 0 || bankAccuracyMax !== 100) && (
-                <Button
-                  variant="ghost"
-                  className="clear-bank-filters"
-                  onClick={() => {
-                    setSearch("");
-                    setBankStatus("all");
-                    setBankKind("all");
-                    setBankAccuracyMin(0);
-                    setBankAccuracyMax(100);
-                    setVisibleWordCount(WORD_BANK_BATCH);
-                  }}
-                >
-                  <X size={15} /> Clear filters
-                </Button>
-              )}
-              <Button variant="outline" onClick={copyFiltered}>
-                <Copy size={16} />
-                Copy list ({filtered.length})
-              </Button>
-            </div>
-            <section className="bank-stats" data-tour="bank-stats" aria-label={`${topic} learning stats`}>
-              <div className="bank-stats-head">
-                <div>
-                  <span className="eyebrow">Your progress</span>
-                  <strong>
-                    {topic === "All words" ? "Overall learning stats" : `${topic} stats`}
-                  </strong>
-                </div>
-                <div className="bank-stats-actions">
-                  <span>{bankLearningStats.studied} / {topicWords.length} studied</span>
-                  <Button variant="outline" onClick={() => setTab("history")}>
-                    <Clock3 size={16} /> View history
-                  </Button>
-                </div>
-              </div>
-              <Progress
-                value={
-                  topicWords.length
-                    ? (bankLearningStats.studied / topicWords.length) * 100
-                    : 0
-                }
-              />
-              <div className="bank-stat-grid">
-                <div className="status-known">
-                  <strong>{bankCounts.known}</strong>
-                  <span>Known</span>
-                </div>
-                <div className="status-learning">
-                  <strong>{bankCounts.learning}</strong>
-                  <span>Learning</span>
-                </div>
-                <div className="status-needs">
-                  <strong>{bankCounts.needs}</strong>
-                  <span>Needs practice</span>
-                </div>
-                <div className="status-new">
-                  <strong>{bankCounts.new}</strong>
-                  <span>New</span>
-                </div>
-                <div>
-                  <strong>{bankLearningStats.answers}</strong>
-                  <span>Answers</span>
-                </div>
-                <div>
-                  <strong>{bankLearningStats.accuracy}%</strong>
-                  <span>Accuracy</span>
-                </div>
-              </div>
-            </section>
-            <WordBankGrid
-              words={displayedWords}
-              progress={progress}
-              tips={tips}
-              onEdit={openEdit}
-              onChangeStatus={changeWordStatus}
-            />
-            {displayedWords.length < filtered.length && (
-              <div className="load-more-words">
-                <small>
-                  Showing {displayedWords.length} of {filtered.length}
-                </small>
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    setVisibleWordCount((count) => count + WORD_BANK_BATCH)
-                  }
-                >
-                  Show more
-                </Button>
-              </div>
-            )}
-          </section>
+          <WordBankTab topic={topic} filters={bankFilters} bankLearningStats={bankLearningStats} topicWords={topicWords} setTab={setTab} bankCounts={bankCounts} progress={progress} tips={tips} openEdit={openEdit} changeWordStatus={changeWordStatus} />
         </TabsContent>
       </Tabs>
       )}
-      <Dialog open={dialog} onOpenChange={setDialog}>
-        <DialogContent className="word-dialog editable-word-dialog" showCloseButton={false}>
-          <div className="word-dialog-bar">
-            <DialogTitle>
-              {editing ? "Edit word" : "Add your own A1 word"}
-            </DialogTitle>
-            <DialogClose asChild>
-              <button type="button" className="word-dialog-close" aria-label="Close">
-                <X size={18} strokeWidth={2.8} />
-                <span>Close</span>
-              </button>
-            </DialogClose>
-          </div>
-          <DialogDescription className="word-dialog-desc">
-            {editing
-              ? "Update the word, its forms, meaning, status, or memory tip."
-              : "Add nouns, verbs, phrases, or any word you need."}
-          </DialogDescription>
-          <form className="word-form" onSubmit={save}>
-            {editing && (
-              <>
-                <WordTitle word={editing} />
-                <label>
-                  Status
-                  <Select
-                    value={editStatus}
-                    onValueChange={(v) => setEditStatus(v as Status)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(["new", "learning", "needs", "known"] as Status[]).map(
-                        (s) => (
-                          <SelectItem value={s} key={s}>
-                            {stateLabel[s]}
-                          </SelectItem>
-                        ),
-                      )}
-                    </SelectContent>
-                  </Select>
-                </label>
-              </>
-            )}
-            <label>
-              Word type
-              <Select
-                value={newKind}
-                onValueChange={(v) => setNewKind(v as WordKind)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {kinds.map((k) => (
-                    <SelectItem key={k.value} value={k.value}>
-                      {k.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </label>
-            {newKind === "noun" && (
-              <label>
-                Article
-                <Select
-                  value={newArticle}
-                  onValueChange={(v) => setNewArticle(v as Article)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(["der", "die", "das"] as Article[]).map((a) => (
-                      <SelectItem value={a} key={a}>
-                        {a}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </label>
-            )}
-            <label>
-              German
-              <input
-                required
-                value={newGerman}
-                onChange={(e) => setNewGerman(e.target.value)}
-                placeholder={newKind === "verb" ? "anfangen" : "Wohnung"}
-              />
-            </label>
-            {newKind === "noun" && (
-              <label>
-                Plural
-                <input
-                  value={newPlural}
-                  onChange={(e) => setNewPlural(e.target.value)}
-                  placeholder="Wohnungen"
-                />
-              </label>
-            )}
-            {newKind === "verb" && (!editing || editing.past?.kind !== "preterite") && (
-              <>
-                <label>
-                  Past participle (optional)
-                  <input
-                    value={editPastParticiple}
-                    onChange={(e) => setEditPastParticiple(e.target.value)}
-                    placeholder="gemacht"
-                  />
-                </label>
-                <label>
-                  Helping verb
-                  <Select value={editPastAuxiliary} onValueChange={(value) => setEditPastAuxiliary(value as "haben" | "sein")}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="haben">haben</SelectItem>
-                      <SelectItem value="sein">sein</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </label>
-              </>
-            )}
-            <label>
-              {locale === "uk" ? "Значення українською" : "English meaning"}
-              <input
-                required
-                value={newMeaning}
-                onChange={(e) => setNewMeaning(e.target.value)}
-                placeholder={locale === "uk" ? "починати" : "to begin"}
-              />
-            </label>
-            <label>
-              Hint (optional)
-              <input
-                value={newHint}
-                onChange={(e) => setNewHint(e.target.value)}
-                placeholder="Shown before you answer"
-              />
-            </label>
-            <label>
-              Memory tip (optional)
-              <input
-                value={newTip}
-                onChange={(e) => setNewTip(e.target.value)}
-                placeholder="an + fangen → starts separately"
-              />
-            </label>
-            {WORD_PICTURES_ENABLED && (() => {
-              const savedPhoto = editing ? pictures[editing.id] : undefined;
-              const shownPhoto = photoDraft === undefined ? savedPhoto : photoDraft;
-              return (
-                <div className="word-photo-field">
-                  <span className="word-photo-label">Photo (optional)</span>
-                  <div className="word-photo-row">
-                    {shownPhoto ? (
-                      <img className="word-photo-preview" src={shownPhoto} alt="" />
-                    ) : editing ? (
-                      <WordPicture wordId={editing.id} size="md" className="word-photo-emoji" />
-                    ) : null}
-                    <Button type="button" variant="outline" onClick={() => photoInputRef.current?.click()}>
-                      <Camera size={16} /> {shownPhoto ? "Change photo" : "Choose photo"}
-                    </Button>
-                    {shownPhoto && (
-                      <Button type="button" variant="ghost" onClick={() => setPhotoDraft(null)}>
-                        Remove photo
-                      </Button>
-                    )}
-                  </div>
-                  <input
-                    ref={photoInputRef}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    data-testid="word-photo-input"
-                    onChange={choosePhoto}
-                  />
-                </div>
-              );
-            })()}
-            <Button type="submit">Save</Button>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <WordDialog editor={wordEditor} pictures={pictures} />
     </main>
   ), locale)}
       {tutorial === "intro" && !sessionOpen && (
