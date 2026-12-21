@@ -1,6 +1,6 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3 and 4 done (PRs into the refactor branch). Next: Phase 5.
+Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3, 4 and 5 done (PRs into the refactor branch). Next: Phase 6.
 
 Owner decisions (2026-12-21, "apply recommended options"):
 
@@ -148,7 +148,13 @@ Each screen gets **only the props it uses** (Interface Segregation, see 5.3). Ea
 
 Result: `app/page.tsx` under 300 lines; its `CEILING` entry is removed.
 
-### Phase 5: other SOLID principles, only where they pay off
+### Phase 5: other SOLID principles, only where they pay off - DONE 2026-12-21
+
+**DONE 2026-12-21**, one PR (decision 4), three commits, no behaviour change:
+- 5.1 `lib/drills/` (one definition per drill, `DRILL_LIST`, `drillOf`, `shownDrill`) and `components/drills/question-views.tsx` (`QUESTION_VIEWS`). Done in one PR, not one per drill. Grading, result chips and rows, the article rule, the list filter, the built-in hint, the empty-list text and the drills menu read the registry. The question components keep their narrow props (5.3); the registry maps a shared contract onto them with plain render functions, so element types and DOM reuse stay as before. Left per-drill on purpose: the extra line on the result card (`Result.tsx`, three small JSX branches) and Refresh's Keep known rule. `drills.test.ts`: every drill through the same contract, plus the old rules (eligibility checked against the old filters over all 699 words).
+- 5.2 `lib/storage-keys.ts` (`STORAGE_KEYS`, `KeyValueStore`); no key literal is left in the code; `lib/storage.ts`, `createBackupPayload` and the order-seed helpers take the store (default `localStorage`). The whole table is frozen by a test; migrations and backup are tested on an in-memory store. Hooks still use `localStorage` directly (they are the browser edge).
+- 5.3 Nothing to change: props are grouped and narrow, and the only contexts are still `LocaleContext`, `SessionFooterContext`, `PictureContext`. No `SessionActionsContext` was needed.
+- 5.4 `TEXT_PATTERNS` and `NODE_PATTERNS` tables in `lib/localize.tsx` (same order as the old chain; compared with the old code on 5,382 strings, identical), and `useLocalized()`, used by the 22 components that needed the locale only for that.
 
 Ranked by value. Each is optional and its own PR (or small series).
 
