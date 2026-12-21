@@ -1,7 +1,6 @@
 // Present-tense conjugation table of a verb (moved from app/page.tsx).
 import { VocabWord, CONJUGATION_PERSONS } from "@/app/word-data";
-import { useContext } from "react";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 import { hasConjugation } from "@/lib/words";
 import { Button } from "@/components/ui/button";
 import { playWord } from "@/lib/speech";
@@ -14,9 +13,9 @@ export function ConjugationSummary({
   word: VocabWord;
   compact?: boolean;
 }) {
-  const locale = useContext(LocaleContext);
+  const localize = useLocalized();
   if (!hasConjugation(word)) return null;
-  return localizeNode((
+  return localize((
     <div className={`conjugation-summary${compact ? " conjugation-summary-compact" : ""}`}>
       <div className="conjugation-summary-head">
         <span>Present tense</span>
@@ -41,5 +40,5 @@ export function ConjugationSummary({
         ))}
       </div>
     </div>
-  ), locale);
+  ));
 }

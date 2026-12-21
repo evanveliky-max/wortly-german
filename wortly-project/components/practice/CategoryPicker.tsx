@@ -1,11 +1,11 @@
 // The Category picker (word group), shown on the Practice and Word bank tabs (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Check } from "lucide-react";
 import { Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
 import { TOPICS, type VocabWord } from "@/app/word-data";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type CategoryPickerProps = {
   categoryOpen: boolean;
@@ -17,8 +17,8 @@ export type CategoryPickerProps = {
 };
 
 export function CategoryPicker({ categoryOpen, setCategoryOpen, topic, topicWords, selectTopic, topicCounts }: CategoryPickerProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <div className="category-picker-shell" data-tour="category">
       <div className="category-picker-label">
         <span className="eyebrow">Category</span>
@@ -78,5 +78,5 @@ export function CategoryPicker({ categoryOpen, setCategoryOpen, topic, topicWord
         </PopoverContent>
       </Popover>
     </div>
-  ), locale);
+  ));
 }

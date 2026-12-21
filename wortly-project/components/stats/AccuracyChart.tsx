@@ -1,12 +1,11 @@
 // Accuracy by session chart in the session history (moved from app/page.tsx).
-import { useContext } from "react";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export function AccuracyChart({ points }: { points: Array<{ session: number; accuracy: number }> }) {
-  const locale = useContext(LocaleContext);
+  const localize = useLocalized();
   const x = (index: number) => points.length === 1 ? 215 : 42 + index * 346 / (points.length - 1);
   const y = (accuracy: number) => 150 - accuracy * 1.35;
-  return localizeNode((
+  return localize((
     <div className="history-chart-plot" role="img" aria-label={`Accuracy by session: ${points.map((point) => `${point.session}: ${point.accuracy}%`).join(", ")}`}>
       <svg viewBox="0 0 400 190" aria-hidden="true">
         {[0, 50, 100].map((value) => (
@@ -24,5 +23,5 @@ export function AccuracyChart({ points }: { points: Array<{ session: number; acc
         ))}
       </svg>
     </div>
-  ), locale);
+  ));
 }

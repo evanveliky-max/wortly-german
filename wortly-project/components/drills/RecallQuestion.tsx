@@ -1,5 +1,5 @@
 // Recall drill: English to German (with article for nouns), hint, Check (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { ArticlePicker } from "@/components/word/ArticlePicker";
 import { matchesGerman } from "@/lib/answers";
 import { germanAnswerText } from "@/lib/words";
@@ -7,7 +7,7 @@ import { Lightbulb } from "lucide-react";
 import { SessionFooter } from "@/components/session/SessionFooter";
 import { Button } from "@/components/ui/button";
 import type { VocabWord, Article } from "@/app/word-data";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type RecallQuestionProps = {
   question: VocabWord;
@@ -25,8 +25,8 @@ export type RecallQuestionProps = {
 };
 
 export function RecallQuestion({ question, isNoun, shakeId, shaking, article, setArticle, checked, recall, setRecall, check, questionHint, skip }: RecallQuestionProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <>
       <span className="eyebrow">Recall from English</span>
       <h1>{question.meaning}</h1>
@@ -81,5 +81,5 @@ export function RecallQuestion({ question, isNoun, shakeId, shaking, article, se
         </div></SessionFooter>
       ) : null}
     </>
-  ), locale);
+  ));
 }

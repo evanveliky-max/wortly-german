@@ -1,8 +1,7 @@
 // Practice list (Learning, Needs practice, Known, New, Priority) for Smart mix and the drills (moved verbatim from app/page.tsx).
-import { useContext } from "react";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import type { Status } from "@/app/types";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type PracticeListPickerProps = {
   focus: Status | "priority";
@@ -10,8 +9,8 @@ export type PracticeListPickerProps = {
 };
 
 export function PracticeListPicker({ focus, chooseFocus }: PracticeListPickerProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <div className="practice-focus-control">
       <span>Practice list</span>
       {(
@@ -40,5 +39,5 @@ export function PracticeListPicker({ focus, chooseFocus }: PracticeListPickerPro
         </Select>
       )}
     </div>
-  ), locale);
+  ));
 }

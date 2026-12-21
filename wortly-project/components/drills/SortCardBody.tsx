@@ -1,11 +1,10 @@
 // Sort new words: the top card's body, swipe tags and the Skip / Add to learning footer (moved verbatim from app/page.tsx).
-import { useContext } from "react";
 import { SortWordBody } from "@/components/word/SortWordBody";
 import { SessionFooter } from "@/components/session/SessionFooter";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { VocabWord } from "@/app/word-data";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type SortCardBodyProps = {
   question: VocabWord;
@@ -15,8 +14,8 @@ export type SortCardBodyProps = {
 };
 
 export function SortCardBody({ question, questionTip, speak, flyCard }: SortCardBodyProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <>
       <span className="swipe-tag swipe-tag-add" aria-hidden="true">Add to learning</span>
       <span className="swipe-tag swipe-tag-skip" aria-hidden="true">Skip</span>
@@ -34,5 +33,5 @@ export function SortCardBody({ question, questionTip, speak, flyCard }: SortCard
       </div>
       </SessionFooter>
     </>
-  ), locale);
+  ));
 }

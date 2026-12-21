@@ -1,12 +1,12 @@
 // Separable verbs drill: complete a short sentence (verb and prefix), with Check (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { matchesConjugation } from "@/lib/answers";
 import { Lightbulb } from "lucide-react";
 import { SessionFooter } from "@/components/session/SessionFooter";
 import { Button } from "@/components/ui/button";
 import type { VocabWord } from "@/app/word-data";
 import type { SeparablePrompt } from "@/app/separable-prompts";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export type SeparableQuestionProps = {
   question: VocabWord;
@@ -23,8 +23,8 @@ export type SeparableQuestionProps = {
 };
 
 export function SeparableQuestion({ question, separablePrompt, checked, separableVerb, setSeparableVerb, separableReady, check, separablePrefix, setSeparablePrefix, questionHint, skip }: SeparableQuestionProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <>
       <span className="eyebrow">Separable verbs · present tense</span>
       <h1>{question.german}</h1>
@@ -78,5 +78,5 @@ export function SeparableQuestion({ question, separablePrompt, checked, separabl
         </div></SessionFooter>
       ) : null}
     </>
-  ), locale);
+  ));
 }

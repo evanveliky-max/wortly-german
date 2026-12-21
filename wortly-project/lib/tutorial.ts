@@ -1,7 +1,8 @@
 // First-run intro and guided tour: saved state and step definitions. Pure data and functions, unit tested.
 // The key is not part of DATA_KEYS (like wortly-locale and wortly-fx-v1): restoring a backup must not replay the tour.
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
-export const TUTORIAL_KEY = "wortly-tutorial-v1";
+export const TUTORIAL_KEY = STORAGE_KEYS.tutorial;
 export const TUTORIAL_VERSION = 1;
 
 export type TutorialStatus = "done" | "skipped";

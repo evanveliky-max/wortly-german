@@ -37,3 +37,18 @@ describe("localizeNode", () => {
     expect(el.props.children.type).toBe(Child);
   });
 });
+
+describe("useLocalized", () => {
+  test("translates a component's own output in the locale from LocaleContext", async () => {
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { LocaleContext, useLocalized } = await import("@/lib/localize");
+    const Own = () => {
+      const localize = useLocalized();
+      return localize(createElement("button", { title: "Practice" }, "Done")) as ReactElement;
+    };
+    const render = (locale: "en" | "uk") =>
+      renderToStaticMarkup(createElement(LocaleContext.Provider, { value: locale }, createElement(Own)));
+    expect(render("uk")).toBe('<button title="Практика">Готово</button>');
+    expect(render("en")).toBe('<button title="Practice">Done</button>');
+  });
+});

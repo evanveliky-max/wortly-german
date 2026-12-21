@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Settings, Check, GraduationCap, Download, Upload } from "lucide-react";
 import { LocaleContext, localizeNode } from "@/lib/localize";
 import { downloadBackup } from "@/lib/backup-file";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 export type SettingsMenuProps = {
   changeLocale: (selected: "en" | "uk") => void;
@@ -44,7 +45,7 @@ export function SettingsMenu({ changeLocale, animations, setAnimations, perchOn,
           onSelect={() => {
             const next = !animations;
             setAnimations(next);
-            try { localStorage.setItem("wortly-fx-v1", next ? "on" : "off"); } catch {}
+            try { localStorage.setItem(STORAGE_KEYS.fx, next ? "on" : "off"); } catch {}
           }}
         >
           <Check style={{ visibility: animations ? "visible" : "hidden" }} /> Animations
@@ -54,7 +55,7 @@ export function SettingsMenu({ changeLocale, animations, setAnimations, perchOn,
           onSelect={() => {
             const next = !perchOn;
             setPerchOn(next);
-            try { localStorage.setItem("wortly-perch-v1", next ? "on" : "off"); } catch {}
+            try { localStorage.setItem(STORAGE_KEYS.perch, next ? "on" : "off"); } catch {}
           }}
         >
           <Check style={{ visibility: perchOn ? "visible" : "hidden" }} /> Wursti jumps around

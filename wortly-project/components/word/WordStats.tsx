@@ -1,7 +1,6 @@
 // Attempts, mistakes and accuracy of one word (moved from app/page.tsx).
 import { ProgressItem } from "@/app/types";
-import { useContext } from "react";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 import { answerMistakes, answerAccuracy } from "@/lib/progress";
 
 export function WordStats({
@@ -11,12 +10,12 @@ export function WordStats({
   progress?: ProgressItem;
   compact?: boolean;
 }) {
-  const locale = useContext(LocaleContext);
+  const localize = useLocalized();
   const attempts = progress?.seen || 0;
   const mistakes = progress ? answerMistakes(progress) : 0;
   const accuracyValue = answerAccuracy(progress);
   const accuracy = accuracyValue === null ? "—" : `${accuracyValue}%`;
-  return localizeNode((
+  return localize((
     <div
       className={`word-stats${compact ? " word-stats-compact" : ""}`}
       aria-label="Current word statistics"
@@ -34,5 +33,5 @@ export function WordStats({
         <span>Accuracy</span>
       </div>
     </div>
-  ), locale);
+  ));
 }

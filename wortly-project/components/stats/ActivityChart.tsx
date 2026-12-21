@@ -1,11 +1,10 @@
 // Sessions by day chart in the session history (moved from app/page.tsx).
-import { useContext } from "react";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
 
 export function ActivityChart({ days }: { days: Array<{ day: string; sessions: number }> }) {
-  const locale = useContext(LocaleContext);
+  const localize = useLocalized();
   const max = Math.max(1, ...days.map((day) => day.sessions));
-  return localizeNode((
+  return localize((
     <div className="history-chart-plot" role="img" aria-label={`Sessions by day: ${days.map((day) => `${day.day}: ${day.sessions}`).join(", ")}`}>
       <svg viewBox="0 0 400 190" aria-hidden="true">
         <line x1="42" x2="390" y1="151" y2="151" stroke="#e6ebef" />
@@ -29,5 +28,5 @@ export function ActivityChart({ days }: { days: Array<{ day: string; sessions: n
         })}
       </svg>
     </div>
-  ), locale);
+  ));
 }

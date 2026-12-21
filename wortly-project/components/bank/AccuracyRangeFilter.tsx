@@ -1,6 +1,6 @@
 // Word bank filter by accuracy range (moved from app/page.tsx).
-import { useContext, useState } from "react";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useState } from "react";
+import { useLocalized } from "@/lib/localize";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
@@ -15,11 +15,11 @@ export function AccuracyRangeFilter({
   max: number;
   onCommit: (min: number, max: number) => void;
 }) {
-  const locale = useContext(LocaleContext);
+  const localize = useLocalized();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<[number, number]>([min, max]);
   const active = min !== 0 || max !== 100;
-  return localizeNode((
+  return localize((
     <Popover
       open={open}
       onOpenChange={(nextOpen) => {
@@ -64,5 +64,5 @@ export function AccuracyRangeFilter({
         </Button>
       </PopoverContent>
     </Popover>
-  ), locale);
+  ));
 }

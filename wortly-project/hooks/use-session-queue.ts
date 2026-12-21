@@ -7,6 +7,7 @@ import type { Mode, Status, ProgressMap, SessionScore, SessionHistoryEntry } fro
 import { state } from "@/lib/progress";
 import { restoreRefreshSnapshots, restoreSortSnapshots, restorePracticeSnapshots, restoreSortQueues, restorePracticeQueues } from "@/lib/storage";
 import { practiceSessionKey, orderSessionKey } from "@/lib/session-keys";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -88,7 +89,7 @@ export function useStaleSessionCleanup({ ready, words, progress, mode, topic, fo
     for (const key of Object.keys(sortQueues))
       if (!(mode === "learn" && key === currentKey) && !sortDone[key]?.length)
         delete sortQueues[key];
-    localStorage.setItem("wortly-sort-queues-v1", JSON.stringify(sortQueues));
+    localStorage.setItem(STORAGE_KEYS.sortQueues, JSON.stringify(sortQueues));
     const practiceQueues = restorePracticeQueues();
     const practiceDone = restorePracticeSnapshots();
     for (const key of Object.keys(practiceQueues))
@@ -98,7 +99,7 @@ export function useStaleSessionCleanup({ ready, words, progress, mode, topic, fo
       )
         delete practiceQueues[key];
     localStorage.setItem(
-      "wortly-practice-queues-v1",
+      STORAGE_KEYS.practiceQueues,
       JSON.stringify(practiceQueues),
     );
     const refreshSnapshots = restoreRefreshSnapshots();
@@ -109,7 +110,7 @@ export function useStaleSessionCleanup({ ready, words, progress, mode, topic, fo
       )
         delete refreshSnapshots[key];
     localStorage.setItem(
-      "wortly-refresh-sessions-v1",
+      STORAGE_KEYS.refreshSessions,
       JSON.stringify(refreshSnapshots),
     );
     // The open list: reset only if it is not on screen and nothing was answered.
@@ -119,7 +120,7 @@ export function useStaleSessionCleanup({ ready, words, progress, mode, topic, fo
         const snapshots = restoreRefreshSnapshots();
         delete snapshots[topic];
         localStorage.setItem(
-          "wortly-refresh-sessions-v1",
+          STORAGE_KEYS.refreshSessions,
           JSON.stringify(snapshots),
         );
         setRefreshIds(null);
@@ -128,7 +129,7 @@ export function useStaleSessionCleanup({ ready, words, progress, mode, topic, fo
       const queues = mode === "learn" ? restoreSortQueues() : restorePracticeQueues();
       delete queues[currentKey!];
       localStorage.setItem(
-        mode === "learn" ? "wortly-sort-queues-v1" : "wortly-practice-queues-v1",
+        mode === "learn" ? STORAGE_KEYS.sortQueues : STORAGE_KEYS.practiceQueues,
         JSON.stringify(queues),
       );
       setSessionIds(null);

@@ -1,7 +1,7 @@
 // What the trainer shows: the Ready card, a round break, the question, or the end of the list
 // (Refresh complete, Session complete, Done card, nothing to practice). One component, so React
 // reuses the same DOM between these screens as before the move (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { SessionFooterContext } from "@/components/session/SessionFooter";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import { EMPTY_SESSION_SCORE } from "@/app/config";
 import { QuestionView, type QuestionActions, type SwipeDeck } from "@/components/session/QuestionView";
 import type { CheckedOutcome } from "@/lib/checked-outcome";
 import type { Mode, SessionScore, ProgressMap } from "@/app/types";
-import { LocaleContext, localizeNode } from "@/lib/localize";
+import { useLocalized } from "@/lib/localize";
+import { drillOf } from "@/lib/drills";
 import type { CurrentQuestion } from "@/lib/current-question";
 import type { sessionRounds } from "@/lib/rounds";
 import type { useAnswerForm } from "@/hooks/use-answer-form";
@@ -56,8 +57,8 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
   const { resetSession, holdKeyboard, openSession, setRoundAck, setSessionOpen, restartRefresh, chooseMode } = flow;
   const { question, resolved } = q;
   const { sessionTotal, inRounds, roundNumber, roundCount, sessionCompleted, sessionProgress, roundBreak, roundStart, roundTotal } = rounds;
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+  const localize = useLocalized();
+  return localize((
     <SessionFooterContext.Provider value={sessionOpen && !inlineActions ? footerEl : null}>
     {!sessionOpen && question ? (
       <div className="session-start" data-tour="session-start" data-perch-home>
@@ -189,15 +190,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
             : "Nothing to practice here"}
         </h2>
         <p>
-            {resolved === "forms"
-              ? "This mode contains studied nouns with plural information."
-              : resolved === "conjugation"
-                ? "This mode contains studied verbs with present-tense forms."
-              : resolved === "past"
-                ? "This mode contains studied verbs with A1 past forms."
-              : resolved === "separable"
-                ? "This mode contains studied separable verbs."
-              : "Try another topic, status, or mode."}
+            {drillOf(resolved)?.emptyNote ?? "Try another topic, status, or mode."}
         </p>
         <Button
           onClick={() =>
@@ -209,5 +202,5 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
       </div>
     )}
     </SessionFooterContext.Provider>
-  ), locale);
+  ));
 }
