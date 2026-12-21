@@ -1,6 +1,6 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status (2026-12-21): **approved by the owner.** Phase 0 and Phase 1 done. Next: Phase 2.
+Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (all in PR #16). Next: Phase 3.
 
 Owner decisions (2026-12-21, "apply recommended options"):
 
@@ -91,7 +91,11 @@ Moves only: cut, paste, export, import. No renames, no logic edits. After each m
 
 Result: `page.tsx` about 3,800 lines, all of it React.
 
-### Phase 2: leaf components out of `page.tsx` (lines 4794 to 5497), 4 PRs
+### Phase 2: leaf components out of `page.tsx` (lines 4794 to 5497) - DONE 2026-12-21
+
+Done as planned, one component per file; `WordStats` went to `components/word/` (it shows one word's numbers). Moves checked line by line, bundle size identical, `page.tsx` 3,919 to 3,191 lines. e2e: 97/98 in the full run; the miss was the `complete screen` screenshot (only the mascot's pixels differed). On repeat it failed 1 of 4, then passed 44 of 44; the Phase 1 commit passed 14 of 14. The diff is always Wursti's win pose, drawn by code this phase did not touch (`pixel-fx.tsx`, CSS `v20`), so it is recorded as a timing flake, not changed. Watch it in Phase 3.
+
+Original steps:
 
 They already take props and already localise themselves, so these are moves. Same root elements, same class names.
 
