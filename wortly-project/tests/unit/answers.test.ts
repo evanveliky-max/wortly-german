@@ -20,6 +20,10 @@ describe("clean", () => {
     expect(clean("Bücher, (bitte).")).toBe("buecher bitte");
     expect(clean("ÄÖÜ")).toBe("aeoeue");
   });
+  test("curly apostrophes and quotes from the iPhone keyboard become straight", () => {
+    expect(clean("doctor\u2019s")).toBe("doctor's");
+    expect(clean("\u201Chi\u201D")).toBe('"hi"');
+  });
 });
 
 describe("matchesGerman", () => {
@@ -87,6 +91,9 @@ describe("matchesConjugation", () => {
 });
 
 describe("matchesMeaning", () => {
+  test("a curly apostrophe matches a straight one", () => {
+    expect(matchesMeaning("doctor\u2019s office", "practice / doctor's office")).toBe(true);
+  });
   test("exact meaning, any case, trailing punctuation", () => {
     expect(matchesMeaning("Credit card", "credit card")).toBe(true);
     expect(matchesMeaning("credit card.", "credit card")).toBe(true);

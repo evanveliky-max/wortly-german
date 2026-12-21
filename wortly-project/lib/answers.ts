@@ -6,6 +6,9 @@ export const clean = (s: string) =>
     .trim()
     .toLocaleLowerCase("de-DE")
     .replace(/[.,!?()]/g, "")
+    // iPhone "smart punctuation" types curly quotes: doctor’s must match doctor's.
+    .replace(/[\u2018\u2019\u201A\u201B\u02BC\u0060\u00B4]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
     .replaceAll("ä", "ae")
     .replaceAll("ö", "oe")
     .replaceAll("ü", "ue")
