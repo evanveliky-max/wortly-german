@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Brain, Camera, Clock3, GraduationCap, Check, ChevronDown, Copy, Download, Eye, Lightbulb, Languages, MoreHorizontal, Plus, RefreshCw, Search, Sparkles, Settings, Play, Upload, X } from "lucide-react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
@@ -41,7 +41,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { Article, CONJUGATION_PERSONS, ConjugationPerson, GOETHE_WORDS, TOPICS, VocabWord, WordKind } from "./word-data";
 import { SEPARABLE_PROMPTS } from "./separable-prompts";
 import {
-  clean,
   matchesConjugation,
   matchesGerman,
   matchesMeaning,
@@ -56,10 +55,10 @@ import { PictureContext, WordPicture } from "@/components/word-picture";
 import { isPictureKey, isPictureValue, photoToDataUrl, pictureFileProblem, pictureKey, readPictures } from "@/lib/picture";
 import { nextSessionOrder, seedCount } from "@/lib/session-order";
 import { Drill, Mode, Status, ProgressItem, ProgressMap, SavedView, SessionScore, SessionHistoryEntry, WordEdits } from "@/app/types";
-import { EMPTY_SESSION_SCORE, COMPACT_ON_PHONES, AUTO_KEYBOARD, PERCH_ENABLED, ROUND_SIZE, WORD_PICTURES_ENABLED, SWIPE_COMMIT_PX, TEXT_MODES, WORD_BANK_BATCH } from "@/app/config";
+import { EMPTY_SESSION_SCORE, PERCH_ENABLED, ROUND_SIZE, WORD_PICTURES_ENABLED, SWIPE_COMMIT_PX, TEXT_MODES, WORD_BANK_BATCH } from "@/app/config";
 import { sessionProgressLabel, kinds, stateLabel } from "@/lib/labels";
 import { label, hasPlural, pluralText, hasConjugation, conjugationText, germanAnswerText, defaultHint, isDefaultHint } from "@/lib/words";
-import { required, state, answerMistakes, answerCorrect, answerAccuracySum, answerAccuracyCount, answerAccuracy } from "@/lib/progress";
+import { required, state, answerMistakes, answerCorrect, answerAccuracySum, answerAccuracyCount } from "@/lib/progress";
 import { parseStored, persistWithBackup, restoreProgress, restoreCustom, restoreRefreshSnapshots, restoreSortSnapshots, restorePracticeSnapshots, restoreSortQueues, restorePracticeQueues, restoreSessionScores, restoreSessionHistory } from "@/lib/storage";
 import { hash, seededHash, practiceSessionKey, orderSessionKey, scoreSessionKey, renewOrderSeed, orderSeedFor } from "@/lib/session-keys";
 import { memoryTip } from "@/lib/tips";
@@ -77,6 +76,11 @@ import { AccuracyRangeFilter } from "@/components/bank/AccuracyRangeFilter";
 import { WordBankGrid } from "@/components/bank/WordBankGrid";
 import { Result } from "@/components/session/Result";
 import { SessionFooterContext, SessionFooter } from "@/components/session/SessionFooter";
+import { useKeyboardHold, useBlurOnResult, useAnswerFieldAttributes, useFocusQuestionField, useBlurOnClose, useRoundBreakFocus, useBlurOnComplete } from "@/hooks/use-keyboard";
+import { useSessionWindow } from "@/hooks/use-session-window";
+import { useDisplaySettings, useFxOffClass } from "@/hooks/use-settings";
+import { useMascotState, useMascotReset, useCharRun } from "@/hooks/use-mascot";
+import { useWordBankFilters } from "@/hooks/use-word-bank-filters";
 
 export default function Home() {
   const [locale, setLocale] = useState<"en" | "uk">("en");
@@ -92,50 +96,8 @@ export default function Home() {
   // Sort new words rounds: the sorted count at which the last round break was dismissed
   // (or the session was opened), so the break shows once per round.
   const [roundAck, setRoundAck] = useState(0);
-  const [animations, setAnimations] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem("wortly-fx-v1");
-      if (saved === "off") return false;
-      if (saved === "on") return true;
-      return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    } catch {
-      return true;
-    }
-  });
-  // Separate switch for Wursti jumping around the page (Animations off still hides him too).
-  const [perchOn, setPerchOn] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem("wortly-perch-v1") !== "off";
-    } catch {
-      return true;
-    }
-  });
-  const proxyRef = useRef<HTMLInputElement>(null);
-  // iPhone only opens the keyboard from a tap. Focusing this hidden field inside the tap keeps the
-  // keyboard up while the real field mounts, so the answer field can be focused without another tap.
-  const holdKeyboard = () => {
-    if (!AUTO_KEYBOARD || !question || !TEXT_MODES.includes(resolved)) return;
-    proxyRef.current?.focus({ preventScroll: true });
-  };
-  // Tapping an article / helping-verb / speaker button must not close the keyboard: keep focus in the field.
-  const ANSWER_BUTTONS =
-    ".article-picker button, .past-helper button, .speak-in-word, .plural-speech-button, .conjugation-speech-button";
-  const keepFocusDown = (e: React.MouseEvent) => {
-    if (AUTO_KEYBOARD && (e.target as HTMLElement).closest(ANSWER_BUTTONS)) e.preventDefault();
-  };
-  const keepFieldFocus = (e: React.MouseEvent) => {
-    if (!AUTO_KEYBOARD || !(e.target as HTMLElement).closest(ANSWER_BUTTONS)) return;
-    const fields = Array.from(
-      document.querySelectorAll<HTMLInputElement>(
-        ".session-window .practice-card input:not([type=checkbox]):not([disabled])",
-      ),
-    );
-    (fields.find((f) => !f.value) || fields[0])?.focus({ preventScroll: true });
-  };
-  const [streak, setStreak] = useState(0);
-  const [streakBroke, setStreakBroke] = useState(false);
-  const [cheer, setCheer] = useState(0);
-  const [charRun, setCharRun] = useState(false);
+  const { animations, setAnimations, perchOn, setPerchOn } = useDisplaySettings();
+  const { streak, setStreak, streakBroke, setStreakBroke, cheer, setCheer, charRun, setCharRun } = useMascotState();
   const exitingRef = useRef(false);
   const [footerEl, setFooterEl] = useState<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -177,13 +139,6 @@ export default function Home() {
   const [refreshTotal, setRefreshTotal] = useState(0);
   const [refreshRound, setRefreshRound] = useState(0);
   const [orderSeed, setOrderSeed] = useState("wortly-initial-order");
-  const [search, setSearch] = useState("");
-  const deferredSearch = useDeferredValue(search);
-  const [visibleWordCount, setVisibleWordCount] = useState(WORD_BANK_BATCH);
-  const [bankStatus, setBankStatus] = useState<Status | "all">("all");
-  const [bankKind, setBankKind] = useState<WordKind | "all">("all");
-  const [bankAccuracyMin, setBankAccuracyMin] = useState(0);
-  const [bankAccuracyMax, setBankAccuracyMax] = useState(100);
   const [dialog, setDialog] = useState(false);
   const backupInputRef = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState<VocabWord | null>(null);
@@ -460,29 +415,10 @@ export default function Home() {
       studied: topicWords.length - bankCounts.new,
     };
   }, [topicWords, progress, bankCounts.new]);
-  const filtered = useMemo(() => {
-    const q = clean(deferredSearch);
-    const matchesAccuracy = (w: VocabWord) => {
-      if (bankAccuracyMin === 0 && bankAccuracyMax === 100) return true;
-      const accuracy = answerAccuracy(progress[w.id]);
-      if (accuracy === null) return false;
-      return accuracy >= bankAccuracyMin && accuracy <= bankAccuracyMax;
-    };
-    return topicWords.filter(
-      (w) =>
-        (bankStatus === "all" || state(w, progress[w.id]) === bankStatus) &&
-        (bankKind === "all" || w.kind === bankKind) &&
-        matchesAccuracy(w) &&
-        (!q ||
-          clean(
-            `${label(w)} ${w.meaning} ${w.example || ""} ${w.kind}`,
-          ).includes(q)),
-    );
-  }, [topicWords, deferredSearch, bankStatus, bankKind, bankAccuracyMin, bankAccuracyMax, progress]);
-  const displayedWords = useMemo(
-    () => filtered.slice(0, visibleWordCount),
-    [filtered, visibleWordCount],
-  );
+  const {
+    search, setSearch, visibleWordCount, setVisibleWordCount, bankStatus, setBankStatus, bankKind, setBankKind,
+    bankAccuracyMin, setBankAccuracyMin, bankAccuracyMax, setBankAccuracyMax, filtered, displayedWords,
+  } = useWordBankFilters(topicWords, progress);
   const eligiblePool = useMemo(() => {
     let p = topicWords.filter((w) =>
       mode === "learn"
@@ -574,6 +510,7 @@ export default function Home() {
           ? "conjugation"
         : mode
     : mode;
+  const { proxyRef, holdKeyboard, keepFocusDown, keepFieldFocus } = useKeyboardHold(question, resolved);
   const isNoun = question?.kind === "noun" && !!question.article;
   const conjugationRows = question?.conjugation
     ? CONJUGATION_PERSONS.map(
@@ -616,198 +553,13 @@ export default function Home() {
     !!question &&
     TEXT_MODES.includes(resolved) &&
     !(checked && result);
-  // Result shown: let the keyboard go. Next brings it back (holdKeyboard in the tap).
-  useEffect(() => {
-    if (!checked || !result) return;
-    proxyRef.current?.blur();
-    (document.activeElement as HTMLElement | null)?.blur?.();
-  }, [checked, result]);
-  // Ask the browser not to offer passwords/cards/addresses above the keyboard on answer fields.
-  useEffect(() => {
-    if (!sessionOpen) return;
-    document.querySelectorAll<HTMLInputElement>(".session-window input, .kbd-proxy").forEach((el) => {
-      el.setAttribute("autocomplete", "off");
-      el.setAttribute("autocorrect", "off");
-      el.setAttribute("autocapitalize", "off");
-      el.setAttribute("data-lpignore", "true");
-      el.setAttribute("data-1p-ignore", "true");
-      el.setAttribute("data-form-type", "other");
-      if (!el.name) el.name = "wortly-answer";
-    });
-  });
-  // Focused session window: lock page scroll, follow the visual viewport (on-screen keyboard),
-  // Esc closes, Enter moves on after an answer.
-  useEffect(() => {
-    if (!sessionOpen) return;
-    const root = document.documentElement;
-    const scrollY = window.scrollY;
-    document.body.style.top = `${-scrollY}px`;
-    root.classList.add("session-lock");
-    const vv = window.visualViewport;
-    let fullH = 0;
-    const sync = () => {
-      const h = vv ? vv.height : window.innerHeight;
-      fullH = Math.max(fullH, h, window.innerHeight);
-      root.style.setProperty("--vvh", `${h}px`);
-      root.style.setProperty("--vvt", `${vv ? vv.offsetTop : 0}px`);
-      root.style.setProperty("--fullh", `${fullH}px`);
-      // Short window (on-screen keyboard open): compact layout and keep the focused field visible.
-      const compactAlways = COMPACT_ON_PHONES && window.innerWidth <= 760;
-      root.classList.toggle("session-short", compactAlways || h < fullH - 120 || h < 520);
-      paintDebug();
-      const active = document.activeElement as HTMLElement | null;
-      if (active?.matches?.(".session-window .practice-card input"))
-        requestAnimationFrame(() => active.scrollIntoView({ block: "nearest" }));
-    };
-    const onOrient = () => {
-      fullH = 0;
-      sync();
-    };
-    window.addEventListener("orientationchange", onOrient);
-    // iOS slides the page when the keyboard opens/closes and reports it late: follow every frame for a moment.
-    let trackUntil = 0;
-    let trackRaf = 0;
-    const track = () => {
-      trackUntil = performance.now() + 700;
-      if (trackRaf) return;
-      const tick = () => {
-        sync();
-        trackRaf = performance.now() < trackUntil ? requestAnimationFrame(tick) : 0;
-      };
-      trackRaf = requestAnimationFrame(tick);
-    };
-    document.addEventListener("focusin", track);
-    document.addEventListener("focusout", track);
-    // ?debug=1 shows a small live panel with the numbers behind the layout.
-    let dbg: HTMLDivElement | null = null;
-    let lastTouch = "none";
-    const debugOn = /[?&]debug=1/.test(window.location.search);
-    const paintDebug = () => {
-      if (!dbg) return;
-      const card = document.querySelector<HTMLElement>(".session-window .practice-card");
-      const head = document.querySelector<HTMLElement>(".session-window .session-header");
-      const win = document.querySelector<HTMLElement>(".session-window");
-      const wr = win?.getBoundingClientRect();
-      dbg.textContent = [
-        `vv h=${vv ? Math.round(vv.height) : "-"} top=${vv ? Math.round(vv.offsetTop) : "-"} inner=${window.innerHeight}`,
-        `win top=${wr ? Math.round(wr.top) : "-"} h=${wr ? Math.round(wr.height) : "-"} scrollY=${Math.round(window.scrollY)}`,
-        `head top=${head ? Math.round(head.getBoundingClientRect().top) : "-"}`,
-        card ? `card st=${Math.round(card.scrollTop)} sh=${card.scrollHeight} ch=${card.clientHeight}` : "card none",
-        `touch: ${lastTouch}`,
-        `active: ${(document.activeElement as HTMLElement | null)?.className || document.activeElement?.tagName}`,
-      ].join("\n");
-    };
-    if (debugOn) {
-      dbg = document.createElement("div");
-      dbg.setAttribute("style", "position:fixed;left:4px;top:4px;z-index:99999;pointer-events:none;background:rgba(0,0,0,.72);color:#9f9;font:10px/1.3 monospace;padding:4px 6px;border-radius:6px;white-space:pre;max-width:90vw");
-      document.body.appendChild(dbg);
-    }
-    sync();
-    vv?.addEventListener("resize", sync);
-    vv?.addEventListener("scroll", sync);
-    window.addEventListener("resize", sync);
-    const onCardScroll = () => paintDebug();
-    document.addEventListener("scroll", onCardScroll, { passive: true, capture: true });
-    let hadResult = false;
-    const onKeyCapture = (e: KeyboardEvent) => {
-      hadResult = !!document.querySelector(".session-window [data-result]");
-      if (e.key === "Escape" && !document.querySelector('[role="menu"],[role="listbox"],[role="dialog"]')) {
-        setSessionOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.repeat || !hadResult) return;
-      const t = e.target as HTMLElement | null;
-      if (t && t.closest("button,[role=menuitem],a")) return;
-      const next = document.querySelector<HTMLElement>(".session-window .result-actions > button:last-child");
-      if (next) {
-        e.preventDefault();
-        next.click();
-      }
-    };
-    // Nothing under the window may scroll (iPhone lets the page pan when the keyboard is up).
-    // Touch scrolling is allowed only inside the card, and never chains out of it.
-    let touchY = 0;
-    const onTouchStart = (e: TouchEvent) => {
-      touchY = e.touches[0]?.clientY ?? 0;
-    };
-    const onTouchMove = (e: TouchEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target || e.touches.length !== 1) return;
-      if (target.closest('[role="menu"],[role="listbox"],[role="dialog"]')) {
-        lastTouch = "allowed (menu)";
-        return;
-      }
-      const card = target.closest<HTMLElement>(".session-window .practice-card, .session-window > .empty-state");
-      if (card && card.scrollHeight > card.clientHeight + 1) {
-        const dy = e.touches[0].clientY - touchY;
-        const atTop = card.scrollTop <= 0;
-        const atBottom = card.scrollTop + card.clientHeight >= card.scrollHeight - 1;
-        if (!((dy > 0 && atTop) || (dy < 0 && atBottom))) {
-          lastTouch = `allowed (card scrolls, dy=${Math.round(dy)})`;
-          paintDebug();
-          return;
-        }
-        lastTouch = `BLOCKED at boundary (dy=${Math.round(dy)}, top=${atTop}, bottom=${atBottom})`;
-      } else {
-        lastTouch = card
-          ? `BLOCKED (card not scrollable sh=${card.scrollHeight} ch=${card.clientHeight})`
-          : `BLOCKED (not in card: ${target.className || target.tagName})`;
-      }
-      paintDebug();
-      if (e.cancelable) e.preventDefault();
-    };
-    document.addEventListener("touchstart", onTouchStart, { passive: true });
-    document.addEventListener("touchmove", onTouchMove, { passive: false });
-    window.addEventListener("keydown", onKeyCapture, true);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("touchstart", onTouchStart);
-      document.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("orientationchange", onOrient);
-      document.removeEventListener("scroll", onCardScroll, true);
-      document.removeEventListener("focusin", track);
-      document.removeEventListener("focusout", track);
-      if (trackRaf) cancelAnimationFrame(trackRaf);
-      dbg?.remove();
-      root.classList.remove("session-lock", "session-short");
-      document.body.style.top = "";
-      window.scrollTo(0, scrollY);
-      root.style.removeProperty("--fullh");
-      root.style.removeProperty("--vvh");
-      root.style.removeProperty("--vvt");
-      vv?.removeEventListener("resize", sync);
-      vv?.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
-      window.removeEventListener("keydown", onKeyCapture, true);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [sessionOpen]);
-  useEffect(() => {
-    document.documentElement.classList.toggle("fx-off", !animations);
-  }, [animations]);
-  useEffect(() => {
-    if (sessionOpen) return;
-    setStreak(0);
-    setStreakBroke(false);
-    setCheer(0);
-  }, [sessionOpen]);
-  useEffect(() => {
-    if (!sessionOpen || !question) return;
-    const id = requestAnimationFrame(() => {
-      const field = document.querySelector<HTMLElement>(
-        ".session-window .practice-card input:not([type=checkbox]):not([disabled])",
-      );
-      field?.focus({ preventScroll: true });
-      // A card without a text field (tap-only drills) lets the keyboard go.
-      if (!field && document.activeElement === proxyRef.current) proxyRef.current?.blur();
-      document.querySelector(".session-footer")?.scrollIntoView({ block: "nearest" });
-    });
-    return () => cancelAnimationFrame(id);
-  }, [sessionOpen, question?.id, resolved]);
-  useEffect(() => {
-    if (!sessionOpen) proxyRef.current?.blur();
-  }, [sessionOpen]);
+  useBlurOnResult(checked, result, proxyRef);
+  useAnswerFieldAttributes(sessionOpen);
+  useSessionWindow(sessionOpen, setSessionOpen);
+  useFxOffClass(animations);
+  useMascotReset(sessionOpen, setStreak, setStreakBroke, setCheer);
+  useFocusQuestionField(sessionOpen, question, resolved, proxyRef);
+  useBlurOnClose(sessionOpen, proxyRef);
   const reset = () => {
     setMeaning("");
     setRecall("");
@@ -1668,23 +1420,7 @@ export default function Home() {
     }).length;
     return { added, skipped: ids.length - added };
   };
-  // The break screen has no field: after Next round, put the cursor back in the card's first field.
-  useEffect(() => {
-    if (!sessionOpen || roundBreak || !question) return;
-    const id = requestAnimationFrame(() => {
-      if (document.activeElement !== proxyRef.current) return;
-      document
-        .querySelector<HTMLElement>(".session-window .practice-card input:not([type=checkbox]):not([disabled])")
-        ?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(id);
-  }, [roundBreak]); // eslint-disable-line react-hooks/exhaustive-deps
-  // The break screen has nothing to type: let the keyboard go.
-  useEffect(() => {
-    if (!roundBreak) return;
-    proxyRef.current?.blur();
-    (document.activeElement as HTMLElement | null)?.blur?.();
-  }, [roundBreak]);
+  useRoundBreakFocus(sessionOpen, roundBreak, question, proxyRef);
   const openSession = () => {
     setRoundAck(sessionCompleted);
     setSessionOpen(true);
@@ -1692,20 +1428,8 @@ export default function Home() {
   const showComplete =
     !question &&
     ((mode === "refresh" && refreshTotal > 0) || (pool.length > 0 && focusedQueue.length === 0));
-  // Nothing to type on the complete screen: let the keyboard go.
-  useEffect(() => {
-    if (!showComplete) return;
-    const active = document.activeElement as HTMLElement | null;
-    if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.classList.contains("kbd-proxy")))
-      active.blur();
-    proxyRef.current?.blur();
-  }, [showComplete]);
-  useEffect(() => {
-    if (!sessionOpen) return;
-    setCharRun(true);
-    const t = window.setTimeout(() => setCharRun(false), 900);
-    return () => window.clearTimeout(t);
-  }, [sessionCompleted, sessionOpen]);
+  useBlurOnComplete(showComplete, proxyRef);
+  useCharRun(sessionOpen, sessionCompleted, setCharRun);
   useEffect(() => {
     if (!ready || historyEvent === lastHistoryEvent.current) return;
     lastHistoryEvent.current = historyEvent;

@@ -7,7 +7,7 @@ Owner decisions (2026-12-21, "apply recommended options"):
 1. Rule 10 as written in section 3, limit 300 lines.
 2. Duplicate `UI_UK` keys: earlier copies deleted (the later value already won, nothing on screen changed).
 3. e2e in CI: yes, as a separate job, with `--ignore-snapshots` (the runner's fonts differ from the sandbox where the visual snapshots were made).
-4. One PR per phase, one commit per step inside it.
+4. One PR per phase, one commit per step inside it. Changed the same day: `claude/funny-wright-61h5ku` is the refactor branch (PR #16 into `main`, merged once at the end). From Phase 3 on, each phase has its own branch and PR into the refactor branch, merged as soon as it passes.
 5. Phase 6.3 (merging CSS override blocks): later.
 
 Goal: split the large, fragile files into small files with one job each, make that a permanent rule in `AGENTS.md`, and apply the other SOLID principles only where they remove real risk or real repeated work. **No user-visible change at any step.** Every step is a pure move or a behaviour-preserving restructure, checked by the existing tests.
