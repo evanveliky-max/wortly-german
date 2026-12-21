@@ -1,6 +1,6 @@
 # Wortly – Feature Guide
 
-Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **698 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
+Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **699 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
 
 ## App layout
 
@@ -17,7 +17,7 @@ The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **s
 ## 1. Practice
 
 ### Filters
-- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (698), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
+- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (699), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
 - **Status picker** – appears for Smart mix and drills; choose which words to practice: **Learning**, **Needs practice**, or **Known**.
 
 ### Modes
@@ -27,7 +27,7 @@ Three mode buttons sit under the filters:
 - Shows only words you haven't sorted yet (e.g. "494 words") with a progress bar and counter (e.g. 485 / 494).
 - **Continue** resumes where you left off.
 - Words are presented as a swipeable card deck in random order each session, so you decide whether you know each word or need to practice it.
-- **Pictures:** the card shows the word's picture above it: a built-in emoji (about 570 of the 698 words, e.g. 🍎 for der Apfel; abstract words like aber or weil have none) or your own photo.
+- **Pictures:** the card shows the word's picture above it: a built-in emoji (about 570 of the 699 words, e.g. 🍎 for der Apfel; abstract words like aber or weil have none) or your own photo.
 - **Rounds of 15:** the start card shows "Round 1 of 47"; in the session the bar and counter show the current round (e.g. 7 / 15). After each round a short break screen shows "Round 1 done", how many words were added to learning and skipped, how many rounds are left (e.g. "3 rounds left"), and **Next round** or **Done**. A list of 15 words or fewer (e.g. Modal verbs) is one round. To sort one topic only, pick it in the Category picker.
 
 #### Smart mix

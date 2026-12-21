@@ -6468,7 +6468,7 @@ const WORD_FIXES: Record<string, Partial<VocabWord>> = {
   "goethe-verb-daneben": { kind: "other", meaning: "next to it" },
   "goethe-verb-draußen": { kind: "other", meaning: "outside" },
   "goethe-verb-gegen": { kind: "preposition", meaning: "against / around" },
-  "goethe-verb-morgen": { kind: "other", meaning: "tomorrow" },
+  "goethe-verb-morgen": { kind: "other", meaning: "tomorrow", example: "Die Schule beginnt morgen um 10 Uhr." },
   "goethe-verb-nach": {
     kind: "preposition",
     meaning: "to / after / past (time)",
@@ -6607,6 +6607,19 @@ const SPLIT_WORDS: Array<{ after: string; word: VocabWord }> = [
       example: "Wir sitzen auf einer Bank im Park.",
       article: "die",
       plural: "Bänke",
+    },
+  },
+  {
+    after: "goethe-verb-morgen",
+    word: {
+      id: "goethe-noun-morgen-morning",
+      kind: "noun",
+      german: "Morgen",
+      meaning: "morning",
+      topic: "Time & calendar",
+      example: "Am Morgen trinke ich Kaffee.",
+      article: "der",
+      plural: "Morgen",
     },
   },
   {

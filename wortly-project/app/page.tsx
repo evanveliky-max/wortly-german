@@ -1175,6 +1175,7 @@ const UK_MEANINGS: Record<string, string> = {
   "now": "зараз",
   "today": "сьогодні",
   "tomorrow": "завтра",
+  "morning": "ранок",
   "yesterday": "вчора",
   "always": "завжди",
   "often": "часто",
