@@ -100,7 +100,7 @@ test.describe("Practice and Refresh known: rounds", () => {
     const pause = page.locator(".round-break");
     await expect(pause.getByRole("heading")).toHaveText("Round 1 done");
     await expect(answered(pause)).toHaveText("15");
-    await expect(pause).toContainText("1 left");
+    await expect(pause).toContainText("1 round left");
     expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("INPUT");
 
     await pause.getByRole("button", { name: "Next round" }).click();

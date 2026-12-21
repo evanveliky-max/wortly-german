@@ -1634,7 +1634,7 @@ function localizeText(value: string, locale: "en" | "uk" = "uk"): string {
     [/^(\d+) words$/, m => `${m[1]} слів`],
     [/^Type the German (.+)\.$/, () => "Впишіть німецькою мовою."],
     [/^(\d+) studied$/, m => `Вивчено: ${m[1]}`],
-    [/^(\d+) left$/, m => `Залишилось: ${m[1]}`],
+    [/^(\d+) rounds? left$/, m => `Залишилось раундів: ${m[1]}`],
     [/^Round (\d+) of (\d+)$/, m => `Раунд ${m[1]} з ${m[2]}`],
     [/^Round (\d+) done$/, m => `Раунд ${m[1]} завершено`],
     [/^(\d+) added to learning$/, m => `Додано до вивчення: ${m[1]}`],
@@ -3819,7 +3819,7 @@ export default function Home() {
                   ) : (
                     <SessionSummary score={roundScore(roundNumber) ?? EMPTY_SESSION_SCORE} />
                   )}
-                  <p>{`${sessionTotal - sessionCompleted} left`}</p>
+                  <p>{roundCount - roundNumber === 1 ? "1 round left" : `${roundCount - roundNumber} rounds left`}</p>
                   <div className="session-complete-actions">
                     <Button onClick={() => { holdKeyboard(); setRoundAck(sessionCompleted); }}>
                       Next round
