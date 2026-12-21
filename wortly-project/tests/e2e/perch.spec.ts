@@ -44,13 +44,13 @@ async function tapOn(page: Page, selector: string) {
   await page.locator(selector).first().tap();
 }
 
-async function expectSitsOn(page: Page, selector: string, afterTap = true) {
+async function expectSitsOn(page: Page, selector: string, afterTap = true, tolerance = 1) {
   if (afterTap) await landed(page);
   else await settled(page);
   const s = await seat(page);
   const box = await page.locator(selector).first().boundingBox();
   expect(s, "mascot visible").not.toBeNull();
-  expect(Math.abs(s!.y - box!.y), "seat line on the top edge").toBeLessThanOrEqual(1);
+  expect(Math.abs(s!.y - box!.y), "seat line on the top edge").toBeLessThanOrEqual(tolerance);
   expect(s!.x).toBeGreaterThanOrEqual(box!.x);
   expect(s!.x).toBeLessThanOrEqual(box!.x + box!.width);
 }
@@ -148,10 +148,11 @@ test("moves with his element when the page scrolls", async ({ page }) => {
   await page.getByRole("tab", { name: "Word bank" }).click();
   await tapOn(page, ".word-card .card-status-button");
   await page.keyboard.press("Escape");
-  await expectSitsOn(page, ".word-card .card-status-button");
+  // 2 px, not 1: on the CI runner the seat after a scroll sometimes lands 1.28 px off (sub-pixel layout; owner's OK, 2026-12-21).
+  await expectSitsOn(page, ".word-card .card-status-button", true, 2);
   await page.evaluate(() => window.scrollBy(0, 120));
   await page.waitForTimeout(200);
-  await expectSitsOn(page, ".word-card .card-status-button", false);
+  await expectSitsOn(page, ".word-card .card-status-button", false, 2);
 });
 
 test("drops onto the home spot of the Word bank after a tab switch", async ({ page }) => {
