@@ -1,15 +1,14 @@
 // Grading the current question: Check (score the answer, update progress, stats and the mascot),
-// Next, Skip and Sort new words' add. Moved verbatim from Home; Phase 5.1 replaces the per-drill
-// if-chain in check() with the drill registry.
+// Next, Skip and Sort new words' add. Moved verbatim from Home; check() asks the drill registry
+// (lib/drills) how to grade.
 import type { Dispatch, SetStateAction } from "react";
 import { toast } from "sonner";
 import type { ConjugationPerson, VocabWord } from "@/app/word-data";
 import type { SeparablePrompt } from "@/app/separable-prompts";
 import type { Drill, Mode, Status, ProgressMap, SessionScore } from "@/app/types";
-import { matchesConjugation, matchesGerman, matchesMeaning, matchesPlural } from "@/lib/answers";
 import { answerAccuracySum, answerAccuracyCount, answerCorrect, answerMistakes } from "@/lib/progress";
-import { hasPlural, label } from "@/lib/words";
-import { meaningAnswer, ukMeaningAnswer } from "@/lib/meanings";
+import { label } from "@/lib/words";
+import { drillContext, drillOf } from "@/lib/drills";
 import { localizeText } from "@/lib/localize";
 import { playWord, playPlural } from "@/lib/speech";
 import type { useAnswerForm } from "@/hooks/use-answer-form";
@@ -51,8 +50,8 @@ export type GradingState = {
 };
 
 export function useGrading(view: QuestionView, answers: ReturnType<typeof useAnswerForm>, gradingState: GradingState) {
-  const { question, questionToken, questionStatus, resolved, isNoun, conjugationRows, past, pastRows, separablePrompt } = view;
-  const { meaning, recall, article, plural, conjugationAnswers, pastAuxiliary, pastParticiple, pastAnswers, separableVerb, separablePrefix, setShakeId, setShaking } = answers;
+  const { question, questionToken, questionStatus, resolved } = view;
+  const { article, setShakeId, setShaking } = answers;
   const { locale, mode, progress, setProgress, checked, setChecked, result, setResult, setSessionScore, setHistoryEvent, setRefreshIds, setSessionDone, streak, setStreak, setStreakBroke, setCheer, reset } = gradingState;
   const stage =(earned: number, possible: number) => {
     if (!question || checked) return;
@@ -87,7 +86,7 @@ export function useGrading(view: QuestionView, answers: ReturnType<typeof useAns
     if (perfect) setCheer((c) => c + 1);
     setResult({ earned, possible });
     setChecked(true);
-    if (resolved === "forms" && hasPlural(question)) playPlural(question);
+    if (drillOf(resolved)?.speaksPlural(question)) playPlural(question);
     else playWord(question);
     requestAnimationFrame(() => {
       const body = document.querySelector<HTMLElement>(".session-window .practice-card");
@@ -112,49 +111,19 @@ export function useGrading(view: QuestionView, answers: ReturnType<typeof useAns
   };
   const check = () => {
     if (!question) return;
+    // Each drill grades itself (lib/drills); Sort new words, Smart mix and Refresh resolve to a drill first.
+    const drill = drillOf(resolved);
+    const ctx = drillContext(view, locale);
+    if (!drill || !ctx) return;
     // An article is required before checking: shake the picker instead.
-    const needsArticle = (resolved === "recall" && isNoun) || resolved === "forms";
-    if (needsArticle && !article) {
+    if (drill.needsArticle(ctx) && !article) {
       setShakeId((n) => n + 1);
       setShaking(true);
       window.setTimeout(() => setShaking(false), 450);
       return;
     }
-    if (resolved === "meaning")
-      stage(matchesMeaning(meaning, meaningAnswer(question), locale === "uk" ? ukMeaningAnswer(question) : "") ? 1 : 0, 1);
-    else if (resolved === "recall")
-      stage(
-        (matchesGerman(recall, question) ? 1 : 0) +
-          (isNoun && article === question.article ? 1 : 0),
-        isNoun ? 2 : 1,
-      );
-    else if (resolved === "forms")
-      stage(
-        (article === question.article ? 1 : 0) +
-          (matchesPlural(plural, question) ? 1 : 0),
-        2,
-      );
-    else if (resolved === "conjugation")
-      stage(
-        conjugationRows.filter(([person, expected]) =>
-          matchesConjugation(conjugationAnswers[person] || "", expected),
-        ).length,
-        conjugationRows.length,
-      );
-    else if (resolved === "past" && past?.kind === "perfekt")
-      stage(
-        (pastAuxiliary === past.auxiliary ? 1 : 0) +
-        (matchesConjugation(pastParticiple, past.participle) ? 1 : 0),
-        2,
-      );
-    else if (resolved === "past" && past?.kind === "preterite")
-      stage(pastRows.filter(([person, expected]) => matchesConjugation(pastAnswers[person] || "", expected)).length, 6);
-    else if (resolved === "separable" && separablePrompt)
-      stage(
-        (matchesConjugation(separableVerb, separablePrompt.verb) ? 1 : 0) +
-          (matchesConjugation(separablePrefix, separablePrompt.prefix) ? 1 : 0),
-        2,
-      );
+    const grade = drill.grade(ctx, answers);
+    if (grade) stage(grade.earned, grade.possible);
   };
   const advanceNow = (
     keepKnown = false,

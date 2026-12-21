@@ -1,19 +1,10 @@
 // Choose a mode: Sort new words, Smart mix and the drills menu, plus the irregular-verbs switch (moved verbatim from app/page.tsx).
 import { useContext } from "react";
-import { Eye, Brain, MoreHorizontal, ChevronDown, Sparkles, BookOpen, Languages, Clock3 } from "lucide-react";
+import { Eye, Brain, MoreHorizontal, ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import type { Mode } from "@/app/types";
 import { LocaleContext, localizeNode } from "@/lib/localize";
-
-// The drills in the drills menu.
-const DRILL_MODES = [
-  { id: "meaning", name: "Meaning", note: "German → English", icon: Sparkles },
-  { id: "recall", name: "Recall", note: "English → German", icon: BookOpen },
-  { id: "forms", name: "Noun forms", note: "Article + plural", icon: BookOpen },
-  { id: "conjugation", name: "Conjugation", note: "Present-tense forms", icon: Languages },
-  { id: "past", name: "Past tense", note: "Perfekt + war / hatte", icon: Clock3 },
-  { id: "separable", name: "Separable verbs", note: "Complete short sentences", icon: Languages },
-] as const;
+import { DRILL_LIST } from "@/lib/drills";
 
 export type ModePickerProps = {
   mode: Exclude<Mode, "refresh">;
@@ -21,7 +12,7 @@ export type ModePickerProps = {
 };
 
 export function ModePicker({ mode, chooseMode }: ModePickerProps) {
-  const activeDrill = DRILL_MODES.find(
+  const activeDrill = DRILL_LIST.find(
     (m) => m.id === mode || (m.id === "conjugation" && mode === "conjugation_irregular"),
   );
   const locale = useContext(LocaleContext);
@@ -71,7 +62,7 @@ export function ModePicker({ mode, chooseMode }: ModePickerProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="practice-word-menu">
             <DropdownMenuLabel>Choose a drill</DropdownMenuLabel>
-            {DRILL_MODES.map((m) => (
+            {DRILL_LIST.map((m) => (
               <DropdownMenuItem key={m.id} onSelect={() => chooseMode(m.id)}>
                 <m.icon /> {m.name}
               </DropdownMenuItem>

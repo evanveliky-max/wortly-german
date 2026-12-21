@@ -6,12 +6,8 @@ import { WordStats } from "@/components/word/WordStats";
 import { SortCardBody } from "@/components/drills/SortCardBody";
 import { Result } from "@/components/session/Result";
 import { Drill, type Mode, type ProgressMap } from "@/app/types";
-import { MeaningQuestion } from "@/components/drills/MeaningQuestion";
-import { RecallQuestion } from "@/components/drills/RecallQuestion";
-import { SeparableQuestion } from "@/components/drills/SeparableQuestion";
-import { PastQuestion } from "@/components/drills/PastQuestion";
-import { ConjugationQuestion } from "@/components/drills/ConjugationQuestion";
-import { FormsQuestion } from "@/components/drills/FormsQuestion";
+import { QUESTION_VIEWS } from "@/components/drills/question-views";
+import { drillContext, shownDrill } from "@/lib/drills";
 import { SortWordBody } from "@/components/word/SortWordBody";
 import { memoryTip } from "@/lib/tips";
 import type { VocabWord } from "@/app/word-data";
@@ -60,8 +56,7 @@ export function QuestionView({ actions, outcome, swipe, answers, q, mascot, roun
   const { moveCurrentWordTo, resetSession, keepFocusDown, keepFieldFocus, speak, advance, skip, check } = actions;
   const { checked, result, checkedAnswers, checkedRows, checkedArticle, canMarkQuestionKnown } = outcome;
   const { swipeDemoFor, swipeHandlers, setSwipeDemoFor, flyCard } = swipe;
-  const { meaning, setMeaning, shakeId, shaking, article, setArticle, recall, setRecall, separableVerb, setSeparableVerb, separablePrefix, setSeparablePrefix, pastAuxiliary, setPastAuxiliary, pastParticiple, setPastParticiple, pastAnswers, setPastAnswers, conjugationAnswers, setConjugationAnswers, plural, setPlural } = answers;
-  const { resolved, questionStatus, question, questionTip, separablePrompt, questionHint, isNoun, separableReady, past, pastReady, pastRows, conjugationRows, conjugationReady, nextQuestion, afterNextQuestion } = q;
+  const { resolved, questionStatus, question, questionTip, separablePrompt, nextQuestion, afterNextQuestion } = q;
   const locale = useContext(LocaleContext);
   return localizeNode((
     <>
@@ -102,18 +97,9 @@ export function QuestionView({ actions, outcome, swipe, answers, q, mascot, roun
           onSkip={skip}
           onMarkKnown={() => advance(false, true)}
         />
-      ) : resolved === "meaning" ? (
-        <MeaningQuestion question={question} speak={speak} checked={checked} meaning={meaning} setMeaning={setMeaning} check={check} questionHint={questionHint} skip={skip} />
-      ) : resolved === "recall" ? (
-        <RecallQuestion question={question} isNoun={isNoun} shakeId={shakeId} shaking={shaking} article={article} setArticle={setArticle} checked={checked} recall={recall} setRecall={setRecall} check={check} questionHint={questionHint} skip={skip} />
-      ) : resolved === "separable" && separablePrompt ? (
-        <SeparableQuestion question={question} separablePrompt={separablePrompt} checked={checked} separableVerb={separableVerb} setSeparableVerb={setSeparableVerb} separableReady={separableReady} check={check} separablePrefix={separablePrefix} setSeparablePrefix={setSeparablePrefix} questionHint={questionHint} skip={skip} />
-      ) : resolved === "past" && past ? (
-        <PastQuestion past={past} question={question} checked={checked} pastAuxiliary={pastAuxiliary} setPastAuxiliary={setPastAuxiliary} pastParticiple={pastParticiple} setPastParticiple={setPastParticiple} pastReady={pastReady} check={check} pastRows={pastRows} pastAnswers={pastAnswers} setPastAnswers={setPastAnswers} questionHint={questionHint} skip={skip} />
-      ) : resolved === "conjugation" ? (
-        <ConjugationQuestion question={question} conjugationRows={conjugationRows} conjugationAnswers={conjugationAnswers} checked={checked} setConjugationAnswers={setConjugationAnswers} conjugationReady={conjugationReady} check={check} questionHint={questionHint} skip={skip} />
       ) : (
-        <FormsQuestion question={question} shakeId={shakeId} shaking={shaking} article={article} setArticle={setArticle} checked={checked} plural={plural} setPlural={setPlural} check={check} questionHint={questionHint} skip={skip} />
+        // The drill's question body (lib/drills decides which one; Noun forms if it cannot show this word, as before).
+        QUESTION_VIEWS[shownDrill(resolved, drillContext(q, locale)!).id]({ question, q, answers, checked, check, skip, speak })
       )}
     </div>
     {/* Cards under the top one come after it in the DOM, so ".session-window .practice-card" still finds the top card first. */}

@@ -3,11 +3,10 @@
 // Practice list may ask (sorted by the order seed). Memos only; moved verbatim from app/page.tsx.
 import { useMemo } from "react";
 import { GOETHE_WORDS, type VocabWord } from "@/app/word-data";
-import { SEPARABLE_PROMPTS } from "@/app/separable-prompts";
 import type { Mode, Status, ProgressItem, ProgressMap, WordEdits } from "@/app/types";
-import { required, state, answerAccuracySum, answerAccuracyCount } from "@/lib/progress";
-import { hasConjugation } from "@/lib/words";
+import { state, answerAccuracySum, answerAccuracyCount } from "@/lib/progress";
 import { hash, seededHash } from "@/lib/session-keys";
+import { drillOf } from "@/lib/drills";
 
 export function useWordLists({ custom, wordEdits, topic, progress, mode, focus, orderSeed }: {
   custom: VocabWord[]; wordEdits: WordEdits; topic: string; progress: ProgressMap; mode: Mode; focus: Status | "priority"; orderSeed: string;
@@ -98,11 +97,10 @@ export function useWordLists({ custom, wordEdits, topic, progress, mode, focus, 
     );
     if (focus !== "priority" && mode !== "learn" && mode !== "refresh")
       p = p.filter((w) => state(w, progress[w.id]) === focus);
-    if (mode === "forms") p = p.filter((w) => required(w).includes("forms"));
-    if (mode === "conjugation" || mode === "conjugation_irregular") p = p.filter(hasConjugation);
+    // A drill's own mode lists only the words that drill can ask (lib/drills); Smart mix and Refresh pick per word.
+    const drill = drillOf(mode === "conjugation_irregular" ? "conjugation" : mode);
+    if (drill) p = p.filter(drill.eligible);
     if (mode === "conjugation_irregular") p = p.filter((w) => w.irregularPresent);
-    if (mode === "past") p = p.filter((w) => Boolean(w.past));
-    if (mode === "separable") p = p.filter((w) => w.kind === "verb" && Boolean(SEPARABLE_PROMPTS[w.german]));
     return p.sort((a, b) => {
       const order = { learning: 0, needs: 1, known: 2, new: 3 };
       const priorityOrder =

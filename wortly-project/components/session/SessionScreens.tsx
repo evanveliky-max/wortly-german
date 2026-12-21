@@ -14,6 +14,7 @@ import { QuestionView, type QuestionActions, type SwipeDeck } from "@/components
 import type { CheckedOutcome } from "@/lib/checked-outcome";
 import type { Mode, SessionScore, ProgressMap } from "@/app/types";
 import { LocaleContext, localizeNode } from "@/lib/localize";
+import { drillOf } from "@/lib/drills";
 import type { CurrentQuestion } from "@/lib/current-question";
 import type { sessionRounds } from "@/lib/rounds";
 import type { useAnswerForm } from "@/hooks/use-answer-form";
@@ -189,15 +190,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
             : "Nothing to practice here"}
         </h2>
         <p>
-            {resolved === "forms"
-              ? "This mode contains studied nouns with plural information."
-              : resolved === "conjugation"
-                ? "This mode contains studied verbs with present-tense forms."
-              : resolved === "past"
-                ? "This mode contains studied verbs with A1 past forms."
-              : resolved === "separable"
-                ? "This mode contains studied separable verbs."
-              : "Try another topic, status, or mode."}
+            {drillOf(resolved)?.emptyNote ?? "Try another topic, status, or mode."}
         </p>
         <Button
           onClick={() =>

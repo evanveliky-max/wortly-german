@@ -9,6 +9,7 @@ import { hash } from "@/lib/session-keys";
 import { seedCount } from "@/lib/session-order";
 import { memoryTip } from "@/lib/tips";
 import { defaultHint } from "@/lib/words";
+import { drillOf } from "@/lib/drills";
 
 export type QuestionAnswers = {
   conjugationAnswers: Partial<Record<ConjugationPerson, string>>;
@@ -71,7 +72,7 @@ export function currentQuestion({ queue, mode, progress, orderSeed, refreshRound
   const nextQuestion = focusedQueue[1];
   const afterNextQuestion = focusedQueue[2];
   const questionHint = question
-    ? (hints[question.id] || "").trim() || (resolved === "recall" ? defaultHint(question.id, locale) : "")
+    ? (hints[question.id] || "").trim() || (drillOf(resolved)?.builtInHint ? defaultHint(question.id, locale) : "")
     : "";
   return { question, questionToken, questionStatus, resolved, isNoun, conjugationRows, conjugationReady, past, pastRows, pastReady, separablePrompt, separableReady, questionTip, nextQuestion, afterNextQuestion, questionHint };
 }
