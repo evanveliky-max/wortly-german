@@ -2,6 +2,7 @@
 import { Mode, Status } from "@/app/types";
 import { restoreOrderSeeds } from "@/lib/storage";
 import { withSeedCount } from "@/lib/session-order";
+import { STORAGE_KEYS, type KeyValueStore } from "@/lib/storage-keys";
 
 export const hash = (s: string) =>
   [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -40,17 +41,17 @@ export const createOrderSeed = () => {
   }
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 };
-export function renewOrderSeed(key: string, count: number) {
-  const seeds = restoreOrderSeeds();
+export function renewOrderSeed(key: string, count: number, store: KeyValueStore = localStorage) {
+  const seeds = restoreOrderSeeds(store);
   seeds[key] = withSeedCount(createOrderSeed(), count);
-  localStorage.setItem("wortly-order-seeds-v1", JSON.stringify(seeds));
+  store.setItem(STORAGE_KEYS.orderSeeds, JSON.stringify(seeds));
   return seeds[key];
 }
-export function orderSeedFor(key: string, replace = false) {
-  const seeds = restoreOrderSeeds();
+export function orderSeedFor(key: string, replace = false, store: KeyValueStore = localStorage) {
+  const seeds = restoreOrderSeeds(store);
   if (replace || !seeds[key]) {
     seeds[key] = createOrderSeed();
-    localStorage.setItem("wortly-order-seeds-v1", JSON.stringify(seeds));
+    store.setItem(STORAGE_KEYS.orderSeeds, JSON.stringify(seeds));
   }
   return seeds[key];
 }

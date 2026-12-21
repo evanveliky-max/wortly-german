@@ -11,6 +11,7 @@ import { readPictures } from "@/lib/picture";
 import { parseStored, persistWithBackup, restoreProgress, restoreCustom, restoreRefreshSnapshots, restoreSortSnapshots, restorePracticeSnapshots, restoreSortQueues, restorePracticeQueues, restoreSessionScores, restoreSessionHistory } from "@/lib/storage";
 import { practiceSessionKey, scoreSessionKey, orderSeedFor, orderSessionKey } from "@/lib/session-keys";
 import { localizeText } from "@/lib/localize";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -51,24 +52,24 @@ export function useLoadSavedData({ setLocale, setProgress, setCustom, setPicture
         setPictures(readPictures(localStorage));
         setWordEdits(
           parseStored<WordEdits>(
-            localStorage.getItem("wortly-word-edits-v1"),
+            localStorage.getItem(STORAGE_KEYS.wordEdits),
             {},
           ),
         );
         setTips(
           parseStored<Record<string, string>>(
-            localStorage.getItem("wortly-tips-v2"),
+            localStorage.getItem(STORAGE_KEYS.tips),
             {},
           ),
         );
         setHints(
           parseStored<Record<string, string>>(
-            localStorage.getItem("wortly-hints-v1"),
+            localStorage.getItem(STORAGE_KEYS.hints),
             {},
           ),
         );
         const saved = parseStored<Partial<SavedView>>(
-          localStorage.getItem("wortly-view-v1"),
+          localStorage.getItem(STORAGE_KEYS.view),
           {},
         );
         const savedTopic = TOPICS.includes(saved.topic as (typeof TOPICS)[number])
@@ -171,24 +172,24 @@ export type PersistedData = {
 /** Writes each piece of saved data back once `ready`. Call it right after useLoadSavedData. */
 export function usePersistData({ ready, progress, custom, wordEdits, tips, hints, tab, topic, mode, focus, refreshRound, sessionScore, sessionHistory, refreshIds, refreshTotal, sessionDone, sessionIds }: PersistedData) {
   useEffect(() => {
-    if (ready) persistWithBackup("wortly-progress-v4", progress);
+    if (ready) persistWithBackup(STORAGE_KEYS.progress, progress);
   }, [progress, ready]);
   useEffect(() => {
-    if (ready) persistWithBackup("wortly-custom-v3", custom);
+    if (ready) persistWithBackup(STORAGE_KEYS.custom, custom);
   }, [custom, ready]);
   useEffect(() => {
-    if (ready) persistWithBackup("wortly-word-edits-v1", wordEdits);
+    if (ready) persistWithBackup(STORAGE_KEYS.wordEdits, wordEdits);
   }, [wordEdits, ready]);
   useEffect(() => {
-    if (ready) localStorage.setItem("wortly-tips-v2", JSON.stringify(tips));
+    if (ready) localStorage.setItem(STORAGE_KEYS.tips, JSON.stringify(tips));
   }, [tips, ready]);
   useEffect(() => {
-    if (ready) localStorage.setItem("wortly-hints-v1", JSON.stringify(hints));
+    if (ready) localStorage.setItem(STORAGE_KEYS.hints, JSON.stringify(hints));
   }, [hints, ready]);
   useEffect(() => {
     if (ready)
       localStorage.setItem(
-        "wortly-view-v1",
+        STORAGE_KEYS.view,
         JSON.stringify({ tab, topic, mode, focus } satisfies SavedView),
       );
   }, [tab, topic, mode, focus, ready]);
@@ -196,11 +197,11 @@ export function usePersistData({ ready, progress, custom, wordEdits, tips, hints
     if (!ready) return;
     const scores = restoreSessionScores();
     scores[scoreSessionKey(mode, topic, focus, refreshRound)] = sessionScore;
-    localStorage.setItem("wortly-session-scores-v1", JSON.stringify(scores));
+    localStorage.setItem(STORAGE_KEYS.sessionScores, JSON.stringify(scores));
   }, [ready, mode, topic, focus, refreshRound, sessionScore]);
   useEffect(() => {
     if (ready)
-      persistWithBackup("wortly-session-history-v1", sessionHistory);
+      persistWithBackup(STORAGE_KEYS.sessionHistory, sessionHistory);
   }, [ready, sessionHistory]);
   useEffect(() => {
     if (!ready || mode !== "refresh" || refreshIds === null) return;
@@ -211,7 +212,7 @@ export function usePersistData({ ready, progress, custom, wordEdits, tips, hints
       round: refreshRound,
     };
     localStorage.setItem(
-      "wortly-refresh-sessions-v1",
+      STORAGE_KEYS.refreshSessions,
       JSON.stringify(snapshots),
     );
   }, [ready, mode, topic, refreshIds, refreshTotal, refreshRound]);
@@ -219,20 +220,20 @@ export function usePersistData({ ready, progress, custom, wordEdits, tips, hints
     if (!ready || mode !== "learn") return;
     const snapshots = restoreSortSnapshots();
     snapshots[topic] = sessionDone;
-    localStorage.setItem("wortly-sort-sessions-v1", JSON.stringify(snapshots));
+    localStorage.setItem(STORAGE_KEYS.sortSessions, JSON.stringify(snapshots));
   }, [ready, mode, topic, sessionDone]);
   useEffect(() => {
     if (!ready || mode !== "learn" || sessionIds === null) return;
     const queues = restoreSortQueues();
     queues[topic] = sessionIds;
-    localStorage.setItem("wortly-sort-queues-v1", JSON.stringify(queues));
+    localStorage.setItem(STORAGE_KEYS.sortQueues, JSON.stringify(queues));
   }, [ready, mode, topic, sessionIds]);
   useEffect(() => {
     if (!ready || mode === "learn" || mode === "refresh") return;
     const snapshots = restorePracticeSnapshots();
     snapshots[practiceSessionKey(mode, topic, focus)] = sessionDone;
     localStorage.setItem(
-      "wortly-practice-sessions-v1",
+      STORAGE_KEYS.practiceSessions,
       JSON.stringify(snapshots),
     );
   }, [ready, mode, topic, focus, sessionDone]);
@@ -246,6 +247,6 @@ export function usePersistData({ ready, progress, custom, wordEdits, tips, hints
       return;
     const queues = restorePracticeQueues();
     queues[practiceSessionKey(mode, topic, focus)] = sessionIds;
-    localStorage.setItem("wortly-practice-queues-v1", JSON.stringify(queues));
+    localStorage.setItem(STORAGE_KEYS.practiceQueues, JSON.stringify(queues));
   }, [ready, mode, topic, focus, sessionIds]);
 }

@@ -12,6 +12,7 @@ import {
   restoreSortQueues,
   slug,
 } from "@/lib/storage";
+import { createBackupPayload } from "@/lib/backup";
 
 let store: Map<string, string>;
 beforeEach(() => {
@@ -131,5 +132,41 @@ describe("session stores", () => {
       JSON.stringify([good, { ...good, mode: "nope" }, { ...good, updatedAt: "later" }, null]),
     );
     expect(restoreSessionHistory()).toEqual([good]);
+  });
+});
+
+describe("any store (lib functions take the store as a parameter)", () => {
+  const memory = (initial: Record<string, string> = {}) => {
+    const data = new Map(Object.entries(initial));
+    return {
+      data,
+      get length() { return data.size; },
+      key: (i: number) => [...data.keys()][i] ?? null,
+      getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+      setItem: (k: string, v: string) => void data.set(k, String(v)),
+      removeItem: (k: string) => void data.delete(k),
+    };
+  };
+  const word = GOETHE_WORDS.find((w) => w.kind === "noun")!;
+
+  test("migrations, backup copies and reads use the given store, never localStorage", () => {
+    const own = memory({
+      "wortly-progress-v3": JSON.stringify({ [`goethe-${slug(word.german)}`]: { seen: 1, earned: 1, possible: 1 } }),
+      "wortly-custom-v2": JSON.stringify([{ id: "c1", article: "der", singular: "Test", plural: "Tests", meaning: "test", topic: "x" }]),
+      "wortly-order-seeds-v1": JSON.stringify({ a: "s1" }),
+    });
+    expect(restoreProgress(own)[word.id]).toMatchObject({ earned: 1, possible: 1 });
+    expect(restoreCustom(own).map((w) => w.id)).toEqual(["c1"]);
+    expect(restoreOrderSeeds(own)).toEqual({ a: "s1" });
+    persistWithBackup("wortly-progress-v4", { x: 1 }, own);
+    expect(JSON.parse(own.data.get("wortly-progress-v4-backup")!)[word.id]).toMatchObject({ earned: 1, possible: 1 });
+    expect(own.data.has("wortly-custom-v3")).toBe(true);
+    expect(store.size).toBe(0);
+  });
+
+  test("the backup reads the given store, photos included", () => {
+    const own = memory({ "wortly-tips-v2": "{}", "wortly-img-v1-w1": "data:image/webp;base64,AA", "other": "x" });
+    expect(createBackupPayload(own).data).toEqual({ "wortly-tips-v2": "{}", "wortly-img-v1-w1": "data:image/webp;base64,AA" });
+    expect(store.size).toBe(0);
   });
 });

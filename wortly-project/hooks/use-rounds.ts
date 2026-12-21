@@ -7,6 +7,7 @@ import { EMPTY_SESSION_SCORE } from "@/app/config";
 import { restoreSessionScores } from "@/lib/storage";
 import { scoreSessionKey } from "@/lib/session-keys";
 import { state } from "@/lib/progress";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 export function useRoundMarks({ ready, mode, topic, focus, refreshRound, orderSeed, roundBreak, roundNumber, sessionScore }: { ready: boolean; mode: Mode; topic: string; focus: Status | "priority"; refreshRound: number; orderSeed: string; roundBreak: boolean; roundNumber: number; sessionScore: SessionScore }) {
   // Practice and Refresh rounds: the session score (cumulative) at the end of each round, saved inside
@@ -33,7 +34,7 @@ export function useRoundMarks({ ready, mode, topic, focus, refreshRound, orderSe
       for (const key of Object.keys(scores))
         if (key.startsWith(`${scoreKeyNow}|`) && !key.startsWith(roundMarkPrefix)) delete scores[key];
       scores[`${roundMarkPrefix}${roundNumber}`] = sessionScore;
-      localStorage.setItem("wortly-session-scores-v1", JSON.stringify(scores));
+      localStorage.setItem(STORAGE_KEYS.sessionScores, JSON.stringify(scores));
     } catch { /* Stats per round are a convenience; the session itself is saved elsewhere. */ }
   }, [ready, roundBreak, mode, marks, roundNumber, sessionScore, roundMarkPrefix, scoreKeyNow]);
   const scoreBetween = (end: SessionScore, start: SessionScore): SessionScore => ({

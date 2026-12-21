@@ -40,6 +40,7 @@ import { SessionScreens } from "@/components/session/SessionScreens";
 import { useWordLists } from "@/hooks/use-word-lists";
 import { checkedOutcome } from "@/lib/checked-outcome";
 import { useWordStatus } from "@/hooks/use-word-status";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 export default function Home() {
   const [locale, setLocale] = useState<"en" | "uk">("en");
@@ -153,8 +154,8 @@ export default function Home() {
   const changeLocale = (selected: "en" | "uk") => {
     setLocale(selected);
     try {
-      localStorage.setItem("wortly-locale", selected);
-      localStorage.setItem("wortly-locale-user-selected", selected);
+      localStorage.setItem(STORAGE_KEYS.locale, selected);
+      localStorage.setItem(STORAGE_KEYS.localeUserSelected, selected);
     } catch { /* Keep the current selection even if storage is unavailable. */ }
     document.documentElement.lang = selected;
   };

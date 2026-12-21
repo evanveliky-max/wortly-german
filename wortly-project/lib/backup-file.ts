@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { DATA_KEYS, isBackupPayload, createBackupPayload } from "@/lib/backup";
 import { isPictureKey, isPictureValue } from "@/lib/picture";
 import { localizeText } from "@/lib/localize";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 export async function downloadBackup(locale: "en" | "uk") {
   const filename = `wortly-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -37,7 +38,7 @@ export async function importBackup(event: ChangeEvent<HTMLInputElement>, locale:
     // Photos are left out of the safety copy (too big for it); restore below never deletes a photo.
     const safety = createBackupPayload();
     for (const key of Object.keys(safety.data)) if (isPictureKey(key)) delete safety.data[key];
-    localStorage.setItem("wortly-pre-import-backup-v1", JSON.stringify(safety));
+    localStorage.setItem(STORAGE_KEYS.preImportBackup, JSON.stringify(safety));
     DATA_KEYS.forEach((key) => {
       const value = parsed.data[key];
       if (typeof value === "string") localStorage.setItem(key, value);
