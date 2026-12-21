@@ -1,6 +1,6 @@
 # Wortly – Feature Guide
 
-Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **698 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
+Wortly is a flash card style app that helps you memorize Goethe A1 German vocabulary. It runs entirely in the browser (mobile-first), ships with **699 built-in words** (plus any you add yourself) and tracks your progress per word. The interface is available in **English** and **Українська**.
 
 ## App layout
 
@@ -17,7 +17,7 @@ The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **s
 ## 1. Practice
 
 ### Filters
-- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (698), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
+- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (699), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
 - **Status picker** – appears for Smart mix and drills; choose which words to practice: **Learning**, **Needs practice**, or **Known**.
 
 ### Modes
@@ -27,14 +27,14 @@ Three mode buttons sit under the filters:
 - Shows only words you haven't sorted yet (e.g. "494 words") with a progress bar and counter (e.g. 485 / 494).
 - **Continue** resumes where you left off.
 - Words are presented as a swipeable card deck in random order each session, so you decide whether you know each word or need to practice it.
-- **Pictures:** the card shows the word's picture above it: a built-in emoji (about 570 of the 698 words, e.g. 🍎 for der Apfel; abstract words like aber or weil have none) or your own photo.
-- **Rounds of 15:** the start card shows "Round 1 of 47"; in the session the bar and counter show the current round (e.g. 7 / 15). After each round a short break screen shows "Round 1 done", how many words were added to learning and skipped, how many are left, and **Next round** or **Done**. A list of 15 words or fewer (e.g. Modal verbs) is one round. To sort one topic only, pick it in the Category picker.
+- **Pictures:** the card shows the word's picture above it: a built-in emoji (about 570 of the 699 words, e.g. 🍎 for der Apfel; abstract words like aber or weil have none) or your own photo.
+- **Rounds of 15:** the start card shows "Round 1 of 47"; in the session the bar and counter show the current round (e.g. 7 / 15). After each round a short break screen shows "Round 1 done", how many words were added to learning and skipped, how many rounds are left (e.g. "3 rounds left"), and **Next round** or **Done**. A list of 15 words or fewer (e.g. Modal verbs) is one round. To sort one topic only, pick it in the Category picker.
 
 #### Smart mix
 - A session built from the words matching the selected status (e.g. "Needs practice – 23 words").
-- **Start session** begins; when finished you get a **Session complete** screen with **Practice this list again**.
+- **Start session** begins; when finished you get a **Session complete** screen with **Practice this list again**. After you close it, the start card shows **Session complete** with **Start session** (in every mode, Refresh known included), which starts the list over the same way. In Sort new words the end screen's button is also **Start session**.
 - **Practice this list again** (and **Reset session** in the "..." menu) starts the list over as a fresh session that does not repeat the last one: no word comes at the same place as last time (so the first question is always different), the words of the last session's first round move to the end, and in Smart mix each word gets the next of its exercise types instead of the same one.
-- **Rounds of 15** (Smart mix, every drill and Refresh known too): the start card shows "Round 1 of 4" and the bar and counter show the current round. After each round a break screen shows "Round 1 done" with that round's results (Answered, Correct, With mistakes, Accuracy), how many words are left, and **Next round** or **Done**; the keyboard closes on the break and opens again with Next round. The complete screen shows the results of the whole session, as before. Round results are kept when you close the session or reload. A list of 15 words or fewer is one round.
+- **Rounds of 15** (Smart mix, every drill and Refresh known too): the start card shows "Round 1 of 4" and the bar and counter show the current round. After each round a break screen shows "Round 1 done" with that round's results (Answered, Correct, With mistakes, Accuracy), how many rounds are left, and **Next round** or **Done**; the keyboard closes on the break and opens again with Next round. The complete screen shows the results of the whole session, as before. Round results are kept when you close the session or reload. A list of 15 words or fewer is one round.
 
 #### More drills
 A menu ("Choose a drill") with focused exercises:

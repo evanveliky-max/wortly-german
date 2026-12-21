@@ -27,7 +27,7 @@ describe("built-in emoji", () => {
     expect(bad).toEqual([]);
   });
   test("most words have a picture (update the number on purpose)", () => {
-    expect(Object.keys(WORD_EMOJI).length).toBe(571);
+    expect(Object.keys(WORD_EMOJI).length).toBe(572);
   });
 });
 

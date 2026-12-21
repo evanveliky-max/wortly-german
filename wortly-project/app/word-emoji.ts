@@ -373,6 +373,7 @@ export const WORD_EMOJI: Record<string, string> = {
   "goethe-verb-mögen": "👍",
   "goethe-noun-moment": "⏱️",
   "goethe-verb-morgen": "⏩",
+  "goethe-noun-morgen-morning": "🌅",
   "goethe-other-müde": "😴",
   "goethe-noun-mund": "👄",
   "goethe-noun-mutter": "👩",

@@ -7,7 +7,7 @@ const isVerb = (kind: string) => kind === "verb" || kind === "modal verb";
 
 describe("word list", () => {
   test("has the known size (update on purpose when words are added)", () => {
-    expect(words.length).toBe(698);
+    expect(words.length).toBe(699);
   });
   test("ids are unique and look like goethe-<kind>-<slug>", () => {
     const ids = words.map((w) => w.id);
@@ -106,6 +106,14 @@ describe("words split by meaning", () => {
     const his = words.find((w) => w.id === "goethe-other-sein-his")!;
     expect([verb.kind, verb.meaning, verb.conjugation?.ich, Boolean(verb.past)]).toEqual(["verb", "to be", "bin", true]);
     expect([his.kind, his.meaning, his.conjugation, his.past]).toEqual(["other", "his", undefined, undefined]);
+  });
+  test("morgen (tomorrow) and der Morgen (morning) are separate words", () => {
+    const tomorrow = words.find((w) => w.id === "goethe-verb-morgen")!;
+    const morning = words.find((w) => w.id === "goethe-noun-morgen-morning")!;
+    expect([tomorrow.german, tomorrow.meaning, tomorrow.article]).toEqual(["morgen", "tomorrow", undefined]);
+    expect([morning.german, morning.meaning, morning.article, morning.plural]).toEqual(["Morgen", "morning", "der", "Morgen"]);
+    // The example must show lowercase morgen, not a capital at the start of the sentence.
+    expect(tomorrow.example).toMatch(/\smorgen\s/);
   });
   test("no meaning ends with an unfinished ellipsis", () => {
     for (const w of words) expect(w.meaning, w.id).not.toMatch(/…\s*$/);
