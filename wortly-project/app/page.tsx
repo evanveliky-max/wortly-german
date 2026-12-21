@@ -4357,9 +4357,7 @@ export default function Home() {
                   <div className="session-complete-actions">
                     <Button onClick={mode === "refresh" ? restartRefresh : resetSession}>
                       <RefreshCw size={17} />
-                      {mode === "refresh"
-                        ? "Refresh this list again"
-                        : "Practice this list again"}
+                      {mode === "learn" ? "Start session" : "Practice this list again"}
                     </Button>
                     {sessionOpen && (
                       <Button variant="ghost" onClick={() => setSessionOpen(false)}>
@@ -4383,7 +4381,7 @@ export default function Home() {
                     }}
                   >
                     <RefreshCw size={18} />
-                    {mode === "refresh" ? "Refresh this list again" : "Practice this list again"}
+                    Start session
                   </Button>
                 </div>
               ) : (

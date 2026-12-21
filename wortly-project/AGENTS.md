@@ -193,7 +193,7 @@ npm run test:all    # both
 - "Skip word" is a small grey underlined link next to Check.
 - Check without an article (Recall, Noun forms) shakes the article picker instead of checking; Check stays tappable.
 - Chosen article: border in its colour plus a small tick. After checking, the picked article is a tag in the result card: green with a tick if right, red with a cross if wrong (owner, 2026-12-19: the three article boxes in the result looked cluttered).
-- Complete screen: no Smart mix button; it only appears inside the session. Outside, the start card shows "Session complete" with "Practice this list again".
+- Complete screen: no Smart mix button; it only appears inside the session. Outside, the start card shows "Session complete" with "Start session" in every mode, Refresh known included (owner, 2026-12-21; same action as before: `resetSession()`, or `restartRefresh()` in Refresh). "Practice this list again" stays only on the end-of-session stats screen of the drills; Sort new words' end screen says "Start session" too. Refresh's own end screen keeps "Refresh again".
 - Animations are on by default (off with reduced motion or the Settings "Animations" item).
 - Sort new words: German word and details shown at once (no Reveal button); buttons Skip left, Add to learning right; swipe right adds to learning, swipe left skips; every new session (nothing answered yet) is shuffled again.
 - No German keyboard forcing: `lang="de"` on inputs was tried and reverted.
