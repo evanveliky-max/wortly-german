@@ -17,11 +17,11 @@ The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **s
 ## 1. Practice
 
 ### Filters
-- **Category picker** – a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (699), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
+- **Category picker** – inside the start card (also on the "Session complete" and empty-list cards): a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (699), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
 - **Status picker** – appears for Smart mix and drills; choose which words to practice: **Learning**, **Needs practice**, or **Known**.
 
 ### Modes
-Three mode buttons sit under the filters:
+Three mode buttons sit above the start card:
 
 #### Sort new words
 - Shows only words you haven't sorted yet (e.g. "494 words") with a progress bar and counter (e.g. 485 / 494).
@@ -50,6 +50,7 @@ A menu ("Choose a drill") with focused exercises:
 - Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
 - After **Check** the question is replaced by one plain word card: picture, the German word with its article colour and speaker, the meaning, and the form the drill asked for (plural in Noun forms, the Perfekt form, the full separable sentence). Below a thin line, your answer as small tags: green with a tick when right, red with a cross when wrong; the picked article is the first tag (Recall of a noun, Noun forms). Conjugation and Past of sein / haben show one row per person: the correct form, then a tick or your wrong answer in red. No verdict text, no tip. The buttons (**Next**, and Add to practice / Move to known / Keep known when they apply) are pinned to the bottom of the screen in every drill, with the big green **Next** on top and the other buttons under it; the on-screen keyboard closes when the result shows and opens again with Next. On a short screen the card scrolls so they stay in view. Drill questions show no picture before Check, so it never gives the answer away (in Meaning a picture of an apple would say "apple").
 - On a **Learning** word the result always offers **Add to practice** (to Needs practice, left) and **Move to known** (right), right or wrong. On a **Known** word, **Add to practice** appears after a wrong answer. Words already in Needs practice get no Add to practice.
+- **Ready for Known:** when every exercise available for a Learning or Needs practice word has been answered correctly 5 times (in total; change the number in Settings), the stats after a round or session list the word and offer **Known** for one word or **Move all to known**. Nothing moves without a tap; a word you leave is offered again after its next round. Exercises are all drills the word can appear in: a noun with a plural needs Meaning, Recall and Noun forms; a verb needs Meaning, Recall, Conjugation and, where it has them, Past tense and Separable verbs. Moving a word back to Learning or Needs practice starts its count again.
 - **Fresh sessions stay current:** when a word's status changes (in the Word bank or in a session), every session you have not started yet (nothing answered) is rebuilt from the current list, so a word you just moved away no longer shows up in its old list. Sessions you already started keep their words.
 - Tapping the speaker to hear the word keeps the keyboard open.
 - Answers are checked automatically; the app includes pixel-art effects and a streak indicator for motivation (animations can be turned off in settings).
@@ -92,7 +93,7 @@ Each word is a card with:
 Opens a form to update:
 - **Status**, **Word type**
 - **German** word and **English meaning**
-- **Hint** (optional) – shown before you answer. 115 built-in words that share or nearly share an English meaning (Arzt / Doktor, kennen / wissen, legen / stellen...) come with a built-in hint, shown in **Recall** only (it would give the answer away in Meaning). The form starts with it; change it to make your own hint (shown in every drill), or clear it to go back to the built-in one.
+- **Hint** (optional) – shown before you answer. 117 built-in words that share or nearly share an English meaning (Arzt / Doktor, kennen / wissen, legen / stellen...) come with a built-in hint, shown in **Recall** only (it would give the answer away in Meaning). The form starts with it; change it to make your own hint (shown in every drill), or clear it to go back to the built-in one.
 - Words with two meanings are two cards: **die Bank** (bank, plural Banken / bench, plural Bänke) and **sein** (to be / his). In **Meaning**, where only the German word is shown, either meaning counts as correct.
 - **Memory tip** (optional) – shown as help, e.g. "ihr (nom.)"
 - **Photo** (optional) – **Choose photo** (on iPhone: Photo Library, Take Photo or Files), **Change photo**, **Remove photo**. Your photo replaces the built-in emoji. Only kept when you tap Save. Photos only (JPG, PNG, HEIC...), no SVG.
@@ -111,7 +112,8 @@ Custom words join the word bank and can be practised like built-in ones.
 
 ---
 
-## 5. Settings (gear menu)
+## 5. Settings (gear button)
+**Quick menu:** Show tutorial, Wursti jumps around, and **Other settings**, which opens the full page with everything below. The page opens in place of the tabs; **Back** returns to where you were.
 - **Language** – English or Українська (Ukrainian)
 - **Animations** – toggle visual effects on/off (also hides Wursti on the page)
 - **Wursti jumps around** – toggle only Wursti sitting on the page (on by default; greyed out while Animations is off; other effects stay as they are)
@@ -119,6 +121,7 @@ Custom words join the word bank and can be practised like built-in ones.
 - **Data safety**
   - **Download backup** – export your progress to a file
   - **Restore backup** – import a previously saved backup
+- **Correct answers before Known** – how many correct answers every exercise of a word needs before the stats offer to move it to Known (1 to 20, 5 by default)
 
 ---
 

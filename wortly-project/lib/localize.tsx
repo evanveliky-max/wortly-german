@@ -12,6 +12,11 @@ type Render = (match: RegExpMatchArray, value: string) => string;
 const TEXT_PATTERNS: Array<[RegExp, Render]> = [
   [/^Copy list \(/, (_, v) => v.replace("Copy list (", "Копіювати список (")],
   [/^(.+) moved from Known to practice$/, m => `${m[1]} переміщено зі статусу «Вивчене» до практики`],
+  [/^(\d+) words moved to Known$/, m => `Переміщено до вивчених: ${m[1]}`],
+  [/^Move all to known \((\d+)\)$/, m => `Перемістити всі до вивчених (${m[1]})`],
+  [/^Move (.+) to known$/, m => `Перемістити до вивчених: ${m[1]}`],
+  [/^Every exercise answered correctly at least (\d+)×$/, m => `Кожну вправу виконано правильно щонайменше ${m[1]}×`],
+  [/^Show all \((\d+)\)$/, m => `Показати всі (${m[1]})`],
   [/^(.+) moved to (New|Learning|Needs practice|Known)$/, m => {
     const status = { New: "Нових", Learning: "Тих, що вивчаються", "Needs practice": "Тих, що потребують повторення", Known: "Вивчених" }[m[2]];
     return `${m[1]} переміщено до категорії «${status}»`;

@@ -21,6 +21,11 @@ export const ROUND_SIZE = 15;
 // WORD_PICTURES_ENABLED: emoji on built-in words and own photos (Add / Edit word). false hides all pictures
 // (saved photos are kept).
 export const WORD_PICTURES_ENABLED = true;
+// "Ready for Known": how many correct answers every exercise of a word needs before the stats screens offer to move
+// it to Known (Settings, saved as wortly-known-after-v1), and the range Settings allows.
+export const KNOWN_AFTER_DEFAULT = 5;
+export const KNOWN_AFTER_MIN = 1;
+export const KNOWN_AFTER_MAX = 20;
 // Sort new words: how far (px) a card must be dragged sideways to count as a swipe.
 export const SWIPE_COMMIT_PX = 90;
 export const TEXT_MODES = ["meaning", "recall", "forms", "conjugation", "past", "separable"];
