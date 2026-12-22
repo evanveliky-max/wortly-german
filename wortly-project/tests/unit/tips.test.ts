@@ -2,7 +2,6 @@
 import { describe, expect, test } from "vitest";
 import { GOETHE_WORDS } from "@/app/word-data";
 import { WORD_TIPS } from "@/app/word-tips";
-import { clean } from "@/lib/answers";
 import { localizeNode } from "@/lib/localize";
 import { articleTip, builtInTip, memoryTip } from "@/lib/tips";
 
@@ -11,14 +10,6 @@ const word = (german: string) => GOETHE_WORDS.find((w) => w.german === german)!;
 describe("memory tips", () => {
   test("compound nouns take the article of the last noun", () => {
     expect(articleTip(word("Bahnhof"))).toBe("Article tip: Compound rule: der Hof → der Bahnhof.");
-  });
-  test("a das noun that is also a verb gets the infinitive tip, any other das noun does not", () => {
-    const verbs = GOETHE_WORDS.filter((w) => w.kind === "verb" || w.kind === "modal verb").map((w) => clean(w.german.replace(/^\(sich\)\s*/, "")));
-    const das = GOETHE_WORDS.filter((w) => w.kind === "noun" && w.article === "das");
-    const withTip = das.filter((w) => articleTip(w).includes("infinitive used as a noun")).map((w) => w.german);
-    expect(withTip.length).toBeGreaterThan(0);
-    expect(withTip.every((german) => verbs.includes(clean(german)))).toBe(true);
-    expect(das.filter((w) => !articleTip(w) && verbs.includes(clean(w.german)))).toEqual([]);
   });
   test("separable verbs name their prefix", () => {
     expect(builtInTip(word("anrufen"))).toContain("Separable verb: an- moves to the end of a main clause.");

@@ -14,7 +14,6 @@ test.describe("progress bar and char move in every mode", () => {
     for (let i = 1; i <= 3; i++) {
       await page.getByRole("button", { name: "Add to learning" }).click();
       await expect(counter(page)).toHaveText(new RegExp(`^${i} /`));
-      await page.waitForTimeout(130); // the counter moves at once; a second tap within 120 ms counts as a double tap
     }
     // Rounds of 15 (SORT_ROUND_SIZE): the bar shows the round, so compare the bar value.
     expect(await bar()).not.toBe(startBar);

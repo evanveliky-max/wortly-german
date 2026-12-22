@@ -7,7 +7,6 @@ import { EMPTY_SESSION_SCORE, ROUND_SIZE, WORD_BANK_BATCH } from "@/app/config";
 import { nextSessionOrder, seedCount } from "@/lib/session-order";
 import { restoreRefreshSnapshots, restoreSortSnapshots, restorePracticeSnapshots, restoreSortQueues, restorePracticeQueues, restoreSessionScores } from "@/lib/storage";
 import { hash, seededHash, practiceSessionKey, orderSessionKey, scoreSessionKey, renewOrderSeed, orderSeedFor } from "@/lib/session-keys";
-import { useStableHandlers } from "@/hooks/use-stable-handlers";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -175,5 +174,5 @@ export function useSessionActions({ mode, topic, focus, refreshRound, orderSeed,
     );
     reset();
   };
-  return useStableHandlers({ resetSession, restartRefresh, chooseMode, selectTopic, chooseFocus });
+  return { resetSession, restartRefresh, chooseMode, selectTopic, chooseFocus };
 }

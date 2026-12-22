@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { BookOpen, Brain, RefreshCw, X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
@@ -45,7 +45,6 @@ import { usePreloadPoses } from "@/hooks/use-preload-poses";
 import { useWordStatus } from "@/hooks/use-word-status";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
-const Toasts = memo(Toaster); // its props never change
 export default function Home() {
   const [locale, setLocale] = useState<"en" | "uk">("en");
   const [progress, setProgress] = useState<ProgressMap>({});
@@ -99,7 +98,7 @@ export default function Home() {
   useLoadSavedData({ setLocale, setProgress, setCustom, setPictures, setWordEdits, setTips, setHints, setTab, setTopic, setMode, setSessionIds, setSessionDone, setFocus, setRefreshIds, setRefreshTotal, setRefreshRound, setSessionScore, setSessionHistory, setOrderSeed, setReady, setTutorial }, locale);
   usePersistData({ ready, progress, custom, wordEdits, tips, hints, tab, topic, mode, focus, refreshRound, sessionScore, sessionHistory, refreshIds, refreshTotal, sessionDone, sessionIds });
   const { words, topicCounts, topicWords, counts, bankCounts, bankLearningStats, eligiblePool } = useWordLists({ custom, wordEdits, topic, progress, mode, focus, orderSeed });
-  const bankFilters = useWordBankFilters(topicWords, progress, locale, tab === "bank");
+  const bankFilters = useWordBankFilters(topicWords, progress, locale);
   const { setVisibleWordCount } = bankFilters;
   const { pool, queue } = useSessionQueue({ ready, mode, sessionIds, eligiblePool, orderSeed, words, refreshIds, sessionDone, setSessionIds, setSessionDone });
   const q = currentQuestion({ queue, mode, progress, orderSeed, refreshRound, answers: answerForm, tips, hints, locale });
@@ -190,7 +189,7 @@ export default function Home() {
     <PictureContext.Provider value={WORD_PICTURES_ENABLED ? pictures : null}>
       {localizeNode((
     <main>
-      <Toasts position="top-center" />
+      <Toaster position="top-center" />
       <input
         ref={proxyRef}
         className="kbd-proxy"

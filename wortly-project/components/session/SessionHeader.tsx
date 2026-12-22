@@ -48,7 +48,7 @@ export function SessionHeader({ mascot, rounds, sessionOpen, setSessionOpen, mod
           {animations && (
             <span
               className="char-slot"
-              style={{ transform: `translateX(clamp(11px, ${roundProgress}%, calc(100% - 11px)))` }}
+              style={{ left: `clamp(11px, ${roundProgress}%, calc(100% - 11px))` }}
             >
               <Char pose={charRun ? "run" : "idle"} hopKey={cheer} />
             </span>

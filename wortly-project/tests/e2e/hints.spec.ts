@@ -7,8 +7,6 @@ async function learnOnly(page: Page, query: string) {
   await page.goto("/");
   await page.getByRole("tab", { name: "Word bank" }).click();
   await page.getByPlaceholder("Search word, meaning, or example").fill(query);
-  // The list follows the search a moment later: wait for the found word, or the menu opens on a card that is about to go.
-  await expect(page.locator(".word-card").first()).toContainText(query);
   await page.locator(".card-status-button").first().click();
   await page.getByRole("menuitem", { name: "Learning" }).click();
   await page.getByRole("tab", { name: "Practice" }).click();

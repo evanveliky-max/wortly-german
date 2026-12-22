@@ -67,8 +67,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
     {!sessionOpen && question ? (
       <div className="session-start" data-tour="session-start" data-perch-home>
         <span className="eyebrow">Ready</span>
-        {/* key: another mode draws these anew, so they fade in (CSS v30). */}
-        <h2 key={`name:${mode}`}>
+        <h2>
           {{
             learn: "Sort new words",
             refresh: "Refresh known",
@@ -83,7 +82,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
           }[mode]}
         </h2>
         {categoryPicker}
-        <p key={`count:${mode}`}>{sessionTotal} words</p>
+        <p>{sessionTotal} words</p>
         {inRounds && (
           <small className="round-info">{`Round ${roundNumber} of ${roundCount}`}</small>
         )}

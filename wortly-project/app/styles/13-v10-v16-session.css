@@ -4,7 +4,7 @@ html.session-short .session-window .practice-card{padding-top:0}
 html.session-short .session-window .session-close{width:40px;height:40px;margin:0;border-radius:12px}
 html.session-short .session-window .practice-card>.article-picker{margin:0 0 2px;gap:6px}
 html.session-short .session-window .practice-card>.article-picker button{min-height:40px;height:40px;font-size:16px}
-.session-window .article-picker button{position:relative}
+.session-window .article-picker button{position:relative;transition:transform .16s cubic-bezier(.3,1.6,.5,1),box-shadow .16s ease,opacity .16s ease,background-color .16s ease,color .16s ease}
 .session-window .article-picker:has(button.picked) button:not(.picked){opacity:.5}
 .session-window .article-picker button.picked{color:#fff;font-weight:900;transform:scale(1.04);animation:pick-pop .26s cubic-bezier(.3,1.6,.5,1)}
 .session-window .article-picker button.picked::after{
@@ -26,7 +26,7 @@ html.session-short .session-window .practice-card>.article-picker button{min-hei
 html.fx-off .session-window .article-picker button{animation:none!important}
 
 /* v11: calmer selected article, text "Skip word" link, slimmer action button */
-.session-window .article-picker button{transition:opacity .12s ease,background-color .12s ease,color .12s ease,border-color .12s ease}
+.session-window .article-picker button{transition:opacity .16s ease,background-color .16s ease,color .16s ease,border-color .16s ease}
 .session-window .article-picker:has(button.picked) button:not(.picked){opacity:.6}
 .session-window .article-picker button.picked{transform:none!important;animation:none!important;box-shadow:none!important;font-weight:800}
 .session-window .article-picker button.picked::after{display:none}

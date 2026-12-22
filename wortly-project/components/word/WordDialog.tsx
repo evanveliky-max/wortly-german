@@ -19,21 +19,11 @@ export type WordDialogProps = {
 };
 
 export function WordDialog({ editor, pictures }: WordDialogProps) {
-  return (
-    <Dialog open={editor.dialog} onOpenChange={editor.setDialog}>
-      <DialogContent className="word-dialog editable-word-dialog" showCloseButton={false}>
-        <WordDialogBody editor={editor} pictures={pictures} />
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// Its own component, so nothing in it is built while the dialog is closed.
-function WordDialogBody({ editor, pictures }: WordDialogProps) {
-  const { editing, save, editStatus, setEditStatus, newKind, setNewKind, newArticle, setNewArticle, newGerman, setNewGerman, newPlural, setNewPlural, editPastParticiple, setEditPastParticiple, editPastAuxiliary, setEditPastAuxiliary, newMeaning, setNewMeaning, newHint, setNewHint, newTip, setNewTip, photoDraft, photoInputRef, setPhotoDraft, choosePhoto } = editor;
+  const { dialog, setDialog, editing, save, editStatus, setEditStatus, newKind, setNewKind, newArticle, setNewArticle, newGerman, setNewGerman, newPlural, setNewPlural, editPastParticiple, setEditPastParticiple, editPastAuxiliary, setEditPastAuxiliary, newMeaning, setNewMeaning, newHint, setNewHint, newTip, setNewTip, photoDraft, photoInputRef, setPhotoDraft, choosePhoto } = editor;
   const locale = useContext(LocaleContext);
   return localizeNode((
-      <>
+    <Dialog open={dialog} onOpenChange={setDialog}>
+      <DialogContent className="word-dialog editable-word-dialog" showCloseButton={false}>
         <div className="word-dialog-bar">
           <DialogTitle>
             {editing ? "Edit word" : "Add your own A1 word"}
@@ -214,6 +204,7 @@ function WordDialogBody({ editor, pictures }: WordDialogProps) {
           })()}
           <Button type="submit">Save</Button>
         </form>
-      </>
+      </DialogContent>
+    </Dialog>
   ), locale);
 }

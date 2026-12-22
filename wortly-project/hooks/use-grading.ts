@@ -102,7 +102,7 @@ export function useGrading(view: QuestionView, answers: ReturnType<typeof useAns
           let top = res ? offset(res, "top") - 6 : body.scrollHeight;
           if (res && actions && offset(actions, "bottom") + 8 - top > body.clientHeight)
             top = offset(actions, "bottom") + 8 - body.clientHeight;
-          body.scrollTo({ top: Math.max(0, top), behavior: "auto" }); // the result fades in there (CSS v30)
+          body.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         }
         return;
       }

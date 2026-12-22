@@ -257,6 +257,8 @@ main>.topic-strip{max-width:1160px;margin:0 auto;padding:9px 0 13px;border:0}
     z-index:20;
     margin:-10px -10px 8px;
     padding:10px;
+    background:rgba(255,254,250,.95);
+    backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line)
   }
   .brand small,.status-summary{display:none}

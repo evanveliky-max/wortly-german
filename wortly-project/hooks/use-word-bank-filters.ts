@@ -9,17 +9,7 @@ import { toast } from "sonner";
 import { label, pluralText, hasConjugation, conjugationText } from "@/lib/words";
 import { localizeText } from "@/lib/localize";
 
-// What the search looks through, worked out once per word (an edited word is a new object).
-const searchTexts = new WeakMap<VocabWord, string>();
-function searchText(w: VocabWord): string {
-  let text = searchTexts.get(w);
-  if (text === undefined) searchTexts.set(w, (text = clean(`${label(w)} ${w.meaning} ${w.example || ""} ${w.kind}`)));
-  return text;
-}
-const NO_WORDS: VocabWord[] = [];
-
-/** `open`: the Word bank is on screen. Otherwise nothing is filtered (it would run again after every Check). */
-export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMap, locale: "en" | "uk", open: boolean) {
+export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMap, locale: "en" | "uk") {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [visibleWordCount, setVisibleWordCount] = useState(WORD_BANK_BATCH);
@@ -27,11 +17,7 @@ export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMa
   const [bankKind, setBankKind] = useState<WordKind | "all">("all");
   const [bankAccuracyMin, setBankAccuracyMin] = useState(0);
   const [bankAccuracyMax, setBankAccuracyMax] = useState(100);
-  // The list follows a moment later, so the chosen filter shows at once.
-  const listStatus = useDeferredValue(bankStatus);
-  const listKind = useDeferredValue(bankKind);
   const filtered = useMemo(() => {
-    if (!open) return NO_WORDS;
     const q = clean(deferredSearch);
     const matchesAccuracy = (w: VocabWord) => {
       if (bankAccuracyMin === 0 && bankAccuracyMax === 100) return true;
@@ -41,12 +27,15 @@ export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMa
     };
     return topicWords.filter(
       (w) =>
-        (listStatus === "all" || state(w, progress[w.id]) === listStatus) &&
-        (listKind === "all" || w.kind === listKind) &&
+        (bankStatus === "all" || state(w, progress[w.id]) === bankStatus) &&
+        (bankKind === "all" || w.kind === bankKind) &&
         matchesAccuracy(w) &&
-        (!q || searchText(w).includes(q)),
+        (!q ||
+          clean(
+            `${label(w)} ${w.meaning} ${w.example || ""} ${w.kind}`,
+          ).includes(q)),
     );
-  }, [open, topicWords, deferredSearch, listStatus, listKind, bankAccuracyMin, bankAccuracyMax, progress]);
+  }, [topicWords, deferredSearch, bankStatus, bankKind, bankAccuracyMin, bankAccuracyMax, progress]);
   const displayedWords = useMemo(
     () => filtered.slice(0, visibleWordCount),
     [filtered, visibleWordCount],

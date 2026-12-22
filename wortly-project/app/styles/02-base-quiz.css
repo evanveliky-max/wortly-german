@@ -74,7 +74,8 @@
   background:#fff;
   color:var(--ink);
   font-size:14px;
-  font-weight:800
+  font-weight:800;
+  transition:transform .15s,border .15s,box-shadow .15s,opacity .15s
 }
 .choice-grid button:hover:not(:disabled){transform:translateY(-1px);border-color:#9fa6b4}
 .article-grid button.article-der{color:var(--der);background:var(--der-bg)}
@@ -124,7 +125,7 @@
 .search-box:focus-within{border-color:var(--das);box-shadow:0 0 0 3px rgba(38,140,102,.12)}
 .search-box input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:12px}
 .word-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.word-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:#fff;transition:transform .16s}
+.word-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:#fff;transition:transform .16s,box-shadow .16s}
 .word-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(34,42,55,.06)}
 .word-card-top{display:flex;align-items:center;gap:5px}
 .article-chip{padding:4px 8px;border-radius:7px;font-size:10px;font-weight:900}

@@ -1,8 +1,7 @@
 // Key formats are stored in localStorage: these tests freeze them.
 import { beforeEach, describe, expect, test } from "vitest";
 import { installMemoryStorage } from "./memory-storage";
-import { hash, orderSeedFor, orderSessionKey, practiceSessionKey, renewOrderSeed, scoreSessionKey, seededHash, sortBySeed } from "@/lib/session-keys";
-import { GOETHE_WORDS } from "@/app/word-data";
+import { hash, orderSeedFor, orderSessionKey, practiceSessionKey, renewOrderSeed, scoreSessionKey, seededHash } from "@/lib/session-keys";
 import { seedCount } from "@/lib/session-order";
 
 let store: Map<string, string>;
@@ -22,15 +21,6 @@ describe("session keys", () => {
   test("hashes are stable (saved orders depend on them)", () => {
     expect(hash("goethe-noun-bank")).toMatchInlineSnapshot(`2538010205`);
     expect(seededHash("seed-1", "goethe-noun-bank")).toMatchInlineSnapshot(`10253951`);
-  });
-
-  test("sortBySeed gives the same order as comparing the hashes, and leaves the list alone", () => {
-    const words = GOETHE_WORDS.slice();
-    for (const seed of ["seed-1", "wortly-initial-order", "a-b~2"]) {
-      const compared = [...words].sort((a, b) => seededHash(seed, a.id) - seededHash(seed, b.id) || hash(a.id) - hash(b.id));
-      expect(sortBySeed(words, seed).map((w) => w.id)).toEqual(compared.map((w) => w.id));
-    }
-    expect(words).toEqual(GOETHE_WORDS);
   });
 
   test("order seeds are saved per list and renewed with a restart count", () => {

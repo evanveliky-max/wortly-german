@@ -4,9 +4,6 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import type { Mode } from "@/app/types";
 import { SWIPE_COMMIT_PX } from "@/app/config";
-import { clearDeck, copyCard, deckParts, flyCopy, placeDeck, stepUp, type DeckParts } from "@/lib/deck-motion";
-
-const DOUBLE_TAP_MS = 120;
 
 export function useSwipeDemo({ sessionOpen, mode, questionToken }: { sessionOpen: boolean; mode: Mode; questionToken: string | undefined }) {
   // When a Sort new words session opens, its top card nudges right and left once: a swipe hint.
@@ -21,51 +18,65 @@ export function useSwipeDemo({ sessionOpen, mode, questionToken }: { sessionOpen
 
 export function useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow }: { exitingRef: RefObject<boolean>; animations: boolean; addLearningNow: () => void; skipNow: () => void }) {
   // Sort new words: a deck of cards. Drag the top card right to add the word to learning,
-  // left to skip it; the buttons fly the card the same way. What flies away is a copy: the next word
-  // is the live card at once (lib/deck-motion.ts). Vertical drags are left to the card's own scrolling.
+  // left to skip it; the buttons fly the card the same way. The next card waits underneath
+  // and grows into place as the top one moves (CSS var --p on .sort-deck, 0..1).
+  // Vertical drags are left to the card's own scrolling.
   const swipeRef = useRef<{
-    id: number; x: number; y: number; active: boolean; lastX: number; lastT: number; vx: number; parts: DeckParts | null; frame: number;
+    id: number; x: number; y: number; active: boolean; lastX: number; lastT: number; vx: number;
   } | null>(null);
-  const strength = (dx: number) => Math.min(1, Math.abs(dx) / SWIPE_COMMIT_PX);
-  const resetSwipe = (card: HTMLElement, parts: DeckParts | null) => {
-    parts?.deck.classList.remove("dragging");
-    card.style.transition = "transform .18s cubic-bezier(.2,.9,.3,1.2)";
-    if (parts) clearDeck(parts);
+  const deckOf = (card: HTMLElement) => card.closest<HTMLElement>(".sort-deck");
+  const setSwipeOffset = (card: HTMLElement, dx: number) => {
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    const strength = Math.min(1, Math.abs(dx) / SWIPE_COMMIT_PX);
+    card.style.setProperty("--swipe-add", String(dx > 0 ? strength : 0));
+    card.style.setProperty("--swipe-skip", String(dx < 0 ? strength : 0));
+    deckOf(card)?.style.setProperty("--p", String(strength));
+  };
+  const resetSwipe = (card: HTMLElement) => {
+    const deck = deckOf(card);
+    deck?.classList.remove("dragging");
+    card.style.transition = "transform .25s cubic-bezier(.2,.9,.3,1.2)";
+    card.style.transform = "";
+    card.style.setProperty("--swipe-add", "0");
+    card.style.setProperty("--swipe-skip", "0");
+    deck?.style.setProperty("--p", "0");
     window.setTimeout(() => {
-      if (swipeRef.current?.active) return; // picked up again
       card.style.transition = "";
       card.classList.remove("swiping");
-    }, 190);
+    }, 260);
   };
-  const flyCard = (dir: "right" | "left", card?: HTMLElement | null, dx = 0, speed = 0) => {
+  const flyCard = (dir: "right" | "left", card?: HTMLElement | null) => {
     if (exitingRef.current) return;
     const act = dir === "right" ? addLearningNow : skipNow;
     card ??= document.querySelector<HTMLElement>(".session-window .sort-deck > .practice-card.swipeable");
-    const parts = card ? deckParts(card) : null;
-    const flying = animations && parts ? copyCard(parts, dir) : null;
-    if (!parts || !flying) {
+    const deck = card ? deckOf(card) : null;
+    if (!animations || !card || !deck) {
       act();
       return;
     }
-    if (!dx) {
-      // A button: a short lock, so that a double tap does not sort two words. A swipe needs none.
-      exitingRef.current = true;
-      window.setTimeout(() => (exitingRef.current = false), DOUBLE_TAP_MS);
-    }
-    const height = parts.card.offsetHeight;
-    parts.deck.classList.remove("dragging");
-    flushSync(act);
-    flyCopy(flying, dir, dx, speed);
-    if (parts.deck.isConnected) stepUp(parts.deck, height, strength(dx));
-    // Last card: the break or end screen is there now. The layer catches a second tap meant for this card.
-    else flying.layer.classList.add("catch-taps");
+    exitingRef.current = true;
+    deck.classList.remove("dragging");
+    card.classList.add("swiping", "flying");
+    const sign = dir === "right" ? 1 : -1;
+    card.style.transition = "transform .24s ease-in, opacity .24s ease-in";
+    card.style.transform = `translateX(${sign * Math.max(window.innerWidth, 480)}px) rotate(${sign * 18}deg)`;
+    card.style.opacity = "0";
+    card.style.setProperty(dir === "right" ? "--swipe-add" : "--swipe-skip", "1");
+    deck.style.setProperty("--p", "1");
+    window.setTimeout(() => {
+      exitingRef.current = false;
+      // Swap the cards in this same frame: the old "next" card is already full size,
+      // so the new top card appears exactly where it was.
+      flushSync(act);
+      deck.style.setProperty("--p", "0");
+    }, 240);
   };
   const swipeHandlers = {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (exitingRef.current || (e.pointerType === "mouse" && e.button !== 0)) return;
       swipeRef.current = {
         id: e.pointerId, x: e.clientX, y: e.clientY, active: false,
-        lastX: e.clientX, lastT: e.timeStamp, vx: 0, parts: null, frame: 0,
+        lastX: e.clientX, lastT: e.timeStamp, vx: 0,
       };
     },
     onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
@@ -83,10 +94,7 @@ export function useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow }
         s.active = true;
         card.classList.add("swiping");
         card.style.transition = "";
-        s.parts = deckParts(card);
-        s.parts?.deck.classList.add("dragging");
-        // A card still stepping up must follow the finger: a running animation would win over the drag.
-        for (const el of [card, s.parts?.next]) el?.getAnimations().forEach((a) => a.cancel());
+        deckOf(card)?.classList.add("dragging");
         try {
           card.setPointerCapture(e.pointerId);
         } catch {}
@@ -95,35 +103,25 @@ export function useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow }
       if (dt > 0) s.vx = 0.7 * ((e.clientX - s.lastX) / dt) + 0.3 * s.vx;
       s.lastX = e.clientX;
       s.lastT = e.timeStamp;
-      // At most one move per frame, to the newest finger position.
-      s.frame ||= requestAnimationFrame(() => {
-        s.frame = 0;
-        const now = s.lastX - s.x;
-        if (s.parts) placeDeck(s.parts, now, strength(now));
-      });
+      setSwipeOffset(card, dx);
     },
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
       const s = swipeRef.current;
       if (!s || s.id !== e.pointerId) return;
       swipeRef.current = null;
-      cancelAnimationFrame(s.frame);
       if (!s.active) return;
       const card = e.currentTarget;
       const dx = e.clientX - s.x;
       // A far drag, or a quick flick in one direction, counts as a swipe.
       const flick = Math.abs(s.vx) > 0.6 && Math.abs(dx) > 30 && Math.sign(s.vx) === Math.sign(dx);
-      if (Math.abs(dx) >= SWIPE_COMMIT_PX || flick) {
-        // Fly on at the finger's speed, unless it moved back at the end.
-        flyCard(dx > 0 ? "right" : "left", card, dx, Math.sign(s.vx) === Math.sign(dx) ? Math.abs(s.vx) : 0);
-        if (card.isConnected) resetSwipe(card, s.parts);
-      } else resetSwipe(card, s.parts);
+      if (Math.abs(dx) >= SWIPE_COMMIT_PX || flick) flyCard(dx > 0 ? "right" : "left", card);
+      else resetSwipe(card);
     },
     onPointerCancel: (e: React.PointerEvent<HTMLElement>) => {
       const s = swipeRef.current;
       if (!s || s.id !== e.pointerId) return;
       swipeRef.current = null;
-      cancelAnimationFrame(s.frame);
-      if (s.active) resetSwipe(e.currentTarget, s.parts);
+      if (s.active) resetSwipe(e.currentTarget);
     },
   };
   return { flyCard, swipeHandlers };

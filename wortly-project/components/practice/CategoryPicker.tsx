@@ -1,5 +1,5 @@
 // The Category picker (word group), shown on the Practice and Word bank tabs (moved verbatim from app/page.tsx).
-import { memo, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Check } from "lucide-react";
@@ -16,7 +16,7 @@ export type CategoryPickerProps = {
   topicCounts: Record<string, number>;
 };
 
-export const CategoryPicker = memo(function CategoryPicker({ categoryOpen, setCategoryOpen, topic, topicWords, selectTopic, topicCounts }: CategoryPickerProps) {
+export function CategoryPicker({ categoryOpen, setCategoryOpen, topic, topicWords, selectTopic, topicCounts }: CategoryPickerProps) {
   const localize = useLocalized();
   return localize((
     <div className="category-picker-shell" data-tour="category">
@@ -79,4 +79,4 @@ export const CategoryPicker = memo(function CategoryPicker({ categoryOpen, setCa
       </Popover>
     </div>
   ));
-});
+}
