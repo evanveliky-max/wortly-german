@@ -34,9 +34,8 @@ main{padding:clamp(12px,2.5vw,28px);background:radial-gradient(circle at 88% 0,r
   padding:8px 10px 8px 12px;
   border:1px solid rgba(205,214,226,.9);
   border-radius:18px;
-  background:rgba(255,255,255,.84);
-  box-shadow:0 10px 28px rgba(29,49,75,.07);
-  backdrop-filter:blur(12px)
+  background:#fff;
+  box-shadow:0 10px 28px rgba(29,49,75,.07)
 }
 .brand{gap:12px}
 .brand>span{width:40px;height:40px;border-radius:12px;transform:none;background:var(--navy);box-shadow:0 3px 0 #101c33}

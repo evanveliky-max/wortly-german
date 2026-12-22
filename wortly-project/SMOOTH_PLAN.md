@@ -2,7 +2,7 @@
 
 Goal: every tap, swipe and screen change feels smooth and answers at once, using only cheap, native animations.
 
-Status (2026-12-22): **Parts A and B done** (nothing visible changed, taps are faster; results in section 8). **C1 to C10 done** (committed in groups, not one by one: they share one CSS file). C11 waits for the owner's OK on the before and after pictures. Next: Part D. The owner took all suggested answers in section 3 and wants no animation library.
+Status (2026-12-22): **Parts A and B done** (nothing visible changed, taps are faster; results in section 8). **Part C done**, **Part D done except D5 and D10** (committed in groups, not one by one: the steps share files). Next: D5, D10 and Part E, each checked on the owner's iPhone. The owner took all suggested answers in section 3 and wants no animation library.
 
 "Low level and optimized" is read as: plain CSS animations or the browser's own `element.animate()`, moving only `transform` and `opacity` (the phone's graphics chip does these without redrawing the page), short, few, and no animation library.
 
@@ -108,25 +108,25 @@ Size: S = a few lines, M = one file or a small new module, L = several files. Ri
 | C8 ✓ | Menus, selects, category picker, dialog: same speed everywhere (120 ms), close at once | `components/ui/*` | same look, one speed | M / low |
 | C9 ✓ | "Learning help": the text fades in when opened, no height animation | CSS | no layout work per frame | S / low |
 | C10 ✓ | Word bank: the status label fades to its new colour after a change; new cards from Show more fade in as a group | `WordBankCard.tsx`, CSS | no fade while scrolling or searching | S / low |
-| C11 | Sticky header without blur (Q4) | styles 05, 07 | before and after pictures approved | S / low |
+| C11 ✓ | Sticky header without blur (Q4) | styles 05, 07 | before and after pictures approved | S / low |
 
 ### Part D: motion in a session
 
 | Step | What to do | Where | Done when | Size / risk |
 |---|---|---|---|---|
-| D1 | Mascot on the bar: move with `transform` instead of `left`, same path and speed | `SessionHeader.tsx`, style 12 | `progress` spec green, off the A2 list | S / low |
-| D2 | Sort: the flying card becomes a copy; the next word is there and usable at once. A 120 ms guard keeps a double tap from sorting two words | `hooks/use-swipe-deck.ts` | 10 quick taps sort 10 words; `swipe` spec green | M / medium |
-| D3 | Sort: a released card flies on at the speed of the finger, and snaps back in 180 ms | same file | short flicks feel direct | S / low |
-| D4 | Sort: at most one position update per frame while dragging; no animated shadows on the deck | same file, style 14 | drag without dropped frames | S / low |
-| D5 | Next and Skip: the old card is a copy that leaves while the new one comes in. New card in place after 180 ms instead of 450 ms | `use-swipe-deck.ts` (`cardExit`), style 12 | `session`, `rounds`, `practice-again` specs green; keyboard stays open (owner's iPhone) | M / **high (keyboard)** |
-| D6 | Check: the result appears as one fade and rise (180 ms) instead of 4 delayed pieces; one pulse on Next (Q3) | styles 10, 12, 21 | result readable at once | S / low |
-| D7 | After Check, jump to the result without a slow scroll, because the fade already softens it | `hooks/use-grading.ts` | Next visible at 332 and 700 px | S / low |
-| D8 | Article, haben/sein: the tap marks the choice in the same frame, 120 ms colour change | style 13 | `articles` spec green | S / low |
-| D9 | Closing a session: the page is back at once and fades in (120 ms) | CSS | scroll position kept, Wursti back on his spot | S / low |
-| D10 | Round break to Next round: same card move as in D5 | CSS | `rounds` spec green | S / low |
-| D11 | Streak flame stops by itself, no colour filters in motion (Q1) | `pixel-fx.tsx`, style 12 | off the A3 list | M / low |
-| D12 | Confetti falls once and is then removed (Q2) | `pixel-fx.tsx`, style 12 | off the A3 list | S / low |
-| D13 | Animations off also stops the shake and the opening slide (Q5). The wrong field stays red | styles 10, 12 | `accessibility-and-fx` spec extended | S / low |
+| D1 ✓ | Mascot on the bar: move with `transform` instead of `left`, same path and speed | `SessionHeader.tsx`, style 12 | `progress` spec green, off the A2 list | S / low |
+| D2 ✓ | Sort: the flying card becomes a copy; the next word is there and usable at once. A 120 ms guard keeps a double tap from sorting two words | `hooks/use-swipe-deck.ts` | 10 quick taps sort 10 words; `swipe` spec green | M / medium |
+| D3 ✓ | Sort: a released card flies on at the speed of the finger, and snaps back in 180 ms | same file | short flicks feel direct | S / low |
+| D4 ✓ | Sort: at most one position update per frame while dragging; no animated shadows on the deck | same file, style 14 | drag without dropped frames | S / low |
+| D5 (waits for the iPhone) | Next and Skip: the old card is a copy that leaves while the new one comes in. New card in place after 180 ms instead of 450 ms | `use-swipe-deck.ts` (`cardExit`), style 12 | `session`, `rounds`, `practice-again` specs green; keyboard stays open (owner's iPhone) | M / **high (keyboard)** |
+| D6 ✓ | Check: the result appears as one fade and rise (180 ms) instead of 4 delayed pieces; one pulse on Next (Q3) | styles 10, 12, 21 | result readable at once | S / low |
+| D7 ✓ | After Check, jump to the result without a slow scroll, because the fade already softens it | `hooks/use-grading.ts` | Next visible at 332 and 700 px | S / low |
+| D8 ✓ | Article, haben/sein: the tap marks the choice in the same frame, 120 ms colour change | style 13 | `articles` spec green | S / low |
+| D9 ✓ | Closing a session: the page is back at once and fades in (120 ms) | CSS | scroll position kept, Wursti back on his spot | S / low |
+| D10 (waits for the iPhone) | Round break to Next round: same card move as in D5 | CSS | `rounds` spec green | S / low |
+| D11 ✓ | Streak flame stops by itself, no colour filters in motion (Q1) | `pixel-fx.tsx`, style 12 | off the A3 list | M / low |
+| D12 ✓ | Confetti falls once and is then removed (Q2) | `pixel-fx.tsx`, style 12 | off the A3 list | S / low |
+| D13 ✓ | Animations off also stops the shake and the opening slide (Q5). The wrong field stays red | styles 10, 12 | `accessibility-and-fx` spec extended | S / low |
 
 ### Part E: iPhone-critical, each on its own
 
