@@ -132,7 +132,7 @@
 .word-card-details{margin-top:0;border-top:1px solid #edf0f4}
 .word-card-details summary{min-height:40px;padding:8px 0;display:flex;align-items:center;gap:7px;list-style:none;color:#64758b;font-size:13px;font-weight:800;cursor:pointer}
 .word-card-details summary::-webkit-details-marker{display:none}
-.word-card-details summary svg:last-child{margin-left:auto;transition:transform .15s ease}
+.word-card-details summary svg:last-child{margin-left:auto;transition:transform var(--t-press) ease}
 .word-card-details[open] summary svg:last-child{transform:rotate(180deg)}
 .word-card-details-body{padding:0 0 2px}
 .word-card-details-body .conjugation-summary{margin:0 0 8px}

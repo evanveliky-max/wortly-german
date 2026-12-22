@@ -30,8 +30,7 @@
   border-radius:13px;
   background:#fff;
   color:#7a8190;
-  text-align:left;
-  transition:.15s
+  text-align:left
 }
 .mode-strip>button:hover{border-color:#aab19f;transform:translateY(-1px)}
 .mode-strip>button.active{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 4px 0 #0e182c}

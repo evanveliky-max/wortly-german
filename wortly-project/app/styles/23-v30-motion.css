@@ -1,0 +1,23 @@
+/* v30: motion outside a session (SMOOTH_PLAN.md, Part C). Rules: only transform, scale, opacity and quick colours; three
+   speeds; things appear softly and close at once; nothing loops. Animations off sets every speed to 0 here, so a new
+   effect must take its time from these variables. */
+:root{
+  --t-press:120ms;
+  --t-appear:180ms;
+  --t-move:240ms;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --press:.97
+}
+html.fx-off{--t-press:0s;--t-appear:0s;--t-move:0s;--press:1}
+@media(prefers-reduced-motion:reduce){:root{--t-press:0s;--t-appear:0s;--t-move:0s;--press:1}}
+@keyframes appear{from{opacity:0}}
+@keyframes appear-grow{from{opacity:0;scale:.96}}
+
+/* Press: a small shrink. "scale" and not "transform", because some buttons are placed with transform (the speaker).
+   The session window has its own press effect. */
+html{-webkit-tap-highlight-color:transparent}
+:where(button,summary,a,label,input,[role=tab],[role=menuitem],[role=option],[role=switch]){touch-action:manipulation}
+:is(button,summary,[role=menuitem],[role=option]):not(.session-window *){
+  transition:scale var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press),border-color var(--t-press),opacity var(--t-press)
+}
+:is(button,summary,[role=menuitem],[role=option]):not(.session-window *,:disabled,[data-disabled]):active{scale:var(--press)}

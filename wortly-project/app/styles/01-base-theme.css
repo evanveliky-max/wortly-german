@@ -125,8 +125,7 @@ button,input{font:inherit}
   background:#fff;
   color:var(--muted-ink);
   font-size:11px;
-  font-weight:750;
-  transition:.15s
+  font-weight:750
 }
 .topic-strip button:hover{border-color:#aeb5a0;color:var(--ink)}
 .topic-strip button.active{border-color:var(--navy);background:var(--navy);color:#fff}
@@ -147,7 +146,7 @@ button,input{font:inherit}
 .status-overview-head strong{color:var(--ink);font-size:10px}
 .status-progress-bar,.header-status-bar{display:flex;flex-direction:row!important;overflow:hidden;background:#e9e7df}
 .status-progress-bar{height:9px;margin-top:9px;border-radius:99px}
-.status-progress-bar span,.header-status-bar span{height:100%;transition:width .28s ease}
+.status-progress-bar span,.header-status-bar span{height:100%}
 .bar-new{background:#c9c6be}
 .bar-needs{background:#db7771}
 .bar-learning{background:#e8ba4e}

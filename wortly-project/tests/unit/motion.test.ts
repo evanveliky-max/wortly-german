@@ -7,11 +7,6 @@ import { join } from "path";
 const DIR = join(__dirname, "../../app/styles");
 const CHEAP = /^(transform|opacity|scale|rotate|translate|color|background-color|border-color|outline-color|none)$/;
 const KNOWN: string[] = [
-  "01-base-theme.css: transition all",
-  "01-base-theme.css: transition width",
-  "02-base-quiz.css: transition border",
-  "02-base-quiz.css: transition box-shadow",
-  "03-memory-modes.css: transition all",
   "10-session-window.css: transition box-shadow",
   "12-v7-v9-session.css: transition left",
   "12-v7-v9-session.css: @keyframes fizzle filter",
