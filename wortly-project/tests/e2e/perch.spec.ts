@@ -166,7 +166,7 @@ test("Animations off in Settings: not drawn", async ({ page }) => {
   await page.goto("/");
   await settled(page);
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("switch", { name: "Animations" }).click();
+  await page.getByRole("menuitem", { name: /Animations/ }).click();
   await expect(perch(page)).toHaveCount(0);
 });
 
@@ -174,8 +174,8 @@ test("own Settings item: off hides him, on brings him back, saved over a reload"
   await page.goto("/");
   await settled(page);
   const toggle = async () => {
-    if (!(await page.locator(".settings-page").isVisible())) await page.getByRole("button", { name: "Settings" }).click();
-    await page.getByRole("switch", { name: "Wursti jumps around" }).click();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("menuitem", { name: /Wursti jumps around/ }).click();
   };
   await toggle();
   await expect(perch(page)).toHaveCount(0);
@@ -193,7 +193,7 @@ test("Wursti item is greyed out while Animations is off", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("wortly-fx-v1", "off"));
   await page.goto("/");
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("switch", { name: "Wursti jumps around" })).toBeDisabled();
+  await expect(page.getByRole("menuitem", { name: /Wursti jumps around/ })).toHaveAttribute("aria-disabled", "true");
 });
 
 test("saved Animations off: not drawn, even after taps", async ({ page }) => {

@@ -1,16 +1,17 @@
-// The app header: brand, word counts, Settings (opens components/app/SettingsPage.tsx) and Add word.
+// The app header: brand, word counts, the Settings quick menu and Add word.
 import { Button } from "@/components/ui/button";
-import { Plus, Settings } from "lucide-react";
+import { SettingsMenu, type SettingsMenuProps } from "@/components/app/SettingsMenu";
+import { Plus } from "lucide-react";
 import type { Status } from "@/app/types";
 import { useLocalized } from "@/lib/localize";
 
 export type AppHeaderProps = {
   counts: Record<Status, number>;
-  openSettings: () => void;
+  menu: SettingsMenuProps;
   openNew: () => void;
 };
 
-export function AppHeader({ counts, openSettings, openNew }: AppHeaderProps) {
+export function AppHeader({ counts, menu, openNew }: AppHeaderProps) {
   const localize = useLocalized();
   return localize((
     <header className="app-header">
@@ -25,15 +26,7 @@ export function AppHeader({ counts, openSettings, openNew }: AppHeaderProps) {
         <b>{counts.new}</b> new <b>{counts.learning}</b> learning <b>{counts.needs}</b> need practice{" "}
         <b>{counts.known}</b> known
       </div>
-      <Button
-        variant="outline"
-        className="header-backup-button"
-        aria-label="Settings"
-        data-tour="settings"
-        onClick={openSettings}
-      >
-        <Settings size={16} /> Settings
-      </Button>
+      <SettingsMenu {...menu} />
       <Button
         data-tour="add-word"
         onClick={openNew}

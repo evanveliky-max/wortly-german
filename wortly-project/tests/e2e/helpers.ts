@@ -32,6 +32,7 @@ export async function waitForScrollEnd(page: Page) {
 // The full-page Settings (components/app/SettingsPage.tsx).
 export async function openSettings(page: Page) {
   await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("menuitem", { name: "Other settings" }).click();
   await expect(page.locator(".settings-page")).toBeVisible();
 }
 

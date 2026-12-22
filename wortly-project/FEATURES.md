@@ -4,7 +4,7 @@ Wortly is a flash card style app that helps you memorize Goethe A1 German vocabu
 
 ## App layout
 
-The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **settings** (gear) button and a **+** button to add your own words. Below it, three main tabs:
+The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **settings** (gear) menu and a **+** button to add your own words. Below it, three main tabs:
 
 | Tab | Purpose |
 | --- | --- |
@@ -112,8 +112,8 @@ Custom words join the word bank and can be practised like built-in ones.
 
 ---
 
-## 5. Settings (gear button, full page)
-Opens in place of the tabs; **Back** returns to where you were.
+## 5. Settings (gear button)
+**Quick menu:** Show tutorial, Wursti jumps around, Animations, and **Other settings**, which opens the full page with everything below. The page opens in place of the tabs; **Back** returns to where you were.
 - **Language** – English or Українська (Ukrainian)
 - **Animations** – toggle visual effects on/off (also hides Wursti on the page)
 - **Wursti jumps around** – toggle only Wursti sitting on the page (on by default; greyed out while Animations is off; other effects stay as they are)

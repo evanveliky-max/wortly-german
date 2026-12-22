@@ -1251,6 +1251,7 @@ export const UI_UK: Record<string, string> = {
   "This photo could not be opened": "Не вдалося відкрити це фото",
 
   // Settings page and Ready for Known
+  "Other settings": "Інші налаштування",
   "Ready for Known": "Готові до вивчених",
   "Correct answers before Known": "Правильних відповідей до «Вивчене»",
   "When every exercise of a word has this many correct answers, the stats after a round or session offer to move it to Known.": "Коли кожна вправа слова має стільки правильних відповідей, статистика після раунду чи заняття запропонує перемістити його до вивчених.",

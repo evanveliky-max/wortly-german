@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import { clampKnownAfter } from "@/lib/mastery";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
+const save = (key: string, value: string) => {
+  try { localStorage.setItem(key, value); } catch { /* The setting still holds until the page closes. */ }
+};
+
 export function useDisplaySettings() {
   const [animations, setAnimations] = useState<boolean>(() => {
     try {
@@ -30,7 +34,21 @@ export function useDisplaySettings() {
       return clampKnownAfter(null);
     }
   });
-  return { animations, setAnimations, perchOn, setPerchOn, knownAfter, setKnownAfter };
+  // Each change is saved at once; the quick menu and the Settings page both use these.
+  const changeAnimations = (on: boolean) => {
+    setAnimations(on);
+    save(STORAGE_KEYS.fx, on ? "on" : "off");
+  };
+  const changePerchOn = (on: boolean) => {
+    setPerchOn(on);
+    save(STORAGE_KEYS.perch, on ? "on" : "off");
+  };
+  const changeKnownAfter = (next: number) => {
+    const value = clampKnownAfter(next);
+    setKnownAfter(value);
+    save(STORAGE_KEYS.knownAfter, String(value));
+  };
+  return { animations, changeAnimations, perchOn, changePerchOn, knownAfter, changeKnownAfter };
 }
 
 export function useFxOffClass(animations: boolean) {

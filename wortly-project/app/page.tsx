@@ -166,6 +166,14 @@ export default function Home() {
     } catch { /* Keep the current selection even if storage is unavailable. */ }
     document.documentElement.lang = selected;
   };
+  const openSettings = () => {
+    setSettingsOpen(true);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  const showTutorial = () => {
+    setSettingsOpen(false);
+    setTutorial("intro");
+  };
   const categoryStrip = (
     <CategoryPicker categoryOpen={categoryOpen} setCategoryOpen={setCategoryOpen} topic={topic} topicWords={topicWords} selectTopic={selectTopic} topicCounts={topicCounts} />
   );
@@ -196,9 +204,9 @@ export default function Home() {
           e.target.value = "";
         }}
       />
-      <AppHeader counts={counts} openSettings={() => { setSettingsOpen(true); window.scrollTo({ top: 0, behavior: "auto" }); }} openNew={openNew} />
+      <AppHeader counts={counts} menu={{ settings, openSettings, showTutorial }} openNew={openNew} />
       {settingsOpen ? (
-        <SettingsPage settings={settings} changeLocale={changeLocale} setTutorial={setTutorial} onBack={() => setSettingsOpen(false)} />
+        <SettingsPage settings={settings} changeLocale={changeLocale} showTutorial={showTutorial} onBack={() => setSettingsOpen(false)} />
       ) : tab === "history" ? (
         <SessionHistory history={sessionHistory} onBack={() => setTab("bank")} />
       ) : (

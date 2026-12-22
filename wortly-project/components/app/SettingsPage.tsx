@@ -1,25 +1,19 @@
-// The full-page Settings: language, animations, tutorial, backup and practice (last, owner 2026-12-22). Opened by the header's Settings button
+// The full-page Settings: language, animations, tutorial, backup and practice (last, owner 2026-12-22). Opened by Other settings in the gear menu
 // in place of the tabs, Back returns to the same tab.
-import { useContext, useRef, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useContext, useRef, type ReactNode } from "react";
 import { ArrowLeft, Check, Download, GraduationCap, Minus, Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { KNOWN_AFTER_MAX, KNOWN_AFTER_MIN } from "@/app/config";
 import { downloadBackup, importBackup } from "@/lib/backup-file";
 import { LocaleContext, localizeNode } from "@/lib/localize";
-import { clampKnownAfter } from "@/lib/mastery";
-import { STORAGE_KEYS } from "@/lib/storage-keys";
 import type { useDisplaySettings } from "@/hooks/use-settings";
 
 export type SettingsPageProps = {
   settings: ReturnType<typeof useDisplaySettings>;
   changeLocale: (selected: "en" | "uk") => void;
-  setTutorial: Dispatch<SetStateAction<"intro" | "tour" | null>>;
+  showTutorial: () => void;
   onBack: () => void;
-};
-
-const save = (key: string, value: string) => {
-  try { localStorage.setItem(key, value); } catch { /* The setting still holds until the page closes. */ }
 };
 
 /** One settings row: text on the left, its control on the right (a plain function, so the page translates it). */
@@ -33,15 +27,10 @@ const row = (id: string, name: string, note: string | null, control: ReactNode, 
   </div>
 );
 
-export function SettingsPage({ settings, changeLocale, setTutorial, onBack }: SettingsPageProps) {
-  const { animations, setAnimations, perchOn, setPerchOn, knownAfter, setKnownAfter } = settings;
+export function SettingsPage({ settings, changeLocale, showTutorial, onBack }: SettingsPageProps) {
+  const { animations, changeAnimations, perchOn, changePerchOn, knownAfter, changeKnownAfter } = settings;
   const locale = useContext(LocaleContext);
   const backupInputRef = useRef<HTMLInputElement>(null);
-  const changeKnownAfter = (next: number) => {
-    const value = clampKnownAfter(next);
-    setKnownAfter(value);
-    save(STORAGE_KEYS.knownAfter, String(value));
-  };
   return localizeNode((
     <section className="settings-page" aria-label="Settings">
       <Button variant="ghost" className="settings-back" onClick={onBack}>
@@ -67,10 +56,7 @@ export function SettingsPage({ settings, changeLocale, setTutorial, onBack }: Se
           <Switch
             aria-labelledby="set-fx"
             checked={animations}
-            onCheckedChange={(next) => {
-              setAnimations(next);
-              save(STORAGE_KEYS.fx, next ? "on" : "off");
-            }}
+            onCheckedChange={changeAnimations}
           />,
         )}
         {row(
@@ -81,10 +67,7 @@ export function SettingsPage({ settings, changeLocale, setTutorial, onBack }: Se
             aria-labelledby="set-perch"
             disabled={!animations}
             checked={perchOn}
-            onCheckedChange={(next) => {
-              setPerchOn(next);
-              save(STORAGE_KEYS.perch, next ? "on" : "off");
-            }}
+            onCheckedChange={changePerchOn}
           />,
           !animations,
         )}
@@ -93,10 +76,7 @@ export function SettingsPage({ settings, changeLocale, setTutorial, onBack }: Se
         <h3>Help</h3>
         <Button
           variant="outline"
-          onClick={() => {
-            onBack();
-            setTutorial("intro");
-          }}
+          onClick={showTutorial}
         >
           <GraduationCap size={17} /> Show tutorial
         </Button>
