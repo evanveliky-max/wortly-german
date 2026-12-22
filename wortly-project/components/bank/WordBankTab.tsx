@@ -8,6 +8,7 @@ import { WORD_BANK_BATCH } from "@/app/config";
 import type { VocabWord } from "@/app/word-data";
 import type { Status, ProgressMap, ProgressItem } from "@/app/types";
 import { useLocalized } from "@/lib/localize";
+import { useGradualList } from "@/hooks/use-gradual-list";
 import type { useWordBankFilters } from "@/hooks/use-word-bank-filters";
 
 export type WordBankTabProps = {
@@ -25,19 +26,20 @@ export type WordBankTabProps = {
 
 export function WordBankTab({ filters, topic, bankLearningStats, topicWords, setTab, bankCounts, progress, tips, openEdit, changeWordStatus }: WordBankTabProps) {
   const { filtered, setVisibleWordCount, displayedWords } = filters;
+  const shownWords = useGradualList(displayedWords);
   const localize = useLocalized();
   return localize((
     <section className="bank">
       <BankToolbar topic={topic} filters={filters} />
       <BankStats topic={topic} bankLearningStats={bankLearningStats} topicWords={topicWords} setTab={setTab} bankCounts={bankCounts} />
       <WordBankGrid
-        words={displayedWords}
+        words={shownWords}
         progress={progress}
         tips={tips}
         onEdit={openEdit}
         onChangeStatus={changeWordStatus}
       />
-      {displayedWords.length < filtered.length && (
+      {shownWords === displayedWords && displayedWords.length < filtered.length && (
         <div className="load-more-words">
           <small>
             Showing {displayedWords.length} of {filtered.length}

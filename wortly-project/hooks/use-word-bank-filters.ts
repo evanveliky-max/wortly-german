@@ -27,6 +27,9 @@ export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMa
   const [bankKind, setBankKind] = useState<WordKind | "all">("all");
   const [bankAccuracyMin, setBankAccuracyMin] = useState(0);
   const [bankAccuracyMax, setBankAccuracyMax] = useState(100);
+  // The list follows a moment later, so the chosen filter shows at once.
+  const listStatus = useDeferredValue(bankStatus);
+  const listKind = useDeferredValue(bankKind);
   const filtered = useMemo(() => {
     if (!open) return NO_WORDS;
     const q = clean(deferredSearch);
@@ -38,12 +41,12 @@ export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMa
     };
     return topicWords.filter(
       (w) =>
-        (bankStatus === "all" || state(w, progress[w.id]) === bankStatus) &&
-        (bankKind === "all" || w.kind === bankKind) &&
+        (listStatus === "all" || state(w, progress[w.id]) === listStatus) &&
+        (listKind === "all" || w.kind === listKind) &&
         matchesAccuracy(w) &&
         (!q || searchText(w).includes(q)),
     );
-  }, [open, topicWords, deferredSearch, bankStatus, bankKind, bankAccuracyMin, bankAccuracyMax, progress]);
+  }, [open, topicWords, deferredSearch, listStatus, listKind, bankAccuracyMin, bankAccuracyMax, progress]);
   const displayedWords = useMemo(
     () => filtered.slice(0, visibleWordCount),
     [filtered, visibleWordCount],
