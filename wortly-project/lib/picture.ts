@@ -1,7 +1,8 @@
 // Own photos on words (see IMAGES_PLAN.md). Each photo is stored under its own localStorage key,
 // `wortly-img-v1-<wordId>`, as a small data URL: one key per photo keeps every value far below the
 // 240 000 character limit of the Claude sync in persist.ts.
-export const PICTURE_PREFIX = "wortly-img-v1-";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
+export const PICTURE_PREFIX = STORAGE_KEYS.picturePrefix;
 // Longest side of a stored photo, in pixels.
 export const PICTURE_MAX_PX = 256;
 // Files larger than this are refused before they are read.

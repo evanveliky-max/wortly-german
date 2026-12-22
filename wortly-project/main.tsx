@@ -5,6 +5,7 @@ import { initPersistence } from "./persist";
 import { DesktopGate } from "./components/desktop-gate";
 import { DESKTOP_OK_KEY, desktopParam, shouldGate } from "./lib/desktop-gate";
 import { browserLocale } from "./lib/locale";
+import { STORAGE_KEYS } from "./lib/storage-keys";
 
 const root = document.getElementById("root")!;
 
@@ -39,7 +40,7 @@ if (desktopGated()) {
 
   initPersistence().finally(() => {
     try {
-      const saved = localStorage.getItem("wortly-locale");
+      const saved = localStorage.getItem(STORAGE_KEYS.locale);
       if (saved) document.documentElement.lang = saved;
     } catch {}
     root.innerHTML = "";

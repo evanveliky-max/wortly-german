@@ -1,0 +1,20 @@
+/* v20: Wursti (Char) animations. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* v20: pixel sausage mascot (Char). Colours are inline fills in pixel-fx.tsx; only animations live here. */
+.char-svg{display:block;overflow:visible;image-rendering:pixelated}
+/* Mascot animation rules (AGENTS.md): still when idle; every movement answers a user action, is short and finite. */
+/* run: side view, legs swing, a 1px bounce (about 0.9 s, then idle again) */
+.char.run .char-body{animation:char-run-bounce .3s steps(2) infinite}
+.char.run .char-leg-back{animation:char-leg-a .3s steps(2) infinite}
+.char.run .char-leg-front{animation:char-leg-b .3s steps(2) infinite}
+@keyframes char-run-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes char-leg-a{0%,100%{transform:translate(-2px,0)}50%{transform:translate(2px,-1px)}}
+@keyframes char-leg-b{0%,100%{transform:translate(2px,-1px)}50%{transform:translate(-2px,0)}}
+/* hop (perfect answer): one jump (char-hop above) and three waves */
+.char-svg .char-arm-right{transform-box:fill-box;transform-origin:0% 85%}
+.char.hop:not(.run) .char-arm-right{animation:char-wave .3s steps(2) 3}
+@keyframes char-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
+/* win (complete screen): a few jumps and waves, then still */
+.win-char .char{animation-iteration-count:3!important}
+.win-char .char-arm-right{animation:char-wave .36s steps(2) 8}
+.win-char .char-svg .char-hat{transform-box:fill-box;transform-origin:55% 95%;animation:char-hat-bob .7s steps(2) 4}
+@keyframes char-hat-bob{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-6deg)}}

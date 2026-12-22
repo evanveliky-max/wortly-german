@@ -1,0 +1,13 @@
+/* v22: Wursti perch. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* v22: perch (components/perch/Perch.tsx, PERCH_PLAN.md). Outside a session Wursti sits on the element the user
+   tapped. Position is set in JS; z-index 15 keeps him under the sticky header (20), menus, dialogs and the tour.
+   Each tap: crouch, one jump, land, two short leg kicks, then still. Nothing loops. Animations off: not drawn. */
+.perch{position:absolute;left:0;top:0;width:48px;height:48px;z-index:15;pointer-events:none}
+.perch *{pointer-events:none}
+.perch-mover{width:48px;height:48px}
+.perch .tut-mascot{display:flex}
+.perch:not(.kick) .tut-mascot .f2{display:none}
+.perch:not(.kick) .tut-mascot .f1{animation:none}
+.perch.kick .tut-mascot.has-f2 .f1{animation:tut-f1 .3s steps(1) 2}
+.perch.kick .tut-mascot.has-f2 .f2{animation:tut-f2 .3s steps(1) 2}
+html.fx-off .perch{display:none!important}

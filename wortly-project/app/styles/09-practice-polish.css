@@ -1,0 +1,184 @@
+/* Decluttered practice setup, word dialog, header buttons, tabs, mode cards, Refresh known. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* Decluttered practice setup: one filter row, grouped drills, settings menu */
+.practice-layout>.practice-filters{grid-column:1/-1;grid-row:1;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
+.practice-layout>.practice-filters.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.practice-filters .category-picker-shell{margin:0;padding:0;border:0;display:block;max-width:none;width:100%}
+.practice-filters .category-picker-label{display:none}
+.practice-filters .category-picker-trigger{width:100%;margin-left:0;min-height:48px}
+.practice-filters .practice-focus-control{margin:0;padding:0;border:0;background:transparent;display:block;grid-column:auto;grid-row:auto}
+.practice-filters .practice-focus-control>span{display:none}
+.practice-filters .practice-focus-control .focus-status-select{width:100%!important;height:100%!important;min-height:48px}
+.drill-chevron{margin-left:auto;flex:0 0 auto}
+.practice-mode-list>button .drill-chevron{opacity:.6}
+@media(min-width:761px){.practice-layout>aside,.practice-layout>.trainer{grid-row:2}.practice-layout.refresh-layout>.trainer{grid-row:2}}
+@media(max-width:760px){.practice-layout>.practice-filters{grid-column:1;grid-row:auto}}
+@media(max-width:359px){.practice-layout>.practice-filters.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.practice-filters .category-picker-trigger,.practice-filters .practice-focus-control .focus-status-select{min-height:46px;padding-left:10px;padding-right:10px}
+.practice-layout aside{display:block;overflow:visible;padding:8px}
+.practice-layout aside>.eyebrow{display:none}
+.practice-mode-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.practice-mode-list>button{min-width:0!important;margin:0!important;padding:10px 8px;gap:7px;align-items:center}
+.practice-mode-list>button small{display:none}
+.practice-mode-list>button b{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.practice-mode-list>button svg:first-child{flex:0 0 auto}
+.practice-mode-list>button .drill-chevron{display:none}
+}
+
+/* Word dialog: close button stays pinned and is easy to spot */
+.word-dialog{padding:0!important;gap:0!important}
+.word-dialog-bar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  padding:14px 16px 12px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--paper);
+  border-bottom:1px solid var(--line)
+}
+.word-dialog-bar h2{margin:0;min-width:0;flex:1;line-height:1.15}
+.word-dialog-close{
+  flex:0 0 auto;
+  height:42px;
+  padding:0 15px 0 12px;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  border:0;
+  border-radius:12px;
+  background:var(--navy);
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 3px 0 #0d1629
+}
+.word-dialog-close:hover{background:#26365a}
+.word-dialog-close:active{transform:translateY(1px);box-shadow:0 2px 0 #0d1629}
+.word-dialog-close:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.word-dialog-desc{margin:0;padding:12px 20px 0;color:var(--muted-ink);font-size:13px}
+.word-dialog .word-form{margin-top:0;padding:14px 20px 22px}
+
+/* Header: icon-only buttons are truly centered, same size, grouped on the right */
+@media(max-width:760px){
+.app-header>button{width:42px!important;height:42px!important;min-width:42px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;gap:0!important;border-radius:12px}
+.app-header>button svg{margin:0!important}
+.app-header>.header-backup-button{margin-left:auto!important}
+.app-header>button:not(.header-backup-button){margin-left:0!important}
+.app-header{gap:8px}
+}
+.app-header>button{height:42px;border-radius:12px}
+
+/* Main practice page: breathing room around the drill/mode panel */
+@media(max-width:760px){
+.practice-layout>aside{margin-top:12px;padding:10px}
+.practice-mode-list{gap:8px}
+.practice-mode-list>button{min-height:54px;padding:10px 9px}
+.practice-layout>.trainer{margin-top:2px}
+}
+@media(min-width:761px){
+.practice-layout>aside{padding:18px}
+.practice-mode-list>button{margin-top:8px}
+}
+
+/* Keep labels readable: wrap at spaces, never split ordinary words. */
+button,[role="tab"],[role="button"]{min-width:0;max-width:100%;}
+button,button span,button b,button strong,button small,[role="tab"],[role="tab"] span,[role="tab"] b{
+  min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;hyphens:none;
+}
+.tab-list{min-width:0;max-width:100%;}
+.tab-list button{min-width:0;white-space:normal;line-height:1.2;text-align:center;height:auto;min-height:40px;padding-left:clamp(5px,1.2vw,15px);padding-right:clamp(5px,1.2vw,15px);}
+.topic-strip button{max-width:calc(100vw - 40px);white-space:nowrap;flex:0 0 auto;}
+.practice-mode-list>button{min-width:0;}
+.practice-mode-list>button span{min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;text-align:left;}
+
+/* Main navigation: equal-width tabs with consistently aligned icons and labels. */
+.main-tabs{width:100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;min-height:48px;overflow:hidden;}
+.main-tabs .main-tab{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  height:auto;
+  padding:7px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  white-space:normal;
+  line-height:1.2;
+  text-align:center;
+  font-size:clamp(10px,1.15vw,13px);
+}
+.main-tabs .main-tab svg{width:16px;height:16px;flex:0 0 16px;display:block;}
+
+/* Practice mode cards: centered icon column and natural word wrapping. */
+.practice-mode-list>button{min-width:0;max-width:100%;display:flex;align-items:center;gap:9px;}
+.practice-mode-list>button>svg:first-child{width:18px;height:18px;flex:0 0 18px;display:block;}
+.practice-mode-list>button>span{flex:1 1 auto;min-width:0;}
+.practice-mode-list>button b,.practice-mode-list>button small{display:block;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;line-height:1.3;}
+.practice-mode-list>button .drill-chevron{flex:0 0 14px;margin-left:auto;}
+@media(max-width:760px){
+  .main-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;}
+  .main-tabs .main-tab{gap:4px;padding:7px 4px;font-size:clamp(9px,2.7vw,11px);}
+  .main-tabs .main-tab svg{width:14px;height:14px;flex-basis:14px;}
+  .practice-mode-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;}
+  .practice-mode-list>button{
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    min-height:76px;
+    margin:0;
+    padding:9px 6px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:6px;
+    text-align:center;
+  }
+  .practice-mode-list>button>span{width:100%;flex:0 1 auto;text-align:center;}
+  .practice-mode-list>button b{font-size:clamp(10px,2.8vw,12px);line-height:1.2;text-align:center;}
+  .practice-mode-list>button small{display:none;}
+  .practice-mode-list>button .drill-chevron{display:none;}
+}
+@media(max-width:359px){
+  .main-tabs .main-tab{font-size:9px;gap:3px;padding-left:2px;padding-right:2px;}
+  .main-tabs .main-tab svg{width:13px;height:13px;flex-basis:13px;}
+  .practice-mode-list{gap:5px;}
+  .practice-mode-list>button{padding-left:3px;padding-right:3px;}
+}
+
+/* Practice buttons: long (Ukrainian) labels wrap onto a second line instead of being cut off */
+.practice-layout .trainer button{white-space:normal;line-height:1.25}
+.reveal-panel .card-actions{margin-top:14px}
+.reveal-panel .card-actions button{height:auto;min-height:46px;padding-top:9px;padding-bottom:9px;text-align:center}
+.reveal-panel .result-memory-tip,.reveal-panel .memory-tip{margin-bottom:0}
+.past-practice .answer-input span{text-align:left}
+.practice-layout .practice-mode-list>button b{hyphens:manual}
+@media(max-width:760px){
+.reveal-panel .card-actions{grid-template-columns:1fr}
+}
+
+/* Refresh known: memory tip is visible straight away; result buttons wrap inside their box */
+.hint-box,.refresh-memory-tip{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  margin:2px 0 12px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:#f4f8ea;
+  border:1px solid #dfe9c4;
+  color:#47523a;
+  font-size:13px;
+  line-height:1.4;
+  text-align:left
+}
+.hint-box svg,.refresh-memory-tip svg{flex:0 0 auto;margin-top:2px;color:#7a8f2c}
+.result-actions button{white-space:normal;height:auto;min-height:42px;line-height:1.25;text-align:center;padding-top:8px;padding-bottom:8px;max-width:100%}
+.result-actions button svg{flex:0 0 auto}
+
+.hint-box b{margin-right:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b7f22}

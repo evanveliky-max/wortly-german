@@ -27,6 +27,7 @@ jobs:
           cache: npm
           cache-dependency-path: wortly-project/package-lock.json
       - run: npm ci --legacy-peer-deps
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

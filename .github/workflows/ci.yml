@@ -19,5 +19,24 @@ jobs:
           cache: npm
           cache-dependency-path: wortly-project/package-lock.json
       - run: npm ci --legacy-peer-deps
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  e2e:
+    # Playwright regression tests (about 6 to 15 minutes). Uses the runner's Google Chrome at /usr/bin/google-chrome.
+    # Screenshot comparisons are skipped here: the snapshots are made in the dev sandbox and fonts differ on the runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: wortly-project
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wortly-project/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - run: npx playwright test --ignore-snapshots

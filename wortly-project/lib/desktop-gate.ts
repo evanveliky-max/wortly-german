@@ -1,7 +1,8 @@
 // Desktop gate (owner, 2026-12-19): on the public GitHub Pages site, computers get a "made for phones"
 // screen with a QR code instead of the app. Phones and tablets, the Claude artifact and local runs are
 // never gated. Escape hatch: open the site with ?desktop=1 (remembered in this browser; ?desktop=0 undoes it).
-export const DESKTOP_OK_KEY = "wortly-desktop-ok-v1";
+import { STORAGE_KEYS } from "@/lib/storage-keys";
+export const DESKTOP_OK_KEY = STORAGE_KEYS.desktopOk;
 
 export type GateEnv = {
   hostname: string;

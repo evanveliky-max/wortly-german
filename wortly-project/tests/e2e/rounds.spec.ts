@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 import { answerAndCheck, chooseMode, counter, markWords, nextButton, startSession } from "./helpers";
 
-// Every session is split into rounds of 15 (ROUND_SIZE in app/page.tsx) with a break screen between them.
+// Every session is split into rounds of 15 (ROUND_SIZE in app/config.ts) with a break screen between them.
 async function openSort(page: Page) {
   await page.goto("/");
   await page.getByRole("tab", { name: "Practice" }).click();
