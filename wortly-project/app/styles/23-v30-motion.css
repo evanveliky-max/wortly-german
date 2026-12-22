@@ -21,3 +21,11 @@ html{-webkit-tap-highlight-color:transparent}
   transition:scale var(--t-press) var(--ease-out),background-color var(--t-press),color var(--t-press),border-color var(--t-press),opacity var(--t-press)
 }
 :is(button,summary,[role=menuitem],[role=option]):not(.session-window *,:disabled,[data-disabled]):active{scale:var(--press)}
+
+/* Tabs, Settings, History: the new content fades in. Opacity only and nothing that stays: the session window is
+   position:fixed inside the Practice tab, and a transform here would tie it to the tab instead of the screen. */
+[data-slot=tabs-content],.settings-page,.session-history{animation:appear var(--t-appear) ease-out}
+/* Radix writes animation-duration:0s on a tab that is drawn for the first time, also after Back from Settings. */
+[data-slot=tabs-content]{animation-duration:var(--t-appear)!important}
+/* Another mode: only the words on the start card fade in (keyed by mode in SessionScreens). */
+.session-start>:is(h2,p,.round-info){animation:appear var(--t-appear) ease-out}
