@@ -19,6 +19,7 @@ async function sort(page: Page, adds: number, skips: number) {
       ? page.getByRole("button", { name: "Add to learning" })
       : page.locator(".sort-actions").getByRole("button", { name: "Skip" })
     ).click();
+    await page.waitForTimeout(130); // a second tap within 120 ms counts as a double tap
     if (done + 1 < total) await expect(counter(page)).toHaveText(`${done + 1} / ${total}`);
     else await expect(page.locator(".round-break")).toBeVisible();
   }

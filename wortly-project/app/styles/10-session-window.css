@@ -109,7 +109,7 @@ html.session-lock,html.session-lock body{overflow:hidden;overscroll-behavior:non
 .session-window>.empty-state{flex:1 1 auto;width:100%;max-width:560px;min-height:0;margin:0;overflow:auto;border-radius:26px;animation:card-in .3s cubic-bezier(.2,.8,.2,1) both}
 .session-window .answer-input.wrong{animation:shake .38s cubic-bezier(.36,.07,.19,.97) both}
 .session-window .answer-input.right{animation:pop .32s ease-out both}
-.session-window button{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+.session-window button{transition:transform .12s ease,background-color .12s ease}
 .session-window button:active:not(:disabled){transform:scale(.975)}
 .session-window [data-slot=progress-indicator]{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes sw-open{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
@@ -214,7 +214,7 @@ html.session-lock body{position:fixed;left:0;right:0;width:100%}
 .session-footer:empty{padding:0;height:18px}
 /* undo the earlier sticky/overlay rules */
 .session-window .practice-card>.practice-answer-actions,.session-window .practice-card>.primary-action,.session-window .practice-card>[data-result]{position:static}
-.session-window .practice-card>[data-result]{margin:14px 0 0;padding:14px 16px;border-radius:16px;box-shadow:none;max-height:none;animation:fade-in .22s ease both}
+.session-window .practice-card>[data-result]{margin:14px 0 0;padding:14px 16px;border-radius:16px;box-shadow:none;max-height:none}
 .session-window [data-result]>div:first-child{overflow:visible}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 /* buttons inside the footer */

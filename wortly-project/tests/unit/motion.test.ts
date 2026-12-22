@@ -7,15 +7,6 @@ import { join } from "path";
 const DIR = join(__dirname, "../../app/styles");
 const CHEAP = /^(transform|opacity|scale|rotate|translate|color|background-color|border-color|outline-color|none)$/;
 const KNOWN: string[] = [
-  "10-session-window.css: transition box-shadow",
-  "12-v7-v9-session.css: transition left",
-  "12-v7-v9-session.css: @keyframes fizzle filter",
-  "12-v7-v9-session.css: infinite pxf4",
-  "12-v7-v9-session.css: infinite flame-sway",
-  "12-v7-v9-session.css: infinite char-win", // overridden to 3 jumps in 15-v20-mascot.css
-  "12-v7-v9-session.css: infinite infinite", // confetti
-  "13-v10-v16-session.css: transition box-shadow",
-  "14-v17-v19-sort-deck.css: transition box-shadow",
   // The mascot runs only while a 0.9 s timer keeps its .run class; these may stay.
   "15-v20-mascot.css: infinite char-run-bounce",
   "15-v20-mascot.css: infinite char-leg-a",

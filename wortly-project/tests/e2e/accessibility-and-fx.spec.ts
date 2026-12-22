@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 import { answerAndCheck, chooseMode, markWords, nextButton, startSession } from "./helpers";
 
-// The app's own effects (char, streak fire, confetti, pixel sprites, answer sparks).
+// Everything that moves in the session window: char, streak fire, confetti, the opening slide, cards, result, shake.
 // Only real CSS animations count: with Animations off, transitions shrink to 0.01 ms and can be caught mid-frame.
 const runningEffects = async (page: import("@playwright/test").Page) => {
   await page.waitForTimeout(500);
@@ -10,9 +10,7 @@ const runningEffects = async (page: import("@playwright/test").Page) => {
       .getAnimations()
       .filter((a) => a.playState === "running" && a.constructor.name === "CSSAnimation")
       .map((a) => (a.effect as KeyframeEffect | null)?.target as Element | null)
-      // Owner to decide: the wrong-answer field shake (.answer-input.wrong) predates the Animations
-      // setting and still runs when it is off, so it is excluded here.
-      .filter((el) => el && !el.matches(".answer-input.wrong") && el.closest(".char, .char-slot, .streak, .confetti, .px, .answer-input"))
+      .filter((el) => el && el.closest(".session-window"))
       .length,
   );
 };
@@ -45,6 +43,35 @@ test("Animations on: the same check does see effects (control for the test above
   }
   await expect(page.locator(".session-window .session-complete")).toBeVisible();
   expect(await runningEffects(page)).toBeGreaterThan(0);
+});
+
+test("Animations off: the session window does not slide in, and a wrong field is red but does not shake", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("wortly-fx-v1", "off");
+    const seen = ((window as unknown as { __played: string[] }).__played = []) as string[];
+    document.addEventListener("animationstart", (e) => {
+      const time = parseFloat(getComputedStyle(e.target as Element).animationDuration);
+      if (time > 0.01 && (e.target as Element).closest(".session-window")) seen.push(e.animationName);
+    }, true);
+  });
+  await markWords(page, "Learning", 2);
+  await chooseMode(page, "Meaning");
+  await startSession(page);
+  await page.waitForTimeout(300);
+  await answerAndCheck(page);
+  expect(await page.evaluate(() => (window as unknown as { __played: string[] }).__played)).toEqual([]);
+  // The question shows no wrong field after Check any more, so put the class on one to see its look.
+  await nextButton(page).click();
+  const field = page.locator(".session-window .answer-input").first();
+  await expect(field).toBeVisible();
+  const look = await field.evaluate(async (el) => {
+    el.classList.add("wrong");
+    (document.activeElement as HTMLElement | null)?.blur(); // a focused field has its own blue border
+    await new Promise((done) => setTimeout(done, 100));
+    const s = getComputedStyle(el);
+    return { shakes: parseFloat(s.animationDuration) > 0.001, border: s.borderTopColor };
+  });
+  expect(look).toEqual({ shakes: false, border: "rgb(213, 103, 103)" });
 });
 
 test("Ukrainian interface loads without errors (smoke test)", async ({ page }) => {

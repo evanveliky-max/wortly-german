@@ -46,7 +46,7 @@ A menu ("Choose a drill") with focused exercises:
 - **Separable verbs** – separable-verb practice
 
 ### In-session screen
-- Close (**✕**) button, a progress bar with a pixel sausage mascot on it (it stands still, runs along the bar after each answered word and hops and waves on a perfect answer; it celebrates on the complete screen), a streak flame, and a counter (e.g. 0 / 23).
+- Close (**✕**) button, a progress bar with a pixel sausage mascot on it (it stands still, runs along the bar after each answered word and hops and waves on a perfect answer; it celebrates on the complete screen), a streak flame (it burns for about two seconds after a perfect answer, then stands still), and a counter (e.g. 0 / 23).
 - Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
 - After **Check** the question is replaced by one plain word card: picture, the German word with its article colour and speaker, the meaning, and the form the drill asked for (plural in Noun forms, the Perfekt form, the full separable sentence). Below a thin line, your answer as small tags: green with a tick when right, red with a cross when wrong; the picked article is the first tag (Recall of a noun, Noun forms). Conjugation and Past of sein / haben show one row per person: the correct form, then a tick or your wrong answer in red. No verdict text, no tip. The buttons (**Next**, and Add to practice / Move to known / Keep known when they apply) are pinned to the bottom of the screen in every drill, with the big green **Next** on top and the other buttons under it; the on-screen keyboard closes when the result shows and opens again with Next. On a short screen the card scrolls so they stay in view. Drill questions show no picture before Check, so it never gives the answer away (in Meaning a picture of an apple would say "apple").
 - On a **Learning** word the result always offers **Add to practice** (to Needs practice, left) and **Move to known** (right), right or wrong. On a **Known** word, **Add to practice** appears after a wrong answer. Words already in Needs practice get no Add to practice.
@@ -115,7 +115,7 @@ Custom words join the word bank and can be practised like built-in ones.
 ## 5. Settings (gear button)
 **Quick menu:** Show tutorial, Wursti jumps around, and **Other settings**, which opens the full page with everything below. The page opens in place of the tabs; **Back** returns to where you were.
 - **Language** – English or Українська (Ukrainian)
-- **Animations** – toggle visual effects on/off (also hides Wursti on the page)
+- **Animations** – toggle visual effects on/off (also hides Wursti on the page). Off means nothing moves in a session, also not the opening slide or the shake of a wrong field, which stays red
 - **Wursti jumps around** – toggle only Wursti sitting on the page (on by default; greyed out while Animations is off; other effects stay as they are)
 - **Show tutorial** – replay the intro and the guided tour
 - **Data safety**

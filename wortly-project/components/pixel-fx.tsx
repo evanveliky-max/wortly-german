@@ -49,8 +49,10 @@ function PixelArt({
 
 const FIRE: Frame[] = [["....R.......", "....RR..R...", "...RRR..RR..", "...RROR.RR..", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], ["...R........", "...RR.......", "..RRR..R....", "..RROR.RR...", "..RROORRRR..", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], [".......R....", "....R..RR...", "....RR.RR...", "...RROORRR..", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."], [".....R......", "....RRR.....", "...RRRR.R...", "..RRROORR...", "..RRROORRRR.", "..RROOOORRR.", ".RROOYYOORR.", ".RROYYYYOORR", ".RROYYWYYORR", ".RROYWWWYORR", ".RROYWWWYORR", "..RROYWWYOR.", "..RROOYYOOR.", "...RRROORR.."]];
 const FIRE_PALETTE = {"R": "#d62d20", "O": "#ff7a1a", "Y": "#ffc933", "W": "#fff2a8"};
+// From 10 in a row the flame is blue (own colours: a colour filter would be worked out again on every frame).
+const BLUE_FIRE_PALETTE = {"R": "#00799f", "O": "#03a8ff", "Y": "#95c7ff", "W": "#e4ebff"};
 
-/** Pixel flame that grows with the current streak of perfect answers. */
+/** Pixel flame that grows with the current streak of perfect answers. It burns for about 2 s after each one, then stands still. */
 export function StreakFire({ streak, broke }: { streak: number; broke: boolean }) {
   const level = streak >= 10 ? 4 : streak >= 6 ? 3 : streak >= 3 ? 2 : streak >= 1 ? 1 : 0;
   return (
@@ -61,7 +63,7 @@ export function StreakFire({ streak, broke }: { streak: number; broke: boolean }
       title={`Streak ${streak}`}
     >
       <span key={`${streak}-${broke ? 1 : 0}`} className="streak-flame">
-        <PixelArt frames={FIRE} palette={FIRE_PALETTE} px={2} cycle={0.7} />
+        <PixelArt frames={FIRE} palette={level === 4 ? BLUE_FIRE_PALETTE : FIRE_PALETTE} px={2} cycle={0.7} />
       </span>
       {streak > 0 && <b key={streak}>{streak}</b>}
     </span>
@@ -250,7 +252,7 @@ export function Char({
   );
 }
 
-/** Falling pixel confetti for the end of a session. */
+/** Falling pixel confetti for the end of a session: each piece falls once, then all are removed. */
 export function Confetti() {
   const colors = ["#b8e65a", "#ffc933", "#ff7a1a", "#4aa3ff", "#e0527a", "#ffffff"];
   const pieces = React.useMemo(
@@ -265,6 +267,12 @@ export function Confetti() {
       })),
     [],
   );
+  const [fallen, setFallen] = React.useState(false);
+  React.useEffect(() => {
+    const t = window.setTimeout(() => setFallen(true), Math.max(...pieces.map((p) => p.delay + p.dur)) * 1000 + 100);
+    return () => window.clearTimeout(t);
+  }, [pieces]);
+  if (fallen) return null;
   return (
     <div className="fx confetti" aria-hidden="true">
       {pieces.map((p, i) => (

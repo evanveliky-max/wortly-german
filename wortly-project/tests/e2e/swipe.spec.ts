@@ -103,4 +103,45 @@ test.describe("Sort new words: swipe", () => {
     await expect(top).toHaveText(waiting);
     await expect(counter(page)).toHaveText(/^2 \//);
   });
+
+  test("fast sorting: 10 quick taps sort 10 words, a double tap sorts one", async ({ page }) => {
+    await openSort(page);
+    // Clicks from inside the page, so that their distance in time is exact.
+    const tap = (times: number, gap: number) => page.evaluate(async ([n, ms]) => {
+      for (let i = 0; i < n; i++) {
+        document.querySelector<HTMLElement>(".session-footer .sort-actions button:last-child")!.click();
+        await new Promise((done) => setTimeout(done, ms));
+      }
+    }, [times, gap]);
+    await tap(2, 40);
+    await expect(counter(page)).toHaveText(/^1 \//);
+    await page.waitForTimeout(200);
+    await tap(10, 150);
+    await expect(counter(page)).toHaveText(/^11 \//);
+    await expect.poll(() => statusOf(page, 11)).toBe(true);
+    // The copies that flew away are gone, and the live card is the first one in the page.
+    await expect(page.locator(".deck-fly")).toHaveCount(0);
+    expect(await page.evaluate(() => document.querySelector(".session-window .practice-card")!.matches(".sort-deck > .swipeable"))).toBe(true);
+  });
+
+  test("the last card of a round: a second tap does not press a button on the break screen", async ({ page }) => {
+    await openSort(page);
+    for (let i = 0; i < 14; i++) {
+      await page.locator(".sort-actions button").first().click();
+      await expect(counter(page)).toHaveText(new RegExp(`^${i + 1} /`));
+      await page.waitForTimeout(130);
+    }
+    await page.locator(".sort-actions button").first().click();
+    await expect(page.locator(".round-break")).toBeVisible();
+    // Whatever is at the place of the buttons while the last card flies: not a button of the break.
+    const hit = await page.evaluate(() => {
+      const done = document.querySelector(".round-break .session-complete-actions button")!.getBoundingClientRect();
+      const layer = document.querySelector(".deck-fly");
+      return layer ? !!document.elementFromPoint(done.left + 20, done.top + 10)?.closest(".deck-fly") : "already gone";
+    });
+    expect([true, "already gone"]).toContain(hit);
+    await expect(page.locator(".deck-fly")).toHaveCount(0);
+    await page.getByRole("button", { name: "Next round" }).click();
+    await expect(counter(page)).toHaveText(/^0 \//);
+  });
 });

@@ -60,7 +60,7 @@ html.session-short .session-window .separable-sentence{line-height:1.2}
 .px{display:block;image-rendering:pixelated}
 .px .pf{opacity:0}
 .px .pf:first-child{opacity:1}
-.px.n2 .pf,.px.n4 .pf{animation:pxf4 var(--cycle,.6s) steps(1,end) infinite;animation-delay:calc(var(--i) * var(--cycle) / var(--n) - var(--cycle))}
+.px.n2 .pf,.px.n4 .pf{animation:pxf4 var(--cycle,.6s) steps(1,end) 4;animation-delay:calc(var(--i) * var(--cycle) / var(--n) - var(--cycle))}
 .px.n2 .pf{animation-name:pxf2}
 @keyframes pxf2{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
 @keyframes pxf4{0%{opacity:1}25%{opacity:0}100%{opacity:0}}
@@ -68,7 +68,7 @@ html.session-short .session-window .separable-sentence{line-height:1.2}
 /* header: progress line with the char on it, streak flame */
 .session-window .progress-run{position:relative;flex:1 1 auto;min-width:0;align-self:center;padding-top:14px}
 .session-window .progress-run [data-slot=progress]{width:100%}
-.char-slot{position:absolute;bottom:3px;width:0;height:0;pointer-events:none;transition:left .7s cubic-bezier(.3,.9,.3,1)}
+.char-slot{position:absolute;bottom:3px;left:0;width:100%;height:0;pointer-events:none;transition:transform .7s cubic-bezier(.3,.9,.3,1)} /* as wide as the bar, so % in its translateX is % of the bar */
 .char-slot .char{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:block}
 .char.hop{animation:char-hop .62s cubic-bezier(.3,.7,.4,1) 1}
 @keyframes char-hop{
@@ -80,17 +80,18 @@ html.session-short .session-window .separable-sentence{line-height:1.2}
 .streak{display:inline-flex;align-items:center;gap:3px;height:26px;margin-right:4px;font-size:13px;font-weight:900;color:var(--ink)}
 .streak b{min-width:10px;font-variant-numeric:tabular-nums;animation:streak-pop .35s cubic-bezier(.3,1.6,.5,1) both}
 .streak-flame{display:inline-block;transform-origin:50% 100%;animation:streak-pop .35s cubic-bezier(.3,1.6,.5,1) both}
-.streak .px{animation:flame-sway .7s ease-in-out infinite alternate;transform-origin:50% 100%}
+.streak .px{animation:flame-sway .7s ease-in-out 3;transform-origin:50% 100%}
 .streak.lvl0 .streak-flame{opacity:.45;filter:grayscale(.9);transform:scale(.7)}
-.streak.lvl0 .px{animation:none}
+.streak.lvl0 :is(.streak-flame,.px,.pf){animation:none}
 .streak.lvl1 .streak-flame{transform:scale(.85)}
 .streak.lvl2 .streak-flame{transform:scale(1)}
 .streak.lvl3 .streak-flame{transform:scale(1.15)}
-.streak.lvl4 .streak-flame{transform:scale(1.25);filter:hue-rotate(185deg) saturate(1.4) drop-shadow(0 0 4px rgba(80,170,255,.7))}
+.streak.lvl4 .streak-flame{transform:scale(1.25)}
+.streak.lvl4 .streak-flame::before{content:"";position:absolute;inset:-7px -10px;z-index:-1;background:radial-gradient(closest-side,rgba(80,170,255,.75),transparent)}
 .streak.broke .streak-flame{animation:fizzle .6s ease-out both}
-@keyframes flame-sway{from{transform:scaleX(1) skewX(-2deg)}to{transform:scaleX(.94) skewX(2deg) translateY(-1px)}}
+@keyframes flame-sway{0%,100%{transform:none}30%{transform:skewX(-2deg)}70%{transform:scaleX(.94) skewX(2deg) translateY(-1px)}}
 @keyframes streak-pop{0%{scale:.4;opacity:.3}70%{scale:1.25}100%{scale:1}}
-@keyframes fizzle{0%{filter:none;opacity:1;scale:1}40%{filter:grayscale(1) brightness(1.4);scale:1.15}100%{filter:grayscale(.9);opacity:.45;scale:1}}
+@keyframes fizzle{0%{opacity:1;scale:1.3}40%{opacity:.8;scale:1.45}100%{opacity:.45;scale:1}}
 .session-window .tick{display:inline-block;animation:tick-up .35s cubic-bezier(.2,.9,.3,1) both}
 @keyframes tick-up{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
 
@@ -105,23 +106,17 @@ html.session-short .session-window .separable-sentence{line-height:1.2}
   animation:spark .7s ease-out both}
 @keyframes spark{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:scale(1.9);opacity:0}}
 
-/* result panel: staggered rise, Next pulses twice */
-.session-window [data-result]>div:first-child>*{animation:rise .32s cubic-bezier(.2,.9,.3,1) both}
-.session-window [data-result]>div:first-child>*:nth-child(2){animation-delay:.05s}
-.session-window [data-result]>div:first-child>*:nth-child(3){animation-delay:.1s}
-.session-window [data-result]>div:first-child>*:nth-child(4){animation-delay:.15s}
-.session-window [data-result] .result-actions>button:last-child{animation:next-pulse 1.5s ease-in-out .5s 2}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* result panel: see v30 (one fade and rise, one pulse on Next) */
 @keyframes next-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 
 /* end of session */
 .session-complete{position:relative;overflow:hidden}
 .win-char{display:flex;justify-content:center;margin-bottom:6px}
-.win-char .char{display:block;animation:char-win 1s cubic-bezier(.3,.7,.4,1) infinite}
+.win-char .char{display:block;animation:char-win 1s cubic-bezier(.3,.7,.4,1) 3}
 @keyframes char-win{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
 .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.confetti i{position:absolute;top:-12px;display:block;animation-name:confetti-fall;animation-timing-function:linear;animation-iteration-count:infinite}
-@keyframes confetti-fall{0%{transform:translate(0,-10px) rotate(0)}100%{transform:translate(var(--drift,0),var(--fall,520px)) rotate(360deg)}}
+.confetti i{position:absolute;top:-12px;display:block;animation-name:confetti-fall;animation-timing-function:linear;animation-fill-mode:both}
+@keyframes confetti-fall{0%{transform:translate(0,-10px) rotate(0)}80%{opacity:1}100%{transform:translate(var(--drift,0),var(--fall,520px)) rotate(360deg);opacity:0}}
 
 /* off switch and reduced motion: everything above stops, first sprite frame stays */
 html.fx-off .px .pf,html.fx-off .px,html.fx-off .streak *,html.fx-off .char,html.fx-off .char *,html.fx-off .tick,html.fx-off .win-char *,html.fx-off .answer-input.right::after,html.fx-off [data-result] *{

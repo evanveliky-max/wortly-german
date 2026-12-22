@@ -90,5 +90,5 @@ html.session-short .result-row{padding:1px 4px;font-size:14px}
   box-shadow:0 4px 0 #86aa40
 }
 .session-footer .result-actions>button:first-child:nth-last-child(2){grid-column:1/-1}
-.session-footer .result-actions>button:last-child{animation:next-pulse 1.5s ease-in-out .5s 2}
+.session-footer .result-actions>button:last-child{animation:next-pulse 1.5s ease-in-out .5s 1}
 html.fx-off .session-footer .result-actions,html.fx-off .session-footer .result-actions>button{animation:none!important}

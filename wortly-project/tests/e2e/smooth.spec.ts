@@ -5,14 +5,8 @@ import { answerAndCheck, chooseMode, markWords, nextButton, openSettings, startS
 // SMOOTH_PLAN.md, section 2. The browser reports every CSS animation and transition that starts; anything that moves
 // something other than transform or opacity (or a colour) makes the phone lay out or redraw the page on every frame.
 // KNOWN_* hold what broke the rules when the tests were written. They may only shrink.
-const KNOWN_COSTLY: string[] = [
-  "transition box-shadow", // step D4
-  "transition left", // the mascot on the progress bar, step D1
-];
-const KNOWN_ENDLESS: string[] = [
-  "pxf4", // streak flame, step D11
-  "confetti-fall", // step D12
-];
+const KNOWN_COSTLY: string[] = [];
+const KNOWN_ENDLESS: string[] = [];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
