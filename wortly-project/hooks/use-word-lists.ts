@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { GOETHE_WORDS, type VocabWord } from "@/app/word-data";
 import type { Mode, Status, ProgressItem, ProgressMap, WordEdits } from "@/app/types";
 import { state, answerAccuracySum, answerAccuracyCount } from "@/lib/progress";
-import { hash, seededHash } from "@/lib/session-keys";
+import { sortBySeed } from "@/lib/session-keys";
 import { drillOf } from "@/lib/drills";
 
 export function useWordLists({ custom, wordEdits, topic, progress, mode, focus, orderSeed }: {
@@ -87,8 +87,10 @@ export function useWordLists({ custom, wordEdits, topic, progress, mode, focus, 
       studied: topicWords.length - bankCounts.new,
     };
   }, [topicWords, progress, bankCounts.new]);
+  // Sorted once per list and seed; filtering keeps the order, so an answer does not sort again.
+  const orderedWords = useMemo(() => sortBySeed(topicWords, orderSeed), [topicWords, orderSeed]);
   const eligiblePool = useMemo(() => {
-    let p = topicWords.filter((w) =>
+    let p = orderedWords.filter((w) =>
       mode === "learn"
         ? state(w, progress[w.id]) === "new"
         : mode === "refresh"
@@ -101,19 +103,11 @@ export function useWordLists({ custom, wordEdits, topic, progress, mode, focus, 
     const drill = drillOf(mode === "conjugation_irregular" ? "conjugation" : mode);
     if (drill) p = p.filter(drill.eligible);
     if (mode === "conjugation_irregular") p = p.filter((w) => w.irregularPresent);
-    return p.sort((a, b) => {
+    if (focus === "priority" && mode !== "learn" && mode !== "refresh") {
       const order = { learning: 0, needs: 1, known: 2, new: 3 };
-      const priorityOrder =
-        focus === "priority" && mode !== "learn" && mode !== "refresh"
-          ? order[state(a, progress[a.id])] -
-            order[state(b, progress[b.id])]
-          : 0;
-      return (
-        priorityOrder ||
-        seededHash(orderSeed, a.id) - seededHash(orderSeed, b.id) ||
-        hash(a.id) - hash(b.id)
-      );
-    });
-  }, [topicWords, mode, focus, progress, orderSeed]);
+      p.sort((a, b) => order[state(a, progress[a.id])] - order[state(b, progress[b.id])]);
+    }
+    return p;
+  }, [orderedWords, mode, focus, progress]);
   return { words, topicCounts, topicWords, counts, bankCounts, bankLearningStats, eligiblePool };
 }

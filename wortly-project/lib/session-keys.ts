@@ -12,6 +12,11 @@ export const seededHash = (seed: string, value: string) => {
   mixed = Math.imul(mixed ^ (mixed >>> 16), 0x45d9f3b);
   return (mixed ^ (mixed >>> 16)) >>> 0;
 };
+/** The words in the order a seed gives them (a new array). Each word's place is worked out once, not per comparison. */
+export function sortBySeed<W extends { id: string }>(words: W[], seed: string): W[] {
+  const places = new Map(words.map((w) => [w.id, seededHash(seed, w.id)]));
+  return [...words].sort((a, b) => places.get(a.id)! - places.get(b.id)! || hash(a.id) - hash(b.id));
+}
 export const practiceSessionKey = (
   mode: Exclude<Mode, "learn" | "refresh">,
   topic: string,
