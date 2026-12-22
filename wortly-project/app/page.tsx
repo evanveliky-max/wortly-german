@@ -31,6 +31,7 @@ import { useSwipeDemo, useSwipeDeck, cardExit } from "@/hooks/use-swipe-deck";
 import { useWordEditor } from "@/hooks/use-word-editor";
 import { WordDialog } from "@/components/word/WordDialog";
 import { AppHeader } from "@/components/app/AppHeader";
+import { SettingsPage } from "@/components/app/SettingsPage";
 import { WordBankTab } from "@/components/bank/WordBankTab";
 import { CategoryPicker } from "@/components/practice/CategoryPicker";
 import { ModePicker } from "@/components/practice/ModePicker";
@@ -39,6 +40,8 @@ import { currentQuestion } from "@/lib/current-question";
 import { SessionScreens } from "@/components/session/SessionScreens";
 import { useWordLists } from "@/hooks/use-word-lists";
 import { checkedOutcome } from "@/lib/checked-outcome";
+import { useReadyForKnown } from "@/hooks/use-ready-for-known";
+import { usePreloadPoses } from "@/hooks/use-preload-poses";
 import { useWordStatus } from "@/hooks/use-word-status";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
@@ -55,7 +58,9 @@ export default function Home() {
   // Sort new words rounds: the sorted count at which the last round break was dismissed
   // (or the session was opened), so the break shows once per round.
   const [roundAck, setRoundAck] = useState(0);
-  const { animations, setAnimations, perchOn, setPerchOn } = useDisplaySettings();
+  const settings = useDisplaySettings();
+  const { animations, perchOn, knownAfter } = settings;
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const mascot = useMascotState();
   const { setStreak, setStreakBroke, setCheer, setCharRun, streak } = mascot;
   const exitingRef = useRef(false);
@@ -135,7 +140,7 @@ export default function Home() {
   const skip = withExit(skipNow);
   const { flyCard, swipeHandlers } = useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow });
   const speak = (w: VocabWord) => playWord(w);
-  const { changeWordStatus, moveCurrentWordTo } = useWordStatus({ locale, question, questionToken, mode, setProgress, setRefreshIds, setSessionDone, setHistoryEvent, reset });
+  const { changeWordStatus, moveCurrentWordTo, moveToKnown } = useWordStatus({ locale, question, questionToken, mode, setProgress, setRefreshIds, setSessionDone, setHistoryEvent, reset });
   const rounds = sessionRounds({ mode, refreshTotal, pool, queue, sessionOpen, question, roundAck });
   const { sessionTotal, sessionCompleted, roundBreak, roundNumber } = rounds;
   const { roundScore } = useRoundMarks({ ready, mode, topic, focus, refreshRound, orderSeed, roundBreak, roundNumber, sessionScore });
@@ -148,9 +153,11 @@ export default function Home() {
   const showComplete =
     !question &&
     ((mode === "refresh" && refreshTotal > 0) || (pool.length > 0 && queue.length === 0));
+  const readyWords = useReadyForKnown({ mode, pool, sessionDone, progress, rounds, showComplete, knownAfter });
   useBlurOnComplete(showComplete, proxyRef);
   useCharRun(sessionOpen, sessionCompleted, setCharRun);
   useSessionHistoryLog({ ready, historyEvent, lastHistoryEvent, sessionTotal, sessionCompleted, sessionScore, mode, topic, focus, refreshRound, orderSeed, setSessionHistory });
+  usePreloadPoses();
   const changeLocale = (selected: "en" | "uk") => {
     setLocale(selected);
     try {
@@ -189,8 +196,10 @@ export default function Home() {
           e.target.value = "";
         }}
       />
-      <AppHeader counts={counts} changeLocale={changeLocale} animations={animations} setAnimations={setAnimations} perchOn={perchOn} setPerchOn={setPerchOn} sessionOpen={sessionOpen} setTutorial={setTutorial} openNew={openNew} />
-      {tab === "history" ? (
+      <AppHeader counts={counts} openSettings={() => { setSettingsOpen(true); window.scrollTo({ top: 0, behavior: "auto" }); }} openNew={openNew} />
+      {settingsOpen ? (
+        <SettingsPage settings={settings} changeLocale={changeLocale} setTutorial={setTutorial} onBack={() => setSettingsOpen(false)} />
+      ) : tab === "history" ? (
         <SessionHistory history={sessionHistory} onBack={() => setTab("bank")} />
       ) : (
       <Tabs value={tab} onValueChange={setTab}>
@@ -229,12 +238,11 @@ export default function Home() {
         {tab === "bank" && categoryStrip}
         <TabsContent value="practice">
           <section className={`practice-layout ${mode === "refresh" ? "refresh-layout" : ""}`}>
-            <div className={`practice-filters${mode === "refresh" || mode === "learn" ? "" : " two"}`}>
-            {categoryStrip}
             {mode !== "refresh" && mode !== "learn" && (
-              <PracticeListPicker focus={focus} chooseFocus={chooseFocus} />
+              <div className="practice-filters">
+                <PracticeListPicker focus={focus} chooseFocus={chooseFocus} />
+              </div>
             )}
-            </div>
             {mode !== "refresh" && <ModePicker mode={mode} chooseMode={chooseMode} />}
             <div className={`trainer${sessionOpen ? " session-window" : ""}${inlineActions ? " session-inline" : ""}`}>
               {sessionOpen && (!question || roundBreak) && (
@@ -247,7 +255,7 @@ export default function Home() {
                   <X size={20} strokeWidth={2.6} />
                 </button>
               )}
-              <SessionScreens flow={flow} sessionOpen={sessionOpen} inlineActions={inlineActions} footerEl={footerEl} mode={mode} sortCounts={sortCounts} roundScore={roundScore} actions={actions} outcome={outcome} swipe={swipe} answerForm={answerForm} q={q} mascot={mascot} rounds={rounds} animations={animations} progress={progress} tips={tips} showComplete={showComplete} refreshTotal={refreshTotal} sessionScore={sessionScore} />
+              <SessionScreens flow={flow} sessionOpen={sessionOpen} inlineActions={inlineActions} footerEl={footerEl} mode={mode} sortCounts={sortCounts} roundScore={roundScore} actions={actions} outcome={outcome} swipe={swipe} answerForm={answerForm} q={q} mascot={mascot} rounds={rounds} animations={animations} progress={progress} tips={tips} showComplete={showComplete} refreshTotal={refreshTotal} sessionScore={sessionScore} categoryPicker={categoryStrip} knownOffer={{ words: readyWords, times: knownAfter, moveToKnown }} />
               {sessionOpen && <div className="session-footer" ref={setFooterEl} />}
             </div>
           </section>

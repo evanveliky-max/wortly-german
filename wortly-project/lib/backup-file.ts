@@ -1,4 +1,4 @@
-// Backup file: download it, or restore from a chosen file (Settings menu). Moved verbatim from app/page.tsx.
+// Backup file: download it, or restore from a chosen file (Settings page). Moved verbatim from app/page.tsx.
 import type { ChangeEvent } from "react";
 import { toast } from "sonner";
 import { DATA_KEYS, isBackupPayload, createBackupPayload } from "@/lib/backup";

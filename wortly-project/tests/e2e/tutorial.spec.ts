@@ -94,7 +94,7 @@ test("Back, arrow keys and Esc; tab and mode are put back after Skip", async ({ 
   await page.getByRole("tab", { name: "Word bank" }).click();
   // Replay from Settings.
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("menuitem", { name: "Show tutorial" }).click();
+  await page.getByRole("button", { name: "Show tutorial" }).click();
   await expect(page.locator(".tut-intro")).toBeVisible();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("button", { name: "Show me around" }).click();

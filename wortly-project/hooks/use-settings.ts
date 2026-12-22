@@ -1,6 +1,7 @@
-// Display settings saved in localStorage: Animations (wortly-fx-v1) and Wursti jumps around (wortly-perch-v1),
-// plus the html.fx-off class (moved verbatim from app/page.tsx).
+// Settings saved in localStorage: Animations (wortly-fx-v1), Wursti jumps around (wortly-perch-v1) and
+// Correct answers before Known (wortly-known-after-v1), plus the html.fx-off class (moved verbatim from app/page.tsx).
 import { useEffect, useState } from "react";
+import { clampKnownAfter } from "@/lib/mastery";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 export function useDisplaySettings() {
@@ -22,7 +23,14 @@ export function useDisplaySettings() {
       return true;
     }
   });
-  return { animations, setAnimations, perchOn, setPerchOn };
+  const [knownAfter, setKnownAfter] = useState<number>(() => {
+    try {
+      return clampKnownAfter(localStorage.getItem(STORAGE_KEYS.knownAfter));
+    } catch {
+      return clampKnownAfter(null);
+    }
+  });
+  return { animations, setAnimations, perchOn, setPerchOn, knownAfter, setKnownAfter };
 }
 
 export function useFxOffClass(animations: boolean) {

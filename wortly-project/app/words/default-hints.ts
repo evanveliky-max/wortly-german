@@ -23,6 +23,8 @@ export const DEFAULT_HINTS: Record<string, { en: string; uk: string }> = {
   "goethe-noun-maschine": { en: "machine in general", uk: "машина, механізм загалом" },
   "goethe-noun-raum": { en: "room or space in general, e.g. a classroom", uk: "приміщення загалом, напр. аудиторія" },
   "goethe-noun-zimmer": { en: "room in a flat or hotel", uk: "кімната у квартирі чи готелі" },
+  "goethe-noun-apartment": { en: "loanword, often a small or holiday one", uk: "запозичене слово, часто невелике або для відпустки" },
+  "goethe-noun-wohnung": { en: "the usual word for a home in a building", uk: "звичайне слово для житла в будинку" },
   "goethe-noun-bahn": { en: "railway, rail travel in general", uk: "залізниця загалом" },
   "goethe-noun-zug": { en: "a train, the vehicle", uk: "поїзд, сам потяг" },
   "goethe-noun-geschäft": { en: "shop; also business", uk: "магазин; також бізнес" },
