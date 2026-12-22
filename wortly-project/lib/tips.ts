@@ -25,6 +25,12 @@ const ARTICLE_ENDINGS: Array<[article: string, ending: RegExp, always: boolean]>
   ["das", /(ment|um|ma)$/i, false],
   ["der", /(ling|ismus|ich|ig)$/i, false],
 ];
+// Verbs by their plain text, once: every das noun is looked up here (das Essen, das Leben).
+const VERBS = new Set(
+  GOETHE_WORDS.filter((item) => item.kind === "verb" || item.kind === "modal verb").map((item) =>
+    clean(item.german.replace(/^\(sich\)\s*/, "")),
+  ),
+);
 export function articleTip(w: VocabWord) {
   if (w.kind !== "noun" || !w.article) return "";
   if (ARTICLE_COMPOUND_TIPS[w.german])
@@ -49,12 +55,7 @@ export function articleTip(w: VocabWord) {
     return "Article tip: many common fruit names are masculine; learn this one with der.";
   if (w.article === "das" && ["Baby", "Kind", "Mädchen"].includes(w.german))
     return "Article tip: words for young people/young beings often take das.";
-  const verbMatch = GOETHE_WORDS.some(
-    (item) =>
-      (item.kind === "verb" || item.kind === "modal verb") &&
-      clean(item.german.replace(/^\(sich\)\s*/, "")) === clean(w.german),
-  );
-  if (w.article === "das" && verbMatch)
+  if (w.article === "das" && VERBS.has(clean(w.german)))
     return "Article tip: an infinitive used as a noun is always neuter—use das.";
   if (
     w.article === "die" &&
