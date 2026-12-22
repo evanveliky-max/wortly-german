@@ -110,6 +110,12 @@ describe("matchesMeaning", () => {
   });
   test("text in brackets is optional", () => {
     expect(matchesMeaning("get dressed", "to get dressed (oneself)")).toBe(true);
+    expect(matchesMeaning("get dressed oneself", "to get dressed (oneself)")).toBe(true);
+    for (const answer of ["partner", "female partner", "(female) partner"])
+      expect(matchesMeaning(answer, "(female) partner"), answer).toBe(true);
+    expect(matchesMeaning("male partner", "(female) partner")).toBe(false);
+    expect(matchesMeaning("to be switched on", "to be (switched) on / to be on")).toBe(true);
+    expect(matchesMeaning("зняти одяг", "to take off", "знімати (одяг)|зняти (одяг)")).toBe(true);
   });
   test("British and American equivalents count as the same", () => {
     expect(matchesMeaning("apartment", "flat")).toBe(true);

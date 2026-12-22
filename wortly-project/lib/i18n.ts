@@ -1012,6 +1012,7 @@ export const UI_UK: Record<string, string> = {
   "Word family: frei → die Freizeit.": "Спільнокореневі слова: frei → die Freizeit.",
   "Word family: groß → die Größe.": "Спільнокореневі слова: groß → die Größe.",
   "Word family: alt → das Alter.": "Спільнокореневі слова: alt → das Alter.",
+  "Word family: jung (young) → der Junge (boy) → der Jugendliche (teenager).": "Спільнокореневі слова: jung (молодий) → der Junge (хлопець) → der Jugendliche (підліток).",
   "Word family: anfangen → der Anfang.": "Спільнокореневі слова: anfangen → der Anfang.",
   "Word family: enden → das Ende.": "Спільнокореневі слова: enden → das Ende.",
   "Compound: die Post + die Leitzahl → die Postleitzahl.": "Складне слово: die Post + die Leitzahl → die Postleitzahl.",

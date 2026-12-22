@@ -130,6 +130,10 @@ export const WORD_FAMILIES: Array<{ words: string[]; tip: string }> = [
   { words: ["frei", "Freizeit"], tip: "Word family: frei → die Freizeit." },
   { words: ["groß", "Größe"], tip: "Word family: groß → die Größe." },
   { words: ["alt", "Alter"], tip: "Word family: alt → das Alter." },
+  {
+    words: ["jung", "Junge", "Jugendliche"],
+    tip: "Word family: jung (young) → der Junge (boy) → der Jugendliche (teenager).",
+  },
   { words: ["anfangen", "Anfang"], tip: "Word family: anfangen → der Anfang." },
   { words: ["enden", "Ende"], tip: "Word family: enden → das Ende." },
   { words: ["Post", "Postleitzahl"], tip: "Compound: die Post + die Leitzahl → die Postleitzahl." },

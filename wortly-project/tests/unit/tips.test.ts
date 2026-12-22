@@ -34,6 +34,10 @@ describe("memory tips", () => {
     expect(builtInTip(word("Eltern (pl.)"))).toContain("one parent is ein Elternteil");
     expect(builtInTip(word("gern(e)"))).toContain("gern follows the verb");
   });
+  test("jung, Junge and Jugendliche point to each other", () => {
+    for (const german of ["jung", "Junge", "Jugendliche"])
+      expect(builtInTip(word(german))).toContain("jung (young) → der Junge (boy) → der Jugendliche (teenager)");
+  });
   test("a compound explains its article once", () => {
     expect(builtInTip(word("Briefmarke"))).toBe("Compound: der Brief + die Marke → die Briefmarke.");
   });
