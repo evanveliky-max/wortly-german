@@ -9,7 +9,17 @@ import { toast } from "sonner";
 import { label, pluralText, hasConjugation, conjugationText } from "@/lib/words";
 import { localizeText } from "@/lib/localize";
 
-export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMap, locale: "en" | "uk") {
+// What the search looks through, worked out once per word (an edited word is a new object).
+const searchTexts = new WeakMap<VocabWord, string>();
+function searchText(w: VocabWord): string {
+  let text = searchTexts.get(w);
+  if (text === undefined) searchTexts.set(w, (text = clean(`${label(w)} ${w.meaning} ${w.example || ""} ${w.kind}`)));
+  return text;
+}
+const NO_WORDS: VocabWord[] = [];
+
+/** `open`: the Word bank is on screen. Otherwise nothing is filtered (it would run again after every Check). */
+export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMap, locale: "en" | "uk", open: boolean) {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [visibleWordCount, setVisibleWordCount] = useState(WORD_BANK_BATCH);
@@ -18,6 +28,7 @@ export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMa
   const [bankAccuracyMin, setBankAccuracyMin] = useState(0);
   const [bankAccuracyMax, setBankAccuracyMax] = useState(100);
   const filtered = useMemo(() => {
+    if (!open) return NO_WORDS;
     const q = clean(deferredSearch);
     const matchesAccuracy = (w: VocabWord) => {
       if (bankAccuracyMin === 0 && bankAccuracyMax === 100) return true;
@@ -30,12 +41,9 @@ export function useWordBankFilters(topicWords: VocabWord[], progress: ProgressMa
         (bankStatus === "all" || state(w, progress[w.id]) === bankStatus) &&
         (bankKind === "all" || w.kind === bankKind) &&
         matchesAccuracy(w) &&
-        (!q ||
-          clean(
-            `${label(w)} ${w.meaning} ${w.example || ""} ${w.kind}`,
-          ).includes(q)),
+        (!q || searchText(w).includes(q)),
     );
-  }, [topicWords, deferredSearch, bankStatus, bankKind, bankAccuracyMin, bankAccuracyMax, progress]);
+  }, [open, topicWords, deferredSearch, bankStatus, bankKind, bankAccuracyMin, bankAccuracyMax, progress]);
   const displayedWords = useMemo(
     () => filtered.slice(0, visibleWordCount),
     [filtered, visibleWordCount],

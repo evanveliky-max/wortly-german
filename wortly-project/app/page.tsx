@@ -98,7 +98,7 @@ export default function Home() {
   useLoadSavedData({ setLocale, setProgress, setCustom, setPictures, setWordEdits, setTips, setHints, setTab, setTopic, setMode, setSessionIds, setSessionDone, setFocus, setRefreshIds, setRefreshTotal, setRefreshRound, setSessionScore, setSessionHistory, setOrderSeed, setReady, setTutorial }, locale);
   usePersistData({ ready, progress, custom, wordEdits, tips, hints, tab, topic, mode, focus, refreshRound, sessionScore, sessionHistory, refreshIds, refreshTotal, sessionDone, sessionIds });
   const { words, topicCounts, topicWords, counts, bankCounts, bankLearningStats, eligiblePool } = useWordLists({ custom, wordEdits, topic, progress, mode, focus, orderSeed });
-  const bankFilters = useWordBankFilters(topicWords, progress, locale);
+  const bankFilters = useWordBankFilters(topicWords, progress, locale, tab === "bank");
   const { setVisibleWordCount } = bankFilters;
   const { pool, queue } = useSessionQueue({ ready, mode, sessionIds, eligiblePool, orderSeed, words, refreshIds, sessionDone, setSessionIds, setSessionDone });
   const q = currentQuestion({ queue, mode, progress, orderSeed, refreshRound, answers: answerForm, tips, hints, locale });
