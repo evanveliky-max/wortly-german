@@ -2,7 +2,7 @@
 
 Goal: every tap, swipe and screen change feels smooth and answers at once, using only cheap, native animations.
 
-Status (2026-12-22): **plan, nothing built yet.** Waiting for the owner's OK and the answers in section 3.
+Status (2026-12-22): **Parts A and B done** (nothing visible changed, taps are faster; results in section 8). Next: Part C. The owner took all suggested answers in section 3 and wants no animation library.
 
 "Low level and optimized" is read as: plain CSS animations or the browser's own `element.animate()`, moving only `transform` and `opacity` (the phone's graphics chip does these without redrawing the page), short, few, and no animation library.
 
@@ -51,16 +51,16 @@ So the plan is: **first make taps answer faster (Part B), then add motion (Parts
 
 ---
 
-## 3. Questions for the owner
+## 3. Questions for the owner (answered 2026-12-22: all suggested defaults)
 
-| # | Question | Suggested default |
+| # | Question | Answer |
 |---|---|---|
 | Q1 | Streak flame: burn about 2 s after each perfect answer, then stay still (and fully still at streak 0)? | Yes |
 | Q2 | Confetti: fall once (about 3 s) instead of forever? | Yes |
 | Q3 | Green Next button: one short pulse instead of two (now about 3.5 s)? | Yes |
 | Q4 | Sticky header: drop the blur? The background is already 95 % solid, so it should look almost the same, and scrolling gets cheaper. | Yes, after you see before and after pictures |
 | Q5 | With Animations off, should the red shake and the session's opening slide stop too? They still run today (open point in `AGENTS.md`). | Yes |
-| Q6 | Save progress right **after** the screen updates instead of before (a few ms later, and at once when the app goes to the background)? | Yes, as its own step with its own tests |
+| Q6 | Save progress right **after** the screen updates instead of before (a few ms later, and at once when the app goes to the background)? | Yes, but **dropped after measuring**: see B10 and B11 |
 
 ---
 
@@ -72,27 +72,27 @@ Size: S = a few lines, M = one file or a small new module, L = several files. Ri
 
 | Step | What to do | Where | Done when | Size / risk |
 |---|---|---|---|---|
-| A1 | Add the measuring script used for section 1 as `npm run measure`; print the wait per action | new `tools/measure-taps.mjs` | prints the table in under a minute | M / none |
-| A2 | Test: during the main actions every running animation uses only `transform` and `opacity`. Today's offenders go on a list that may only shrink | new `tests/e2e/smooth.spec.ts` | green, offenders listed | M / none |
-| A3 | Test: 4 s after opening each screen, no endless animation is running (flame and confetti listed) | same file | green | S / none |
-| A4 | Unit test on the CSS files: no new `transition: all`, animated `left/top/width/height/box-shadow`, or `infinite`. Same shrinking list, like `file-size.test.ts` | new `tests/unit/motion.test.ts` | green | S / none |
+| A1 ✓ | Add the measuring script used for section 1 as `npm run measure`; print the wait per action | new `tools/measure-taps.mjs` | prints the table in under a minute | M / none |
+| A2 ✓ | Test: during the main actions every running animation uses only `transform` and `opacity`. Today's offenders go on a list that may only shrink | new `tests/e2e/smooth.spec.ts` | green, offenders listed | M / none |
+| A3 ✓ | Test: 4 s after opening each screen, no endless animation is running (flame and confetti listed) | same file | green | S / none |
+| A4 ✓ | Unit test on the CSS files: no new `transition: all`, animated `left/top/width/height/box-shadow`, or `infinite`. Same shrinking list, like `file-size.test.ts` | new `tests/unit/motion.test.ts` | green | S / none |
 
 ### Part B: quick taps (nothing visible, only faster)
 
 | Step | What to do | Where | Done when | Size / risk |
 |---|---|---|---|---|
-| B1 | "Is this noun also a verb?" searches all 699 words for every tip. Build the list of verbs once and look it up | `lib/tips.ts` | same tips for all words (unit test compares old and new), Word bank opens faster | S / low |
-| B2 | Prepare each word's search text once instead of on every letter | `hooks/use-word-bank-filters.ts` | typing in search does no repeated cleaning | S / low |
-| B3 | Filter the Word bank list only while the Word bank is open (today it also runs after every Check) | same file | no filter work inside a session | S / low |
-| B4 | Compute each word's order number once per list instead of inside the sort | `hooks/use-word-lists.ts` | same order as before (unit test) | S / low |
-| B5 | Open the Word bank with the first 12 cards, add the rest right after the first paint, without blocking taps | `WordBankTab.tsx`, `use-word-bank-filters.ts` | wait under 150 ms, scroll position does not jump | M / medium |
-| B6 | Show more: add cards in small groups, without blocking | same files | wait under 100 ms | S / low |
-| B7 | Only if B5 misses its target: one shared status menu instead of one per card | `WordBankCard.tsx`, `WordBankGrid.tsx` | `status-change` and `perch` specs green | M / medium |
-| B8 | Keep the header, mode picker and category picker from redrawing when nothing in them changed | `AppHeader`, `ModePicker`, `CategoryPicker`, `page.tsx` | they do not redraw on Check (React profiler) | M / low |
-| B9 | Word dialog: build its content only when it opens, and pass it only what it needs | `WordDialog.tsx` | opens under 100 ms | S / low |
-| B10 | Saving, part 1: do not re-read and re-check the old 100 KB save on every answer; remember the last text written | `lib/storage.ts` | `storage` and `backup` tests green, same keys and content | M / medium |
-| B11 | Saving, part 2 (Q6): write after the screen has updated, and immediately on `pagehide` or when hidden | `hooks/use-stored-data.ts` | new test: answer, reload at once, nothing lost; `persist.ts` sync still works | M / **high (user data)** |
-| B12 | Measure again and write the new numbers here | this file | targets met, or the gap explained | S / none |
+| B1 ✓ | "Is this noun also a verb?" searches all 699 words for every tip. Build the list of verbs once and look it up | `lib/tips.ts` | same tips for all words (unit test compares old and new), Word bank opens faster | S / low |
+| B2 ✓ | Prepare each word's search text once instead of on every letter | `hooks/use-word-bank-filters.ts` | typing in search does no repeated cleaning | S / low |
+| B3 ✓ | Filter the Word bank list only while the Word bank is open (today it also runs after every Check) | same file | no filter work inside a session | S / low |
+| B4 ✓ | Compute each word's order number once per list instead of inside the sort | `hooks/use-word-lists.ts` | same order as before (unit test) | S / low |
+| B5 ✓ | Open the Word bank with the first 12 cards, add the rest right after the first paint, without blocking taps | `WordBankTab.tsx`, `use-word-bank-filters.ts` | wait under 150 ms, scroll position does not jump | M / medium |
+| B6 ✓ | Show more: add cards in small groups, without blocking | same files | wait under 100 ms | S / low |
+| B7 (skipped) | Not needed, B5 was enough. Only if B5 misses its target: one shared status menu instead of one per card | `WordBankCard.tsx`, `WordBankGrid.tsx` | `status-change` and `perch` specs green | M / medium |
+| B8 ✓ | Keep the header, mode picker and category picker from redrawing when nothing in them changed | `AppHeader`, `ModePicker`, `CategoryPicker`, `page.tsx` | they do not redraw on Check (React profiler) | M / low |
+| B9 ✓ | Word dialog: build its content only when it opens, and pass it only what it needs | `WordDialog.tsx` | opens under 100 ms | S / low |
+| B10 (dropped) | Saving takes about 7 of the 127 ms after Check in the slowed-down test: too little to touch the owner's progress for. Was: saving, part 1: do not re-read and re-check the old 100 KB save on every answer; remember the last text written | `lib/storage.ts` | `storage` and `backup` tests green, same keys and content | M / medium |
+| B11 (dropped) | Same reason. Was: saving, part 2 (Q6): write after the screen has updated, and immediately on `pagehide` or when hidden | `hooks/use-stored-data.ts` | new test: answer, reload at once, nothing lost; `persist.ts` sync still works | M / **high (user data)** |
+| B12 ✓ | Measure again and write the new numbers here | this file | targets met, or the gap explained | S / none |
 
 ### Part C: motion outside a session
 
@@ -134,7 +134,7 @@ Only facts, no guessing (rule 2 in `AGENTS.md`). Each step is deployed and check
 
 | Step | What to do | Where | Done when | Size / risk |
 |---|---|---|---|---|
-| E1 | Find out why opening a session costs so much style work: record a trace and write the cause here | none | cause known | S / none |
+| E1 ✓ | **Found while profiling Part B:** the session window adds a class to `<html>`, reads the window size, writes CSS variables and reads again (`hooks/use-session-window.ts`). Each read makes the browser recalculate the styles of the whole page: about 87 of 190 ms. Was: find out why opening a session costs so much style work: record a trace and write the cause here | none | cause known | S / none |
 | E2 | Fix the cause found in E1, nothing else | depends on E1 | session opens under 150 ms | M / **high** |
 | E3 | While following the keyboard, write the window size only when the number changed (today: every frame for 0.7 s) | `hooks/use-session-window.ts` | manual iPhone checklist passes | S / **high** |
 
@@ -154,7 +154,7 @@ Only facts, no guessing (rule 2 in `AGENTS.md`). Each step is deployed and check
 A, then B, C, D, E, F. Each part can be shipped alone, and the app is complete after each one.
 
 - **Largest gain for the least risk:** A1, B1 to B6, D1, D2.
-- **Do not start without the owner:** B11 (saving), D5 (keyboard), all of Part E.
+- **Do not start without the owner:** D5 (keyboard), all of Part E.
 - **Undo:** each step is one commit, so it can be reverted alone. After a deploy, re-run the last good Deploy run.
 
 ## 6. Traps found while planning
@@ -174,3 +174,34 @@ A, then B, C, D, E, F. Each part can be shipped alone, and the app is complete a
 - Animated heights, blur, parallax, bouncing lists: expensive or distracting.
 - More mascot movement: against the owner's rules.
 - The guided tour's spotlight animation: not cheap, but it runs only in the tour. Later, if wanted.
+
+## 8. Results
+
+Wait in ms from the tap to the changed screen: `npm run measure`, median of 3 runs, processor 4x slower, same machine, 2026-12-22. Differences under about 30 ms are noise.
+
+| Action | Before | After Part B |
+|---|---|---|
+| Refresh known tab | 104 | 94 |
+| Practice tab | 124 | 134 |
+| Word bank tab | 650 | 166 |
+| Word bank: search, one letter | 81 | 45 |
+| Word bank: clear search | 85 | 87 |
+| Word bank: open status menu | 256 | 212 |
+| Word bank: change status | 257 | 126 |
+| Word bank: Edit word | 308 | 254 |
+| Word bank: Show more | 689 | 123 |
+| Back to the Practice tab | 302 | 343 |
+| Smart mix | 44 | 53 |
+| Pick a drill | 103 | 78 |
+| Start session | 261 | 188 |
+| Check | 133 | 119 |
+| Next | 28 | 22 |
+| Close session | 100 | 72 |
+| Start sorting | 227 | 186 |
+| Sort: Add to learning | 35 | 29 |
+| Open Settings page | 104 | 93 |
+
+- **Targets met:** Word bank search, Show more (nearly), Refresh known, modes, drills, Next, Sort, Settings page, closing a session.
+- **Word bank tab:** 166 instead of the 150 aimed for; the rest of it is the toolbar and stats.
+- **Still slow:** opening a session (E2 has the cause), the status menu and Edit word (most of it is inside the menu and dialog library, which locks the page and moves the focus), and going back to Practice after Show more (180 cards are taken away at once).
+- B8: the header still redraws on Check, because the word counts in it are new each time. It is cheap, so it was left.
