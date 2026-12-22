@@ -14,7 +14,7 @@ const EXTENSIONS = [".ts", ".tsx", ".css"];
 
 // Pure data tables: exempt from the limit.
 const EXEMPT = [
-  "app/word-data.ts",
+  "app/words/source-words.ts",
   "app/word-emoji.ts",
   "app/verb-forms.ts",
   "app/separable-prompts.ts",
