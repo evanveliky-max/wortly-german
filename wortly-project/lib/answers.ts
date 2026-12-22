@@ -68,13 +68,14 @@ export const ENGLISH_EQUIVALENTS = [
   ["favourite", "favorite"],
 ];
 export function matchesMeaning(answer: string, expected: string, ukrainian = "") {
-  const normalized = (value: string) =>
-    clean(value.replace(/\([^)]*\)/g, "")).replace(/^to\s+/, "");
+  const withoutTo = (value: string) => clean(value).replace(/^to\s+/, "");
+  const normalized = (value: string) => withoutTo(value.replace(/\([^)]*\)/g, ""));
+  // Words in brackets are optional: "(female) partner" accepts "partner" and "female partner".
+  const variants = (value: string) => [normalized(value), withoutTo(value)];
   const accepted = new Set(
     expected
       .split(/[,;/]|\bor\b/gi)
-      .flatMap((part) => [part, part.replace(/\([^)]*\)/g, "")])
-      .map(normalized)
+      .flatMap(variants)
       .filter(Boolean),
   );
   for (const group of ENGLISH_EQUIVALENTS) {
@@ -84,7 +85,7 @@ export function matchesMeaning(answer: string, expected: string, ukrainian = "")
   }
   ukrainian
     .split(/[|;]/)
-    .map(normalized)
+    .flatMap(variants)
     .filter(Boolean)
     .forEach((item) => accepted.add(item));
   const value = normalized(answer);
