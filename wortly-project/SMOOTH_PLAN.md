@@ -2,7 +2,7 @@
 
 Goal: every tap, swipe and screen change feels smooth and answers at once, using only cheap, native animations.
 
-Status (2026-12-22): **Parts A and B done** (nothing visible changed, taps are faster; results in section 8). Next: Part C. The owner took all suggested answers in section 3 and wants no animation library.
+Status (2026-12-22): **Parts A and B done** (nothing visible changed, taps are faster; results in section 8). **C1 to C10 done** (committed in groups, not one by one: they share one CSS file). C11 waits for the owner's OK on the before and after pictures. Next: Part D. The owner took all suggested answers in section 3 and wants no animation library.
 
 "Low level and optimized" is read as: plain CSS animations or the browser's own `element.animate()`, moving only `transform` and `opacity` (the phone's graphics chip does these without redrawing the page), short, few, and no animation library.
 
@@ -98,16 +98,16 @@ Size: S = a few lines, M = one file or a small new module, L = several files. Ri
 
 | Step | What to do | Where | Done when | Size / risk |
 |---|---|---|---|---|
-| C1 | Define the 3 speeds and 2 curves once as CSS variables, plus one shared "fade in" and the Animations off rule | new `app/styles/23-v30-motion.css` | nothing changes yet | S / none |
-| C2 | One press effect for all buttons, tabs, modes and menu rows: a small, instant shrink (0.97, 120 ms) | same file | works by touch; Wursti still lands correctly | S / low |
-| C3 | Remove the double-tap zoom delay and the grey tap flash from controls (`touch-action: manipulation`, transparent tap highlight) | same file | pinch zoom still works | S / low |
-| C4 | Replace `transition: all` on buttons and tabs with the exact properties | `button.tsx`, `tabs.tsx`, styles 01, 02, 03 | A4 list shrinks | S / low |
-| C5 | Tabs: the new tab's content fades in (180 ms). **Opacity only**, see trap 1 | `23-v30-motion.css` | session window still covers the screen | S / medium |
-| C6 | Mode change: only the text of the start card fades in, the card stays | `SessionScreens.tsx`, CSS | no jump in height | S / low |
-| C7 | Settings page and History: fade in on open, and the page under them on Back | CSS | A2 green | S / low |
-| C8 | Menus, selects, category picker, dialog: same speed everywhere (120 ms), close at once | `components/ui/*` | same look, one speed | M / low |
-| C9 | "Learning help": the text fades in when opened, no height animation | CSS | no layout work per frame | S / low |
-| C10 | Word bank: the status label fades to its new colour after a change; new cards from Show more fade in as a group | `WordBankCard.tsx`, CSS | no fade while scrolling or searching | S / low |
+| C1 ✓ | Define the 3 speeds and 2 curves once as CSS variables, plus one shared "fade in" and the Animations off rule | new `app/styles/23-v30-motion.css` | nothing changes yet | S / none |
+| C2 ✓ | One press effect for all buttons, tabs, modes and menu rows: a small, instant shrink (0.97, 120 ms) | same file | works by touch; Wursti still lands correctly | S / low |
+| C3 ✓ | Remove the double-tap zoom delay and the grey tap flash from controls (`touch-action: manipulation`, transparent tap highlight) | same file | pinch zoom still works | S / low |
+| C4 ✓ | Replace `transition: all` on buttons and tabs with the exact properties | `button.tsx`, `tabs.tsx`, styles 01, 02, 03 | A4 list shrinks | S / low |
+| C5 ✓ | Tabs: the new tab's content fades in (180 ms). **Opacity only**, see trap 1 | `23-v30-motion.css` | session window still covers the screen | S / medium |
+| C6 ✓ | Mode change: only the text of the start card fades in, the card stays | `SessionScreens.tsx`, CSS | no jump in height | S / low |
+| C7 ✓ | Settings page and History: fade in on open, and the page under them on Back | CSS | A2 green | S / low |
+| C8 ✓ | Menus, selects, category picker, dialog: same speed everywhere (120 ms), close at once | `components/ui/*` | same look, one speed | M / low |
+| C9 ✓ | "Learning help": the text fades in when opened, no height animation | CSS | no layout work per frame | S / low |
+| C10 ✓ | Word bank: the status label fades to its new colour after a change; new cards from Show more fade in as a group | `WordBankCard.tsx`, CSS | no fade while scrolling or searching | S / low |
 | C11 | Sticky header without blur (Q4) | styles 05, 07 | before and after pictures approved | S / low |
 
 ### Part D: motion in a session
