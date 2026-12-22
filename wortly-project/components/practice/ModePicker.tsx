@@ -1,5 +1,5 @@
 // Choose a mode: Sort new words, Smart mix and the drills menu, plus the irregular-verbs switch (moved verbatim from app/page.tsx).
-import { useContext } from "react";
+import { memo, useContext } from "react";
 import { Eye, Brain, MoreHorizontal, ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import type { Mode } from "@/app/types";
@@ -11,7 +11,7 @@ export type ModePickerProps = {
   chooseMode: (m: Mode) => void;
 };
 
-export function ModePicker({ mode, chooseMode }: ModePickerProps) {
+export const ModePicker = memo(function ModePicker({ mode, chooseMode }: ModePickerProps) {
   const activeDrill = DRILL_LIST.find(
     (m) => m.id === mode || (m.id === "conjugation" && mode === "conjugation_irregular"),
   );
@@ -82,4 +82,4 @@ export function ModePicker({ mode, chooseMode }: ModePickerProps) {
       )}
     </aside>
   ), locale);
-}
+});

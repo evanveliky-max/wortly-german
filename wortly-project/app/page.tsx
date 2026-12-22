@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { BookOpen, Brain, RefreshCw, X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
@@ -45,6 +45,7 @@ import { usePreloadPoses } from "@/hooks/use-preload-poses";
 import { useWordStatus } from "@/hooks/use-word-status";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
+const Toasts = memo(Toaster); // its props never change
 export default function Home() {
   const [locale, setLocale] = useState<"en" | "uk">("en");
   const [progress, setProgress] = useState<ProgressMap>({});
@@ -189,7 +190,7 @@ export default function Home() {
     <PictureContext.Provider value={WORD_PICTURES_ENABLED ? pictures : null}>
       {localizeNode((
     <main>
-      <Toaster position="top-center" />
+      <Toasts position="top-center" />
       <input
         ref={proxyRef}
         className="kbd-proxy"
