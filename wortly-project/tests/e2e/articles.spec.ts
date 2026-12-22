@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { chooseMode, markWords, primaryCheck, startSession, waitForScrollEnd } from "./helpers";
+import { chooseMode, counter, markWords, primaryCheck, startSession, waitForScrollEnd } from "./helpers";
 
 test.describe("article picker", () => {
   test("Noun forms: Check and Enter without an article shake the picker", async ({ page }) => {
@@ -26,13 +26,15 @@ test.describe("article picker", () => {
     await chooseMode(page, "Recall");
     await startSession(page);
 
-    // Skip until a noun question shows the picker (at most 15 skips).
+    // Skip until a noun question shows the picker: 4 of the 20 words are nouns, a round has 15 words.
+    // Wait for the next word, not for a fixed time: on a busy machine a noun could be skipped unseen.
     const picker = page.locator(".session-window .article-picker");
-    for (let i = 0; i < 15 && (await picker.count()) === 0; i++) {
+    for (let i = 0; i < 14 && (await picker.count()) === 0; i++) {
       await page.locator(".session-window .skip-link").click();
-      await page.waitForTimeout(300);
+      await expect(counter(page)).toHaveText(new RegExp(`^${i + 1} /`));
+      await expect(page.locator(".session-window .practice-card.card-out")).toHaveCount(0);
     }
-    expect(await picker.count(), "no noun question within 15 skips").toBeGreaterThan(0);
+    expect(await picker.count(), "no noun question in the first round").toBeGreaterThan(0);
 
     await page.locator(".session-window .practice-card input:enabled").first().fill("abc");
     // Check without an article: the picker shakes and no result appears.
