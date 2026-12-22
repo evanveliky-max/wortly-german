@@ -1,0 +1,9 @@
+/* v26: desktop gate. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* v26: desktop gate (components/desktop-gate.tsx): computers on GitHub Pages see this instead of the app. */
+.desktop-gate{min-height:100vh;max-width:460px;margin:0 auto;padding:48px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;color:var(--ink)}
+.desktop-gate h1{margin:0;font-size:28px;letter-spacing:-.03em}
+.desktop-gate p{margin:0;color:var(--muted-ink);font-size:15px;line-height:1.5}
+.desktop-gate-qr{width:220px;height:220px;padding:10px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.desktop-gate-qr svg{width:100%;height:100%;display:block}
+.desktop-gate-link{font-size:13px!important;overflow-wrap:anywhere}
+.desktop-gate-link a{color:var(--ink);font-weight:700}

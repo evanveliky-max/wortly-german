@@ -1,0 +1,94 @@
+/* v27 to v28b: the result card and its pinned buttons. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* v27: after Check the question is replaced by the result (Result in page.tsx, owner 2026-12-19): one plain centred
+   word card (picture, word with speaker, meaning, the drilled form), then the user's answer as green tick / red cross
+   tags (.result-chip; the picked article is the first tag), or for Conjugation and Past of sein / haben one row per
+   person (.result-row). No verdict text and no coloured border. The buttons follow, low where a thumb reaches them.
+   [data-result] is the wrapper, so the older result-action rules still apply. */
+.result-wrap{max-width:520px;margin:0 auto;width:100%}
+.result-card{
+  width:100%;
+  box-sizing:border-box;
+  padding:18px 16px 16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:var(--paper);
+  box-shadow:0 8px 24px rgba(23,35,59,.06);
+  text-align:center
+}
+.result-card>.word-picture{margin-bottom:2px}
+.session-window .result-card>h2{
+  width:max-content;
+  max-width:100%;
+  margin:0!important;
+  padding:5px 42px 5px 12px!important;
+  font-size:26px!important;
+  line-height:1.15!important;
+  border-radius:12px!important
+}
+.session-window .result-card>h2 .speak-in-word{right:5px;width:30px;height:30px}
+.result-card-meaning{margin:0;color:var(--muted-ink);font-size:15px;font-weight:600}
+.result-card .plural-with-audio{margin:0;justify-content:center}
+.result-card .plural-with-audio p{margin:0;color:var(--muted-ink);font-size:14px}
+.result-card .plural-with-audio p b{color:var(--ink)}
+.result-card-form{margin:0;color:var(--ink);font-size:15px;font-weight:700}
+.result-chips,.result-rows{width:100%;box-sizing:border-box;margin-top:8px;padding-top:12px;border-top:1px solid #edf0f5}
+.result-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.result-chip{max-width:100%;display:inline-flex;align-items:center;gap:5px;padding:5px 12px 5px 9px;border-radius:999px;font-size:15px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+.result-chip svg{flex:0 0 auto}
+.result-chip.ok{background:#e7f5e3;color:#2f7a3a}
+.result-chip.bad{background:#fdeaea;color:#c53b3b}
+.result-rows{display:grid;gap:2px;padding-top:8px}
+.result-row{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:8px;padding:3px 4px;text-align:left;font-size:15px}
+.result-row small{color:var(--muted-ink);font-size:13px}
+.result-row b{color:var(--ink);overflow-wrap:anywhere}
+.result-row-mark{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:750;overflow-wrap:anywhere}
+.result-row.ok .result-row-mark{color:#2f7a3a}
+.result-row.bad .result-row-mark{color:#c53b3b}
+html.session-short .result-card{padding:12px;gap:4px}
+html.session-short .result-card>.word-picture-lg{width:44px;height:44px;font-size:36px;border-radius:12px}
+html.session-short .session-window .result-card>h2{font-size:22px!important}
+html.session-short .result-chips{margin-top:4px;padding-top:8px}
+html.session-short .result-rows{margin-top:4px;padding-top:4px}
+html.session-short .result-row{padding:1px 4px;font-size:14px}
+/* v28: result buttons are pinned in the footer in every drill (keyboard closed on Check, owner 2026-12-19). The card may shrink
+   and scroll so the taller footer (three buttons) never pushes Next off a short screen. */
+.session-window .practice-card:has(>[data-result]){min-height:0;flex:1 1 auto}
+/* v28b: the result buttons now live in the pinned footer (a portal outside [data-result]), so the result button look
+   (big lime Next on top, outline buttons under it, one pulse on Next; owner 2026-12-19: Next at the bottom was tried and put back on top) is given to the footer copy too. */
+.session-footer .result-actions{margin:0!important}
+.session-footer .result-actions>button{
+  width:100%;
+  min-width:0;
+  height:42px;
+  min-height:42px;
+  margin:0;
+  padding:4px 8px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.15;
+  background:transparent;
+  color:var(--ink);
+  box-shadow:none;
+  border:1px solid rgba(23,35,59,.18)
+}
+.session-footer .result-actions>button:last-child{
+  order:-1;
+  grid-column:1/-1;
+  height:54px;
+  min-height:54px;
+  border:0;
+  border-radius:14px;
+  background:var(--lime);
+  color:var(--ink);
+  font-size:16px;
+  font-weight:900;
+  box-shadow:0 4px 0 #86aa40
+}
+.session-footer .result-actions>button:first-child:nth-last-child(2){grid-column:1/-1}
+.session-footer .result-actions>button:last-child{animation:next-pulse 1.5s ease-in-out .5s 2}
+html.fx-off .session-footer .result-actions,html.fx-off .session-footer .result-actions>button{animation:none!important}

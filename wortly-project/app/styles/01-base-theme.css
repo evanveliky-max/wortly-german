@@ -1,0 +1,162 @@
+/* Theme colours and Tailwind theme, app shell, header, topic strip and status bars. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+:root{
+  --ink:#17233b;
+  --muted-ink:#6f7787;
+  --cream:#f3f1e9;
+  --paper:#fffefa;
+  --line:#e4e0d5;
+  --lime:#b8e65a;
+  --navy:#17233b;
+  --der:#245f9c;
+  --der-bg:#dcecff;
+  --die:#a63a5b;
+  --die-bg:#ffe0ea;
+  --das:#5f6874;
+  --das-bg:#eceff2;
+  --background:#f3f1e9;
+  --foreground:#17233b;
+  --card:#fffefa;
+  --card-foreground:#17233b;
+  --popover:#fffefa;
+  --popover-foreground:#17233b;
+  --primary:#17233b;
+  --primary-foreground:#fff;
+  --secondary:#efede6;
+  --secondary-foreground:#17233b;
+  --muted:#efede6;
+  --muted-foreground:#6f7787;
+  --accent:#eff7dd;
+  --accent-foreground:#17233b;
+  --destructive:#bf3d3d;
+  --border:#e4e0d5;
+  --input:#d8d4c9;
+  --ring:#268c66;
+  --radius:1rem
+}
+html{scrollbar-gutter:stable}
+@theme inline{
+  --color-background:var(--background);
+  --color-foreground:var(--foreground);
+  --color-card:var(--card);
+  --color-card-foreground:var(--card-foreground);
+  --color-popover:var(--popover);
+  --color-popover-foreground:var(--popover-foreground);
+  --color-primary:var(--primary);
+  --color-primary-foreground:var(--primary-foreground);
+  --color-secondary:var(--secondary);
+  --color-secondary-foreground:var(--secondary-foreground);
+  --color-muted:var(--muted);
+  --color-muted-foreground:var(--muted-foreground);
+  --color-accent:var(--accent);
+  --color-accent-foreground:var(--accent-foreground);
+  --color-destructive:var(--destructive);
+  --color-border:var(--border);
+  --color-input:var(--input);
+  --color-ring:var(--ring);
+  --radius-sm:calc(var(--radius) - 4px);
+  --radius-md:calc(var(--radius) - 2px);
+  --radius-lg:var(--radius);
+  --radius-xl:calc(var(--radius) + 6px);
+  --font-sans:"Avenir Next","Segoe UI",Arial,sans-serif
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Avenir Next","Segoe UI",Arial,sans-serif}
+button,input{font:inherit}
+.app-shell{min-height:100vh;padding:18px;background:radial-gradient(circle at 92% 4%,rgba(184,230,90,.2),transparent 24%),var(--cream)}
+.topbar{max-width:1160px;min-height:54px;margin:0 auto 15px;display:flex;align-items:center}
+.brand-mark{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  background:var(--navy);
+  color:var(--lime);
+  font-size:20px;
+  font-weight:900;
+  transform:rotate(-4deg);
+  box-shadow:0 4px 0 #0d1629
+}
+.brand-copy{margin-left:12px;display:flex;flex-direction:column}
+.brand-copy strong{font-size:19px;line-height:1.1}
+.brand-copy span{margin-top:2px;color:var(--muted-ink);font-size:11px}
+.header-score{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:7px 13px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:rgba(255,254,250,.8)
+}
+.header-score svg{color:#88a936}
+.header-score div{display:flex;flex-direction:column}
+.header-score strong{font-size:14px;line-height:1}
+.header-score span{margin-top:3px;color:var(--muted-ink);font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+.header-score i{width:1px;height:25px;background:var(--line)}
+.header-add{height:42px;margin-left:9px;border-radius:12px;background:var(--navy)}
+.app-card{
+  max-width:1160px;
+  min-height:760px;
+  margin:0 auto;
+  padding:20px 25px 28px;
+  border:1px solid var(--line);
+  border-radius:25px;
+  background:var(--paper);
+  box-shadow:0 18px 50px rgba(38,44,55,.08)
+}
+.nav-row{display:flex;align-items:center;justify-content:space-between}
+.tab-list{height:42px;padding:4px;border-radius:13px;background:#efede6}
+.tab-list button{height:34px;padding:0 15px;border-radius:10px;gap:7px;color:var(--muted-ink)}
+.tab-list button[data-state=active]{background:#fff;color:var(--ink);box-shadow:0 2px 7px rgba(34,42,55,.08)}
+.count-pill{min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:99px;background:#dfe3d4;font-size:10px}
+.topic-strip{margin:17px -25px 0;padding:0 25px 15px;display:flex;gap:7px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.topic-strip::-webkit-scrollbar{display:none}
+.topic-strip button{
+  height:34px;
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:0 12px;
+  border:1px solid var(--line);
+  border-radius:99px;
+  background:#fff;
+  color:var(--muted-ink);
+  font-size:11px;
+  font-weight:750;
+  transition:.15s
+}
+.topic-strip button:hover{border-color:#aeb5a0;color:var(--ink)}
+.topic-strip button.active{border-color:var(--navy);background:var(--navy);color:#fff}
+.topic-strip button span{min-width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:rgba(127,127,127,.13);font-size:9px}
+.topic-strip button.active span{background:rgba(255,255,255,.16)}
+.practice-view{max-width:780px;margin:0 auto}
+.status-overview{margin-top:15px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.status-overview-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#8a877e;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.08em;
+  text-transform:uppercase
+}
+.status-overview-head strong{color:var(--ink);font-size:10px}
+.status-progress-bar,.header-status-bar{display:flex;flex-direction:row!important;overflow:hidden;background:#e9e7df}
+.status-progress-bar{height:9px;margin-top:9px;border-radius:99px}
+.status-progress-bar span,.header-status-bar span{height:100%;transition:width .28s ease}
+.bar-new{background:#c9c6be}
+.bar-needs{background:#db7771}
+.bar-learning{background:#e8ba4e}
+.bar-known{background:#78ae55}
+.status-count-grid{margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.status-count{min-width:0;padding:8px 9px;display:flex;align-items:baseline;gap:6px;border-radius:10px;background:var(--status-bg);color:var(--status-ink)}
+.status-count strong{font-size:17px;line-height:1}
+.status-count span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:850}
+.focus-picker{margin-top:11px;padding-top:11px;display:grid;grid-template-columns:1fr 190px;align-items:center;gap:12px;border-top:1px solid #ece9df}
+.focus-picker>span{color:#77746c;font-size:10px;font-weight:850}
+.focus-picker button[role=combobox]{width:100%;height:37px;border-color:#d9d5ca;border-radius:9px;background:#f9f8f4;font-size:11px;font-weight:750}
+.practice-meta{margin-top:13px;display:flex;justify-content:space-between;color:var(--muted-ink);font-size:11px;font-weight:700}

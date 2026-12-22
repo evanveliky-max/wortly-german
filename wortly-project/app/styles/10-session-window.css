@@ -1,0 +1,267 @@
+/* Focused session: start card, full-screen session window v1 to v4. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* ===== Focused session: start card + full-screen flashcard window ===== */
+html.session-lock,html.session-lock body{overflow:hidden;overscroll-behavior:none}
+.session-start{
+  margin-top:10px;
+  min-height:270px;
+  padding:34px 24px 28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:var(--paper);
+  box-shadow:0 15px 38px rgba(23,35,59,.06);
+  text-align:center
+}
+.session-start h2{margin:2px 0 0;font-size:26px;font-weight:850;color:var(--ink)}
+.session-start p{margin:0;color:var(--muted-ink);font-weight:600}
+.session-start-progress{width:min(280px,100%);margin-top:12px;display:grid;gap:6px}
+.session-start-progress small{color:var(--muted-ink);font-weight:700}
+.session-start .primary-action{width:min(320px,100%);height:54px;margin-top:20px;font-size:16px}
+
+.practice-layout>.trainer.session-window{
+  position:fixed;
+  left:0;
+  right:0;
+  top:var(--vvt,0px);
+  height:var(--vvh,100dvh);
+  z-index:45;
+  grid-column:auto;
+  grid-row:auto;
+  margin:0;
+  padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  overflow:hidden;
+  background:linear-gradient(180deg,#e9f1d8 0%,var(--cream) 60%);
+  animation:sw-open .26s cubic-bezier(.2,.8,.2,1) both
+}
+.session-window .session-close{
+  flex:0 0 auto;
+  align-self:flex-start;
+  margin-left:max(0px,calc(50% - 280px));
+  width:44px;
+  height:44px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:14px;
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:0 2px 0 var(--line),0 6px 16px rgba(23,35,59,.08);
+  cursor:pointer
+}
+.session-window .session-close:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.session-window .practice-card{
+  width:100%;
+  max-width:560px;
+  min-height:0;
+  flex:1 1 auto;
+  margin:0;
+  padding:16px 20px 0;
+  display:flex;
+  flex-direction:column;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+  border-radius:26px;
+  box-shadow:0 20px 54px rgba(23,35,59,.14);
+  animation:card-in .3s cubic-bezier(.2,.8,.2,1) both;
+  will-change:transform,opacity
+}
+.session-window .practice-card::-webkit-scrollbar{display:none}
+.session-window .session-progress-label{position:sticky;top:0;z-index:3;margin:0 0 6px;padding:2px 0 4px;background:var(--paper)}
+.session-window .practice-card>[data-slot=progress]{flex:0 0 auto;margin-bottom:4px}
+.session-window .practice-card>.word-stats{display:none}
+.session-window .practice-card>span.eyebrow:first-of-type{margin-top:0}
+.session-window .practice-card>.practice-answer-actions{
+  margin-top:auto;
+  position:sticky;
+  bottom:0;
+  z-index:3;
+  padding:14px 0 max(14px,env(safe-area-inset-bottom));
+  background:linear-gradient(to bottom,rgba(255,254,250,0),var(--paper) 24%)
+}
+.session-window .practice-card>.primary-action{margin-top:auto;position:sticky;bottom:max(14px,env(safe-area-inset-bottom));flex:0 0 auto}
+.session-window .practice-card>.reveal-panel,.session-window .practice-card>div[data-reveal]{margin-bottom:14px}
+.session-window .practice-card>[data-result]{
+  margin:auto -20px 0;
+  position:sticky;
+  bottom:0;
+  z-index:4;
+  padding:16px 20px max(16px,env(safe-area-inset-bottom));
+  flex-direction:column;
+  align-items:stretch;
+  gap:12px;
+  border-radius:22px 22px 26px 26px;
+  text-align:left;
+  box-shadow:0 -10px 30px rgba(23,35,59,.10);
+  animation:sheet-up .28s cubic-bezier(.2,.8,.2,1) both
+}
+.session-window [data-result] .result-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.session-window>.empty-state{flex:1 1 auto;width:100%;max-width:560px;min-height:0;margin:0;overflow:auto;border-radius:26px;animation:card-in .3s cubic-bezier(.2,.8,.2,1) both}
+.session-window .answer-input.wrong{animation:shake .38s cubic-bezier(.36,.07,.19,.97) both}
+.session-window .answer-input.right{animation:pop .32s ease-out both}
+.session-window button{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+.session-window button:active:not(:disabled){transform:scale(.975)}
+.session-window [data-slot=progress-indicator]{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes sw-open{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes card-in{from{opacity:0;transform:translateX(38px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes sheet-up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.session-window,.session-window *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+@media(min-width:761px){
+  .session-window .practice-card{padding:22px 32px 0}
+  .session-window .practice-card>[data-result]{margin:auto -32px 0;padding:18px 32px 20px}
+  .session-window .practice-card h1{font-size:clamp(34px,5vw,48px)}
+}
+
+.reveal-panel .reveal-tip{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;text-align:left;font-size:14px;line-height:1.4}
+.reveal-panel .reveal-tip svg{flex:0 0 auto;margin-top:3px;color:#7a8f2c}
+
+/* ===== Session window: fixed bottom bar, tidy article row, no wasted space ===== */
+.session-spacer{display:none}
+.session-window .session-spacer{display:block;flex:0 1 min(11vh,96px);min-height:0}
+.session-window .practice-card{padding-top:12px}
+.session-window .practice-card h1{margin:12px 0 8px}
+.session-window .practice-card>h3{margin:14px 0 6px;text-align:left;font-size:13px;font-weight:700;color:var(--muted-ink)}
+.session-window .practice-card>.article-picker{width:100%;max-width:none;margin:2px 0 4px;gap:8px}
+.session-window .practice-card>.article-picker button{min-height:54px;font-size:18px}
+.session-window .practice-card>.answer-input{margin:4px 0}
+.session-window .practice-card>.hint-box{margin:6px 0 4px}
+/* bottom bar: one row, always visible */
+.session-window .practice-card>.practice-answer-actions{flex-direction:row-reverse;align-items:stretch;gap:10px;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+.session-window .practice-card>.practice-answer-actions .primary-action{flex:1 1 auto;width:auto;margin:0;height:54px}
+.session-window .practice-card>.practice-answer-actions .skip-button{
+  flex:0 0 auto;
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  min-height:54px;
+  padding:0 16px;
+  border-radius:14px;
+  background:var(--secondary);
+  color:var(--ink);
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none
+}
+.session-window .practice-card>.primary-action{margin-top:auto;margin-bottom:0}
+/* conjugation: two columns so six forms fit without scrolling */
+.session-window .conjugation-practice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.session-window .conjugation-practice .answer-input{margin:0;min-width:0}
+.session-window .session-spacer{min-height:8px}
+.session-window .conjugation-practice input::placeholder{color:transparent}
+/* compact result panel so it never needs scrolling on small phones */
+.session-window [data-result] .result-actions button{font-size:15px;min-height:46px;padding:8px 10px;gap:6px;line-height:1.15}
+.session-window [data-result] strong{font-size:17px}
+.session-window .practice-card>[data-result]{gap:8px;padding-top:14px}
+.session-window [data-result] p{margin:3px 0}
+/* long results (verb conjugation summary) scroll inside the panel; buttons stay pinned */
+.session-window .practice-card>[data-result]{display:flex;flex-direction:column;max-height:calc(var(--vvh,100dvh) * .62)}
+.session-window [data-result]>div:first-child{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.session-window [data-result] .result-actions{flex:0 0 auto}
+.session-window .practice-card>[data-result]{flex-wrap:nowrap}
+.session-window [data-result]>div:first-child{flex:0 1 auto}
+.session-window [data-result] .conjugation-summary{margin:4px 0 0;padding:8px}
+.session-window [data-result] .conjugation-summary-head{margin:0 0 6px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+.session-window [data-result] .conjugation-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+.session-window [data-result] .conjugation-summary-grid>*{padding:6px 8px}
+.session-window [data-result] .conjugation-summary-grid{display:grid!important;flex-direction:row}
+.session-window [data-result] .conjugation-summary-grid>span{min-width:0;display:flex;flex-direction:column;gap:1px}
+
+/* ===== Session window: stable widths, no jumps, keyboard docking ===== */
+html.session-lock,html.session-lock body{overflow:hidden}
+html.session-lock body{position:fixed;left:0;right:0;width:100%}
+.session-window .session-spacer{flex:0 0 clamp(8px,calc((var(--fullh,100dvh) - 560px) * .22),84px);min-height:0}
+.session-window .practice-card>.reveal-panel,.session-window .practice-card>.hint-box,.session-window .practice-card>.answer-input,.session-window .practice-card>.article-picker,.session-window .practice-card>.conjugation-practice,.session-window .practice-card>.past-practice,.session-window .practice-card>.practice-answer-actions{
+  align-self:stretch;
+  margin-left:0;
+  margin-right:0;
+  max-width:none
+}
+.session-window .reveal-panel{width:100%}
+.session-window .reveal-panel h2{text-align:center}
+
+/* ===== Session window v3: card body scrolls, footer with all buttons is fixed ===== */
+.practice-layout>.trainer.session-window{gap:0;height:var(--vvh,100dvh)}
+.session-window .session-close{margin-bottom:8px}
+.session-window .practice-card{border-radius:26px 26px 0 0;box-shadow:none;border-bottom:0;padding-bottom:12px}
+.session-window>.empty-state{border-radius:26px 26px 0 0}
+.session-footer{
+  flex:0 0 auto;
+  width:100%;
+  max-width:560px;
+  box-sizing:border-box;
+  padding:10px 20px max(16px,env(safe-area-inset-bottom));
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-top:1px solid #eeebe2;
+  border-radius:0 0 26px 26px;
+  display:flex;
+  flex-direction:column;
+  gap:8px
+}
+.session-footer:empty{padding:0;height:18px}
+/* undo the earlier sticky/overlay rules */
+.session-window .practice-card>.practice-answer-actions,.session-window .practice-card>.primary-action,.session-window .practice-card>[data-result]{position:static}
+.session-window .practice-card>[data-result]{margin:14px 0 0;padding:14px 16px;border-radius:16px;box-shadow:none;max-height:none;animation:fade-in .22s ease both}
+.session-window [data-result]>div:first-child{overflow:visible}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+/* buttons inside the footer */
+.session-footer .practice-answer-actions{margin:0;padding:0;background:none;position:static;flex-direction:row-reverse;align-items:stretch;gap:10px;width:100%}
+.session-footer .primary-action{flex:1 1 auto;width:100%;height:54px;margin:0;position:static}
+.session-footer .practice-answer-actions .primary-action{width:auto}
+.session-footer .skip-button{
+  flex:0 0 auto;
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  margin:0;
+  min-height:54px;
+  padding:0 16px;
+  border-radius:14px;
+  background:var(--secondary);
+  color:var(--ink);
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none
+}
+.session-footer .card-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+.session-footer .card-actions button{height:54px;min-height:54px;margin:0;border-radius:14px;font-size:16px}
+.session-footer .result-actions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px;margin:0;width:100%;animation:fade-in .18s ease both}
+.session-footer .result-actions button{width:100%;min-width:0;height:54px;min-height:54px;margin:0;padding:6px 8px;border-radius:14px;font-size:15px;line-height:1.15;white-space:normal}
+.session-footer button{transition:transform .12s ease,background-color .15s ease}
+.session-footer button:active:not(:disabled){transform:scale(.975)}
+/* body: no reserved gaps for buttons any more */
+.session-window .reveal-panel{margin-bottom:0}
+/* toasts must not cover the close button or the footer */
+html.session-lock [data-sonner-toaster]{top:calc(env(safe-area-inset-top) + 60px)!important}
+@media(min-width:761px){.session-footer{padding:12px 32px 20px}}
+
+.session-window .session-progress-label{position:static}
+.session-window .reveal-panel>button{display:flex;margin:4px auto 0}
+/* compact mode while the keyboard is open */
+html.session-short .session-window .session-close{width:36px;height:36px;margin-bottom:4px;border-radius:11px}
+html.session-short .session-window .session-spacer{flex-basis:0}
+html.session-short .session-window .practice-card{padding-top:8px}
+html.session-short .session-window .practice-card h1{margin:4px 0;font-size:28px}
+html.session-short .session-window .practice-card>.instruction,html.session-short .session-window .practice-card>button[data-variant=ghost]{display:none}
+html.session-short .session-footer{padding-top:8px;padding-bottom:10px}
+html.session-short .session-footer .primary-action,html.session-short .session-footer .skip-button{height:48px;min-height:48px}
+
+/* ===== v4: card hugs its content, buttons sit right under the answer ===== */
+.practice-layout>.trainer.session-window{justify-content:flex-start}
+.session-window .practice-card{flex:0 1 auto;min-height:min(430px,calc(var(--vvh,100dvh) - 170px))}
+.session-window>.empty-state{flex:0 1 auto}
+.session-window .session-spacer{flex:0 0 clamp(6px,calc((var(--fullh,100dvh) - 640px) * .12),28px)}
+.session-footer{box-shadow:0 18px 40px rgba(23,35,59,.12)}
