@@ -50,6 +50,9 @@ test.describe("Add to practice", () => {
     await expect(page.locator(".session-window [data-result].retry")).toBeVisible();
     await expect(page.getByRole("button", { name: "Add to practice" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Move to known" })).toBeVisible();
+    // Add to practice on the left, Move to known on the right (owner, 2026-12-22).
+    const left = async (name: string) => (await page.getByRole("button", { name }).boundingBox())!.x;
+    expect(await left("Add to practice")).toBeLessThan(await left("Move to known"));
   });
 
   test("offered for a Known word", async ({ page }) => {

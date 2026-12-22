@@ -2,6 +2,7 @@
 // Trap: localizeNode cannot see what a child component renders, so every component that shows text localizes its own output.
 import { createContext, isValidElement, cloneElement, useContext } from "react";
 import { UI_UK } from "@/lib/i18n";
+import { localizeTip } from "@/lib/localize-tips";
 
 export const LocaleContext = createContext<"en" | "uk">("en");
 
@@ -42,9 +43,7 @@ const TEXT_PATTERNS: Array<[RegExp, Render]> = [
 ];
 // Text nodes only (not attributes), tried after localizeText found nothing; the first match wins.
 const NODE_PATTERNS: Array<[RegExp, Render]> = [
-  [/ · /, (_, v) => v.split(" · ").map((part) => UI_UK[part] ?? part).join(" · ")],
-  [/^Separable verb: (.+)- moves to the end of a main clause\.$/, m => `Відокремлюване дієслово: префікс «${m[1]}» переходить у кінець головного речення.`],
-  [/^Plural tip:/, (_, v) => v.replace("Plural tip:", "Підказка щодо множини:").replace("female nouns ending in -in form the plural with -innen.", "іменники жіночого роду із закінченням -in утворюють множину із закінченням -innen.")],
+  [/ · /, (_, v) => v.split(" · ").map((part) => UI_UK[part] ?? localizeTip(part) ?? part).join(" · ")],
 ];
 export function localizeText(value: string, locale: "en" | "uk" = "uk"): string {
   if (locale !== "uk") return value;
@@ -66,6 +65,8 @@ export function localizeNode(node: React.ReactNode, locale: "en" | "uk"): React.
   if (typeof node === "string") {
     const exact = localizeText(node);
     if (exact !== node) return exact;
+    const tip = localizeTip(node);
+    if (tip) return tip;
     for (const [pattern, render] of NODE_PATTERNS) {
       const match = node.match(pattern);
       if (match) return render(match, node);

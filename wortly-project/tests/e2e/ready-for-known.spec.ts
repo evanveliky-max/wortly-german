@@ -110,7 +110,7 @@ test("Ukrainian: the offer has no English text", async ({ page }) => {
     localStorage.setItem("wortly-locale-user-selected", "uk");
   });
   await expect(page.locator(".ready-known li")).toHaveCount(2);
-  await page.locator(".session-complete-actions button").last().click();
+  await page.getByRole("button", { name: "Done" }).click();
   await page.reload();
   await page.locator(".session-start .primary-action").click();
   for (let i = 0; i < 2; i++) {

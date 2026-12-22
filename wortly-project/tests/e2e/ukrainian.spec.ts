@@ -69,7 +69,7 @@ test("Ukrainian interface: no English labels on the main screens and in a sessio
   await expect(page.locator(".session-window .session-complete")).toBeVisible();
   await collect(page, "Session complete screen");
 
-  await page.locator(".session-window .session-complete button").last().click();
+  await page.locator(".session-window .session-complete button").first().click();
   await expect(page.locator(".session-window")).toHaveCount(0);
   await collect(page, "Start card after Done");
 
