@@ -186,7 +186,7 @@ function FrontRects({ layer }: { layer: keyof typeof FRONT }) {
  *  legs swing. hop (perfect answer): front view, one jump and a short wave. win (complete screen): a short jump and
  *  wave, then still. Read "Mascot animation rules" in AGENTS.md before changing any of this.
  *  Front view `FRONT` (viewBox 34x36), side view `SIDE` (38x50), drawn at about the same height. Colours are inline fills;
- *  animations are in globals.css (CSS block v20, `.char-*` classes). */
+ *  animations are in app/styles/15-v20-mascot.css (CSS block v20, `.char-*` classes). */
 export function Char({
   pose,
   px = 2,
