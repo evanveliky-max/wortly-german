@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
-import { startSession } from "./helpers";
+import { openSettings, startSession } from "./helpers";
 
 // Wursti perch (PERCH_PLAN.md): outside a session he jumps onto the tapped element and sits on its top edge.
 // Seat line = canvas row 39 of the 48 px mascot box; body centre = canvas column 22.
@@ -165,8 +165,8 @@ test("drops onto the home spot of the Word bank after a tab switch", async ({ pa
 test("Animations off in Settings: not drawn", async ({ page }) => {
   await page.goto("/");
   await settled(page);
-  await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("menuitem", { name: /Animations/ }).click();
+  await openSettings(page);
+  await page.getByRole("switch", { name: "Animations" }).click();
   await expect(perch(page)).toHaveCount(0);
 });
 

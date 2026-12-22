@@ -35,10 +35,10 @@ test("Correct answers before Known: 5 at first, saved over a reload, stops at 1 
   await expect(page.getByRole("button", { name: "More" })).toBeDisabled();
 });
 
-test("quick menu: four items; its switches and the page's are the same settings", async ({ page }) => {
+test("quick menu: three items; its Wursti switch and the page's are the same setting", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Show tutorial", "Wursti jumps around", "Animations", "Other settings"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Show tutorial", "Wursti jumps around", "Other settings"]);
   await page.getByRole("menuitem", { name: "Wursti jumps around" }).click();
   await openSettings(page);
   const wursti = page.getByRole("switch", { name: "Wursti jumps around" });

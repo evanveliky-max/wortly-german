@@ -1,5 +1,5 @@
-// The gear button's quick menu: tutorial, Wursti, Animations, and Other settings, which opens the full page
-// (components/app/SettingsPage.tsx). The two switches are the same settings as on the page (hooks/use-settings.ts).
+// The gear button's quick menu: tutorial, Wursti, and Other settings, which opens the full page
+// (components/app/SettingsPage.tsx). The Wursti switch is the same setting as on the page (hooks/use-settings.ts).
 import { Check, GraduationCap, Settings, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -13,7 +13,7 @@ export type SettingsMenuProps = {
 };
 
 export function SettingsMenu({ settings, openSettings, showTutorial }: SettingsMenuProps) {
-  const { animations, changeAnimations, perchOn, changePerchOn } = settings;
+  const { animations, perchOn, changePerchOn } = settings;
   const localize = useLocalized();
   return localize((
     <DropdownMenu>
@@ -29,9 +29,6 @@ export function SettingsMenu({ settings, openSettings, showTutorial }: SettingsM
         </DropdownMenuItem>
         <DropdownMenuItem disabled={!animations} onSelect={() => changePerchOn(!perchOn)}>
           <Check style={{ visibility: perchOn ? "visible" : "hidden" }} /> Wursti jumps around
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => changeAnimations(!animations)}>
-          <Check style={{ visibility: animations ? "visible" : "hidden" }} /> Animations
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={openSettings}>

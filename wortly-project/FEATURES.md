@@ -113,7 +113,7 @@ Custom words join the word bank and can be practised like built-in ones.
 ---
 
 ## 5. Settings (gear button)
-**Quick menu:** Show tutorial, Wursti jumps around, Animations, and **Other settings**, which opens the full page with everything below. The page opens in place of the tabs; **Back** returns to where you were.
+**Quick menu:** Show tutorial, Wursti jumps around, and **Other settings**, which opens the full page with everything below. The page opens in place of the tabs; **Back** returns to where you were.
 - **Language** – English or Українська (Ukrainian)
 - **Animations** – toggle visual effects on/off (also hides Wursti on the page)
 - **Wursti jumps around** – toggle only Wursti sitting on the page (on by default; greyed out while Animations is off; other effects stay as they are)
