@@ -1,6 +1,6 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3, 4, 5 and 6 done (PRs into the refactor branch). Next: Phase 7.
+Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3 to 7 done (PRs into the refactor branch). Next: Phase 8.
 
 Owner decisions (2026-12-21, "apply recommended options"):
 
@@ -173,7 +173,10 @@ Ranked by value. Each is optional and its own PR (or small series).
 - **6.2 Split by block, same order.** `app/styles/` with one file per block group, for example `base.css` (theme, layout), `v68-refresh.css`, `v7-v16-session.css`, `v17-v19-sort-deck.css`, `v20-mascot.css`, `v21-tutorial.css`, `v22-perch.css`, `v23-v24-rounds.css`, `v25-pictures.css`, `v26-desktop-gate.css`, `v27-v28b-result.css`. `globals.css` keeps the Tailwind imports and then imports these in today's order. Keep the `/* vNN */` comments so AGENTS.md references still work. Verify: identical built CSS, visual snapshots unchanged.
 - **6.3 Optional, owner decides:** fold override blocks into per-feature files (session, sort deck, result, bank, ...) so one feature's styles are in one place. This changes rule order, so it needs the visual snapshots plus a look on the owner's phone. Can wait.
 
-### Phase 7: `word-data.ts` split, 1 PR
+### Phase 7: `word-data.ts` split, 1 PR - DONE 2026-12-22
+
+**DONE 2026-12-22.** As planned, plus `app/words/types.ts` (the word types, `TOPICS`, `CONJUGATION_PERSONS`), so the data files don't import from `index.ts`. Instead of a hash, everything `word-data.ts` exports was written out in full before and after the move and compared: identical, including order (699 words, 115 hints, 15 topics, 6 persons). That comparison was one-off and is not in the test suite, because a permanent hash would fail on every deliberate word change; `word-data.test.ts` keeps checking the rules. The build has the same size and differs only in where the hints table stands and two generated variable names.
+
 
 - `app/words/source-words.ts` (raw list, exempt), `word-fixes.ts`, `topic-fixes.ts`, `split-words.ts`, `default-hints.ts`, and `app/words/index.ts` that assembles `GOETHE_WORDS`, `TOPICS`, `CONJUGATION_PERSONS`. `app/word-data.ts` stays as a one-line re-export so no import changes.
 - Verify: a test written **before** the move that hashes `JSON.stringify(GOETHE_WORDS)` and `DEFAULT_HINTS`, must give the same hash after.
