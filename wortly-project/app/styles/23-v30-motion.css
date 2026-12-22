@@ -29,3 +29,16 @@ html{-webkit-tap-highlight-color:transparent}
 [data-slot=tabs-content]{animation-duration:var(--t-appear)!important}
 /* Another mode: only the words on the start card fade in (keyed by mode in SessionScreens). */
 .session-start>:is(h2,p,.round-info){animation:appear var(--t-appear) ease-out}
+
+/* Menus, selects, the category picker and dialogs: one speed, closed at once (no closing animation: Radix removes them
+   right away). Replaces tw-animate-css, whose keyframes also animate filter. */
+:is([data-slot=dropdown-menu-content],[data-slot=select-content],[data-slot=popover-content],[data-slot=dialog-content])[data-state=open]{
+  animation:appear-grow var(--t-press) var(--ease-out)
+}
+[data-slot=dialog-overlay][data-state=open]{animation:appear var(--t-press) ease-out}
+:is([data-slot=dropdown-menu-content],[data-slot=select-content],[data-slot=popover-content],[data-slot=dialog-content],[data-slot=dialog-overlay])[data-state=closed]{
+  animation:none
+}
+
+/* Word bank: the opened Learning help, and the cards that Show more adds (after the first 90, WORD_BANK_BATCH). */
+.word-card-details[open]>.word-card-details-body,.word-grid>.word-card:nth-child(n+91){animation:appear var(--t-appear) ease-out}

@@ -6,9 +6,7 @@ import { answerAndCheck, chooseMode, markWords, nextButton, openSettings, startS
 // something other than transform or opacity (or a colour) makes the phone lay out or redraw the page on every frame.
 // KNOWN_* hold what broke the rules when the tests were written. They may only shrink.
 const KNOWN_COSTLY: string[] = [
-  "enter filter", "exit filter", // menus and dialogs (tw-animate-css), step C8
-  "transition background-position-x", "transition background-position-y", "transition outline-width", // "transition: all", step C4
-  "transition box-shadow", // steps C4 and D4
+  "transition box-shadow", // step D4
   "transition left", // the mascot on the progress bar, step D1
 ];
 const KNOWN_ENDLESS: string[] = [
@@ -92,4 +90,28 @@ test("Sort new words: cheap animations only, nothing keeps moving", async ({ pag
   await add.click();
   expect.soft(unknown(await endless(page), KNOWN_ENDLESS), "card").toEqual([]);
   expect(unknown(await costly(page), KNOWN_COSTLY)).toEqual([]);
+});
+
+test("new motion is short, and Animations off stops it", async ({ page }) => {
+  // How far Smart mix shrinks while pressed, and how long the drill menu fades in (it opens on touch-down).
+  const motion = async () => {
+    const button = page.locator(".practice-mode-list>button").nth(1);
+    const box = (await button.boundingBox())!;
+    await page.mouse.move(box.x + 8, box.y + 8);
+    await page.mouse.down();
+    await page.waitForTimeout(250);
+    const press = await button.evaluate((el) => getComputedStyle(el).scale);
+    await page.mouse.up();
+    const menu = page.locator("[data-slot=dropdown-menu-content]");
+    await page.locator(".practice-mode-list>button").nth(2).click();
+    const time = await menu.evaluate((el) => getComputedStyle(el).animationDuration);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    return { press, time };
+  };
+  await page.goto("/");
+  await page.locator(".session-start").waitFor();
+  expect(await motion()).toEqual({ press: "0.97", time: "0.12s" });
+  await page.evaluate(() => document.documentElement.classList.add("fx-off"));
+  expect(await motion()).toEqual({ press: "1", time: "0s" });
 });
