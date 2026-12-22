@@ -38,6 +38,10 @@ describe("memory tips", () => {
     for (const german of ["jung", "Junge", "Jugendliche"])
       expect(builtInTip(word(german))).toContain("jung (young) → der Junge (boy) → der Jugendliche (teenager)");
   });
+  test("Apartment and Wohnung explain the difference", () => {
+    expect(builtInTip(word("Apartment"))).toContain("die Wohnung is the usual word");
+    expect(builtInTip(word("Wohnung"))).toContain("das Apartment is often a small one");
+  });
   test("a compound explains its article once", () => {
     expect(builtInTip(word("Briefmarke"))).toBe("Compound: der Brief + die Marke → die Briefmarke.");
   });
