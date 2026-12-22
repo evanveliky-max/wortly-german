@@ -1,0 +1,217 @@
+/* Scope and reset actions, session completion, Word Bank overview. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* UX stabilization: make scope, safety, and reset actions visible without
+   competing with the current answer. */
+.practice-scope-summary{
+  margin:0 0 10px;
+  padding:10px 13px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#fbfaf6
+}
+.practice-scope-summary>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.practice-scope-summary span{color:#8b887f;font-size:8px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.practice-scope-summary strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.practice-scope-summary>b{margin-left:auto;flex:0 0 auto;color:#687057;font-size:10px}
+.header-backup-button{height:42px;border-radius:12px;background:#fff}
+.clear-bank-filters{height:38px;padding:0 9px;color:#697261;font-size:11px}
+.clear-bank-filters:hover{background:#eff6df;color:var(--ink)}
+.word-meta>div button{width:30px;height:30px}
+.result-actions{justify-content:flex-end}
+.result-actions button{min-height:42px}
+.practice-word-menu [data-slot=dropdown-menu-item] svg{width:16px;height:16px}
+@media(max-width:760px){
+  .practice-scope-summary{gap:10px;padding:9px 10px}
+  .practice-scope-summary>div:nth-child(2){display:none}
+  .practice-scope-summary>b{font-size:9px}
+  .header-backup-button{width:42px;margin-left:auto;padding:0;font-size:0}
+  .app-header>.header-backup-button{margin-left:0}
+  .app-header>.header-backup-button svg{margin:0}
+}
+@media(max-width:760px){
+  .practice-layout>.content-topic-strip,.practice-layout>.trainer,.practice-layout>aside{grid-column:1;grid-row:auto}
+  .practice-layout>.content-topic-strip{width:100%;margin-top:2px}
+}
+
+/* Session completion and Word Bank overview. */
+.session-progress-label{
+  margin-bottom:7px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#8a877e;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.07em;
+  text-transform:uppercase
+}
+.session-progress-label strong{color:var(--ink);font-size:10px;letter-spacing:0}
+.answer-input.right{border-color:#62a842;background:#f1faea}
+.answer-input.wrong{border-color:#d56767;background:#fff3f2}
+.bank-stats{margin-bottom:14px;padding:15px;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+.bank-stats-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.bank-stats-head>div{display:flex;flex-direction:column;gap:3px}
+.bank-stats-head>div>strong{font-size:17px}
+.bank-stats-head>b{color:var(--muted-ink);font-size:10px}
+.bank-stats>[data-slot=progress]{height:7px;margin:12px 0}
+.bank-stat-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.bank-stat-grid>div{
+  min-width:0;
+  padding:9px 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  border-radius:10px;
+  background:var(--status-bg,#f2f0e9);
+  color:var(--status-ink,var(--ink))
+}
+.bank-stat-grid strong{font-size:17px}
+.bank-stat-grid span{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:100%;
+  font-size:8px;
+  font-weight:850;
+  text-transform:uppercase;
+  letter-spacing:.04em
+}
+.session-progress-actions{display:flex;align-items:center;gap:5px}
+.practice-word-menu-trigger{
+  width:30px!important;
+  height:30px!important;
+  margin:-7px -7px -7px 0!important;
+  padding:0!important;
+  border-radius:9px!important;
+  color:#737a87!important
+}
+.practice-word-menu-trigger:hover{background:#efede6!important;color:var(--ink)!important}
+.practice-word-menu{
+  min-width:180px!important;
+  padding:6px!important;
+  border-color:#dcd8cd!important;
+  border-radius:12px!important;
+  background:var(--paper)!important;
+  box-shadow:0 14px 34px rgba(23,35,59,.16)!important
+}
+.practice-word-menu [data-slot=dropdown-menu-label]{padding:6px 8px;color:#8b887f;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.practice-word-menu [data-slot=dropdown-menu-item]{min-height:38px;border-radius:8px;font-size:12px;font-weight:750}
+.practice-word-menu [data-slot=dropdown-menu-item][data-disabled]{opacity:.42}
+.plural-with-audio,.result-answer-line,.plural-card-line{display:flex!important;align-items:center;gap:5px}
+.plural-with-audio{justify-content:center}
+.plural-with-audio>p{margin:0}
+.plural-speech-button{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:9px!important;
+  color:#65754c!important
+}
+.plural-speech-button:hover{background:#eaf3d8!important;color:var(--ink)!important}
+.result-answer-line>span{min-width:0}
+.result-answer-line .plural-speech-button{flex:0 0 30px!important}
+.plural-card-line .plural-speech-button{width:28px!important;height:28px!important;min-width:28px!important;margin-left:auto!important}
+@media(max-width:650px){.bank-stats{padding:12px}.bank-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bank-stats-head>div>strong{font-size:15px}}
+
+.conjugation-summary{margin:14px auto 0;padding:11px 12px;border:1px solid #dfe7cf;border-radius:12px;background:#f8fbf1;text-align:left}
+.conjugation-summary-compact{margin:0;padding:8px 9px}
+.conjugation-summary-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:#71834c;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.1em;
+  text-transform:uppercase
+}
+.conjugation-speech-button{
+  width:28px!important;
+  height:28px!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:8px!important;
+  color:#65754c!important
+}
+.conjugation-speech-button:hover{background:#eaf3d8!important;color:var(--ink)!important}
+.conjugation-summary-grid{margin-top:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.conjugation-summary-grid span{min-width:0;padding:6px 7px;display:flex;flex-direction:column;gap:2px;border-radius:8px;background:#fff}
+.conjugation-summary-grid small{color:#9a9d91;font-size:8px}
+.conjugation-summary-grid b{overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.conjugation-practice{max-width:610px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.conjugation-answer{max-width:none;margin:0}
+.conjugation-answer input{height:32px}
+.conjugation-answer>b{align-self:center;color:#65a044;font-size:17px}
+.conjugation-answer.wrong>b{color:#c04a4a}
+.word-card .conjugation-summary{width:100%;margin:0}
+.word-card .conjugation-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.word-card .conjugation-summary-grid span{padding:5px 6px}
+.word-card .conjugation-summary-grid small{font-size:7px}
+.word-card .conjugation-summary-grid b{font-size:10px}
+.result-bar .conjugation-summary{width:100%;margin:5px 0 0}
+.result-bar .conjugation-summary-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.irregular-filter{margin:12px 4px 0;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:650;line-height:1.3;cursor:pointer}
+.irregular-filter input{width:18px;height:18px;margin:0;accent-color:var(--navy)}
+.past-practice{max-width:610px;margin:0 auto}
+.past-helper{margin:8px 0 12px;padding:0;display:flex;gap:8px;border:0;text-align:left}
+.past-helper legend{padding:0 0 8px;color:var(--muted-ink);font-size:14px;font-weight:700}
+.past-helper button{
+  min-width:110px;
+  min-height:44px;
+  padding:8px 18px;
+  border:1px solid var(--input);
+  border-radius:11px;
+  background:#fff;
+  color:var(--ink);
+  font-size:15px;
+  font-weight:750;
+  cursor:pointer
+}
+.past-helper button.picked{border-color:var(--navy);background:var(--navy);color:#fff}
+.past-helper button.right{border-color:#65a044}
+.past-helper button.wrong{border-color:#c04a4a;background:#fff2f2;color:#a33}
+.past-helper button:disabled{cursor:default}
+.past-practice .answer-input{margin:0 auto 12px}
+.past-practice .answer-input span,.conjugation-answer span{font-size:13px;letter-spacing:0;text-transform:none}
+.separable-sentence{
+  max-width:680px;
+  margin:24px auto 18px;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:21px;
+  font-weight:650;
+  line-height:1.5
+}
+.separable-blank{width:132px;max-width:100%;margin:0;padding:5px 10px;text-align:left}
+.separable-blank span{font-size:10px}
+.separable-blank input{height:30px;font-size:19px}
+.separable-solution{max-width:680px;margin:16px auto;color:var(--muted-ink);font-size:15px;line-height:1.5}
+.separable-solution b{color:var(--ink)}
+.past-summary{
+  margin:8px 0;
+  padding:9px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  border:1px solid #dfe7cf;
+  border-radius:10px;
+  background:#f8fbf1;
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.4
+}
+.past-summary strong{color:#71834c;font-size:12px}
+.past-solution{max-width:610px;margin:12px auto;color:var(--ink);font-size:14px;line-height:1.5}
+@media(max-width:650px){
+  .conjugation-practice{grid-template-columns:1fr}
+  .conjugation-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .result-bar .conjugation-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -1,0 +1,95 @@
+/* v21: intro screen and guided tour. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* v21: intro screen and guided tour (components/tutorial). Wursti jumps once per step change (answer to a tap),
+   then stands still; the bubble pops in. Animations off: no jump, no pop, no slide. */
+.tut-intro{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));
+  background:radial-gradient(circle at 85% 8%,rgba(184,230,90,.35),transparent 32%),var(--cream);
+  color:var(--ink);
+  overflow-y:auto
+}
+.tut-lang{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;display:flex;gap:4px;padding:3px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.tut-lang button{min-width:42px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--muted-ink);font-weight:850;font-size:13px;cursor:pointer}
+.tut-lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tut-intro-body{width:min(440px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;animation:tut-pop .25s ease-out}
+.tut-intro-body .tut-bubble{width:100%}
+.tut-intro-actions{width:min(440px,100%);display:flex;flex-direction:column;gap:8px}
+.tut-intro-mascot{display:block;animation:tut-hop .5s ease-out}
+.tut-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.tut-mascot{display:inline-flex;align-items:flex-end;justify-content:center;flex:0 0 auto}
+.tut-mascot{position:relative}
+.tut-mascot img{width:100%;height:100%;object-fit:contain;object-position:bottom;image-rendering:pixelated}
+.tut-guide .tut-mascot{margin:0 -12px -12px}
+.tut-intro-mascot .tut-mascot{margin-bottom:-18px}
+.tut-mascot .f2{position:absolute;inset:0;opacity:0}
+.tut-mascot.flip img,.tut-mascot.flip .char-svg{transform:scaleX(-1)}
+.tut-bubble{position:relative;padding:14px 15px;border-radius:16px;background:#fff;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);color:var(--ink);font-size:15px;line-height:1.42}
+.tut-bubble p{margin:0}.tut-bubble p+p{margin-top:8px}
+.tut-head{margin-bottom:5px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tut-title{display:block;font-size:16px;font-weight:900}
+.tut-head .tut-skip{
+  flex:0 0 auto;
+  margin-left:auto;
+  padding:4px 0;
+  border:0;
+  background:transparent;
+  color:var(--muted-ink);
+  font-size:12px;
+  font-weight:750;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer
+}
+.tut-skip:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.tut-bubble::after{content:"";position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--ink);border-top:0;border-left:0}
+.tut-bubble.tail-bottom::after{left:50%;top:auto;bottom:-8px;transform:translateX(-50%) rotate(45deg)}
+.tut-bubble.tail-left::after{left:-8px;bottom:22px;transform:rotate(135deg)}
+.tut-bubble.tail-right::after{right:-8px;bottom:22px;transform:rotate(-45deg)}
+.tut-actions{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+.tut-count{margin-right:auto;color:var(--muted-ink);font-size:12px;font-weight:800}
+.tut-btn{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14px;font-weight:850;cursor:pointer}
+.tut-btn.primary{border-color:transparent;background:var(--lime);box-shadow:0 3px 0 #86aa40}
+.tut-btn.ghost{border-color:transparent;background:transparent;color:var(--muted-ink);text-decoration:underline;text-underline-offset:3px}
+.tut-intro-actions .tut-btn{min-height:50px;font-size:16px}
+.tut-btn:focus-visible,.tut-lang button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.tut-tour{position:fixed;inset:0;z-index:1000;touch-action:none}
+.tut-tour.no-target{background:rgba(15,22,38,.62)}
+.tut-spot{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(15,22,38,.62);pointer-events:none;transition:top .35s ease,left .35s ease,width .35s ease,height .35s ease}
+.tut-guide{position:fixed;display:flex;align-items:flex-end;gap:6px;transition:top .35s ease,left .35s ease}
+.tut-guide.mascot-right{flex-direction:row-reverse}
+.tut-guide .tut-pop{flex:1;min-width:0}
+.tut-hop{display:block;animation:tut-hop .5s ease-out}
+.tut-pop{animation:tut-pop .22s ease-out}
+@keyframes tut-hop{0%{transform:translateY(0) scaleY(.9)}40%{transform:translateY(-22px)}75%{transform:translateY(0) scaleY(.94)}100%{transform:none}}
+@keyframes tut-pop{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:none}}
+@media (max-width:380px){.tut-bubble{font-size:14px;padding:12px}.tut-btn{padding:0 10px;font-size:13px}}
+html.fx-off .tut-hop,html.fx-off .tut-pop,html.fx-off .tut-intro-body,html.fx-off .tut-intro-mascot{animation:none!important}
+html.fx-off .tut-spot,html.fx-off .tut-guide{transition:none!important}
+/* Pose animations: each plays a few times when the pose appears (a tap on Next/Back), then Wursti is still.
+   wave and celebrate swap two frames; the others make one small move. */
+.tut-mascot.has-f2 .f1{animation:tut-f1 .5s steps(1) 3}
+.tut-mascot.has-f2 .f2{animation:tut-f2 .5s steps(1) 3}
+.tut-mascot[data-pose=celebrate].has-f2 .f1{animation-duration:.4s;animation-iteration-count:4}
+.tut-mascot[data-pose=celebrate].has-f2 .f2{animation-duration:.4s;animation-iteration-count:4}
+@keyframes tut-f1{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+@keyframes tut-f2{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.tut-mascot[data-pose=point]{animation:tut-nudge-x .4s steps(2) 3}
+.tut-mascot[data-pose=point-up]{animation:tut-nudge-up .4s steps(2) 3}
+.tut-mascot[data-pose=point-down]{animation:tut-nudge-down .4s steps(2) 3}
+.tut-mascot[data-pose=think]{transform-origin:50% 90%;animation:tut-tilt .6s steps(2) 3}
+.tut-mascot[data-pose=read]{animation:tut-nudge-up .5s steps(2) 3}
+.tut-mascot[data-pose=thumbs-up]{transform-origin:50% 90%;animation:tut-pop-up .4s steps(2) 3}
+.tut-mascot[data-pose=card]{transform-origin:50% 90%;animation:tut-tilt .6s steps(2) 2}
+@keyframes tut-nudge-x{50%{transform:translateX(calc(4px * var(--dir,1)))}}
+@keyframes tut-nudge-up{50%{transform:translateY(-4px)}}
+@keyframes tut-nudge-down{50%{transform:translateY(4px)}}
+@keyframes tut-tilt{50%{transform:rotate(-4deg)}}
+@keyframes tut-pop-up{50%{transform:scale(1.07)}}
+html.fx-off .tut-mascot,html.fx-off .tut-mascot *{animation:none!important}

@@ -1,0 +1,187 @@
+/* v7 polish to v9.3: compact window, speaker in the word pill, pixel animations, keyboard field. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
+/* v7 polish: sticky header, compact short window (keyboard) */
+.session-window .session-close{top:calc(max(10px,env(safe-area-inset-top)) + 4px)}
+.session-window .practice-card,.session-window.session-inline .practice-card{padding-top:0}
+.session-window .session-progress-label{position:sticky;top:0;z-index:5;margin:0 0 4px;padding:6px 0 0 46px;min-height:50px;background:var(--cream)}
+html.session-short .session-window .practice-card>h3{display:none}
+html.session-short .session-window .practice-card>.article-picker{margin:0 0 4px}
+html.session-short .session-window .practice-card>.article-picker button{min-height:44px;font-size:17px}
+html.session-short .session-window .practice-card h1{font-size:30px;margin:4px 0 2px}
+html.session-short .session-window .word-line h2{font-size:26px;padding:6px 14px}
+html.session-short .session-window .conjugation-practice{gap:6px}
+html.session-short .session-window .practice-card>.answer-input{margin:2px 0}
+html.session-short .session-window.session-inline .practice-card>.practice-answer-actions{margin-top:8px}
+html.session-short .session-window .practice-card>.practice-answer-actions .primary-action{height:48px}
+
+/* v7: very short window (keyboard open) */
+html.session-short .session-window .practice-card>span.eyebrow{display:none}
+html.session-short .session-window .practice-card>.instruction{display:block;margin:0 0 4px;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.session-short .session-window .conjugation-practice{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html.session-short .session-window .conjugation-practice .answer-input{padding:6px 10px 4px}
+html.session-short .session-window .past-practice{gap:6px}
+html.session-short .session-window .past-helper legend{display:none}
+html.session-short .session-window .past-helper button{min-height:40px;height:40px}
+html.session-short .session-window .past-practice .answer-input span{font-size:10px}
+html.session-short .session-window .separable-sentence{gap:6px;font-size:18px}
+html.session-short .session-window .separable-blank{min-height:0;padding:6px 10px 4px}
+html.session-short .session-window .separable-blank input{min-height:0;height:26px;padding:0;font-size:17px}
+html.session-short .session-window .separable-sentence{line-height:1.2}
+
+/* v8: speaker inside the word pill (word stays centered), light grey hint */
+.session-window h2.has-speak{position:relative;display:inline-block;max-width:100%;padding-left:46px!important;padding-right:46px!important;overflow-wrap:anywhere}
+.session-window .speak-in-word{
+  position:absolute;
+  right:6px;
+  top:50%;
+  transform:translateY(-50%);
+  width:36px;
+  height:36px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:inherit;
+  opacity:.55;
+  cursor:pointer;
+  transition:opacity .15s ease,background-color .15s ease
+}
+.session-window .speak-in-word:active{opacity:1;background:rgba(23,35,59,.08)}
+.session-window .speak-in-word:focus-visible{outline:3px solid var(--lime);outline-offset:0;opacity:1}
+.hint-box{background:#eeeeec;border:1px solid #e1e1de;color:#6b6f78}
+.hint-box svg{color:#9a9da4}
+.hint-box b{color:#8b8e96}
+.session-window h2.word-lg{font-size:clamp(28px,8vw,36px)!important}
+.session-window h2.word-xl{font-size:clamp(22px,6.4vw,28px)!important}
+
+/* ===== v9: cheap pixel animations (all transform/opacity only) ===== */
+.px{display:block;image-rendering:pixelated}
+.px .pf{opacity:0}
+.px .pf:first-child{opacity:1}
+.px.n2 .pf,.px.n4 .pf{animation:pxf4 var(--cycle,.6s) steps(1,end) infinite;animation-delay:calc(var(--i) * var(--cycle) / var(--n) - var(--cycle))}
+.px.n2 .pf{animation-name:pxf2}
+@keyframes pxf2{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
+@keyframes pxf4{0%{opacity:1}25%{opacity:0}100%{opacity:0}}
+
+/* header: progress line with the char on it, streak flame */
+.session-window .progress-run{position:relative;flex:1 1 auto;min-width:0;align-self:center;padding-top:14px}
+.session-window .progress-run [data-slot=progress]{width:100%}
+.char-slot{position:absolute;bottom:3px;width:0;height:0;pointer-events:none;transition:left .7s cubic-bezier(.3,.9,.3,1)}
+.char-slot .char{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:block}
+.char.hop{animation:char-hop .62s cubic-bezier(.3,.7,.4,1) 1}
+@keyframes char-hop{
+  0%{transform:translateX(-50%) translateY(0)}
+  35%{transform:translateX(-50%) translateY(-9px) rotate(-8deg)}
+  60%{transform:translateX(-50%) translateY(-9px) rotate(8deg)}
+  100%{transform:translateX(-50%) translateY(0)}
+}
+.streak{display:inline-flex;align-items:center;gap:3px;height:26px;margin-right:4px;font-size:13px;font-weight:900;color:var(--ink)}
+.streak b{min-width:10px;font-variant-numeric:tabular-nums;animation:streak-pop .35s cubic-bezier(.3,1.6,.5,1) both}
+.streak-flame{display:inline-block;transform-origin:50% 100%;animation:streak-pop .35s cubic-bezier(.3,1.6,.5,1) both}
+.streak .px{animation:flame-sway .7s ease-in-out infinite alternate;transform-origin:50% 100%}
+.streak.lvl0 .streak-flame{opacity:.45;filter:grayscale(.9);transform:scale(.7)}
+.streak.lvl0 .px{animation:none}
+.streak.lvl1 .streak-flame{transform:scale(.85)}
+.streak.lvl2 .streak-flame{transform:scale(1)}
+.streak.lvl3 .streak-flame{transform:scale(1.15)}
+.streak.lvl4 .streak-flame{transform:scale(1.25);filter:hue-rotate(185deg) saturate(1.4) drop-shadow(0 0 4px rgba(80,170,255,.7))}
+.streak.broke .streak-flame{animation:fizzle .6s ease-out both}
+@keyframes flame-sway{from{transform:scaleX(1) skewX(-2deg)}to{transform:scaleX(.94) skewX(2deg) translateY(-1px)}}
+@keyframes streak-pop{0%{scale:.4;opacity:.3}70%{scale:1.25}100%{scale:1}}
+@keyframes fizzle{0%{filter:none;opacity:1;scale:1}40%{filter:grayscale(1) brightness(1.4);scale:1.15}100%{filter:grayscale(.9);opacity:.45;scale:1}}
+.session-window .tick{display:inline-block;animation:tick-up .35s cubic-bezier(.2,.9,.3,1) both}
+@keyframes tick-up{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+
+/* card slides out before the next one slides in */
+.session-window .practice-card.card-out{animation:card-out .15s ease-in both!important}
+@keyframes card-out{to{opacity:0;transform:translateX(-26px)}}
+
+/* correct answer: little pixel burst from the field */
+.session-window .answer-input{position:relative}
+.session-window .answer-input.right::after{content:"";position:absolute;right:30px;top:50%;width:5px;height:5px;margin:-2px 0 0 -2px;pointer-events:none;background:#b8e65a;
+  box-shadow:0 -20px 0 #ffc933,16px -14px 0 #b8e65a,22px 0 0 #ffc933,16px 14px 0 #b8e65a,0 20px 0 #ffc933,-16px 14px 0 #b8e65a,-22px 0 0 #ffc933,-16px -14px 0 #b8e65a;
+  animation:spark .7s ease-out both}
+@keyframes spark{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:scale(1.9);opacity:0}}
+
+/* result panel: staggered rise, Next pulses twice */
+.session-window [data-result]>div:first-child>*{animation:rise .32s cubic-bezier(.2,.9,.3,1) both}
+.session-window [data-result]>div:first-child>*:nth-child(2){animation-delay:.05s}
+.session-window [data-result]>div:first-child>*:nth-child(3){animation-delay:.1s}
+.session-window [data-result]>div:first-child>*:nth-child(4){animation-delay:.15s}
+.session-window [data-result] .result-actions>button:last-child{animation:next-pulse 1.5s ease-in-out .5s 2}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes next-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+
+/* end of session */
+.session-complete{position:relative;overflow:hidden}
+.win-char{display:flex;justify-content:center;margin-bottom:6px}
+.win-char .char{display:block;animation:char-win 1s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes char-win{0%,100%{transform:translateY(0)}45%{transform:translateY(-16px)}}
+.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.confetti i{position:absolute;top:-12px;display:block;animation-name:confetti-fall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes confetti-fall{0%{transform:translate(0,-10px) rotate(0)}100%{transform:translate(var(--drift,0),var(--fall,520px)) rotate(360deg)}}
+
+/* off switch and reduced motion: everything above stops, first sprite frame stays */
+html.fx-off .px .pf,html.fx-off .px,html.fx-off .streak *,html.fx-off .char,html.fx-off .char *,html.fx-off .tick,html.fx-off .win-char *,html.fx-off .answer-input.right::after,html.fx-off [data-result] *{
+  animation:none!important
+}
+html.fx-off .confetti,html.fx-off .answer-input.right::after{display:none}
+html.fx-off .char-slot,html.fx-off .session-window .practice-card,html.fx-off .session-window *{transition-duration:.01ms!important}
+html.fx-off .session-window .practice-card{animation:none!important}
+html.fx-off .px .pf:not(:first-child){opacity:0!important}
+@media(prefers-reduced-motion:reduce){
+  .px .pf,.px,.streak *,.char,.char *,.win-char *,.confetti i{animation:none!important}
+  .confetti{display:none}
+  .px .pf:not(:first-child){opacity:0!important}
+}
+.streak{position:relative;margin-right:10px}
+.streak b{
+  position:absolute;
+  right:-9px;
+  bottom:-3px;
+  min-width:15px;
+  height:15px;
+  padding:0 4px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:8px;
+  background:var(--ink);
+  color:#fff;
+  font-size:10px;
+  line-height:1;
+  box-shadow:0 0 0 2px var(--cream)
+}
+.win-char{margin-bottom:16px}
+
+/* v9.1: header row on one centre line */
+.session-window .session-progress-label{padding:0 0 0 46px;min-height:0;height:50px;align-items:center}
+.session-window .session-close{top:calc(max(10px,env(safe-area-inset-top)) + 5px)}
+.session-window .progress-run{height:26px;padding:0;display:flex;align-items:center}
+.session-window .progress-run [data-slot=progress]{width:100%;margin:0}
+.char-slot{bottom:calc(50% + 1px)}
+.streak{height:28px;align-items:center}
+.streak-flame{display:flex;align-items:center;justify-content:center;height:28px;transform-origin:50% 75%}
+.streak .px{transform-origin:50% 100%}
+.streak-flame{transform-origin:50% 50%}
+
+/* v9.2: room above the bar for the char (card clips what sticks out), speaker keeps its centring when pressed */
+.session-window .session-progress-label{height:58px;padding:14px 0 0 46px}
+.session-window .session-close{top:calc(max(10px,env(safe-area-inset-top)) + 16px)}
+@keyframes char-hop{
+  0%{transform:translateX(-50%) translateY(0)}
+  35%{transform:translateX(-50%) translateY(-4px) rotate(-8deg)}
+  60%{transform:translateX(-50%) translateY(-4px) rotate(8deg)}
+  100%{transform:translateX(-50%) translateY(0)}
+}
+.session-window .speak-in-word:active:not(:disabled){transform:translateY(-50%) scale(.9)}
+
+/* v9.3: the page under the session window must not scroll or pan */
+html.session-lock{height:100%;overflow:hidden;overscroll-behavior:none}
+html.session-lock body{height:100%;overflow:hidden;overscroll-behavior:none}
+.session-window{overscroll-behavior:none}
+
+/* hidden field that keeps the phone keyboard open between questions */
+.kbd-proxy{position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none;z-index:-1;caret-color:transparent}

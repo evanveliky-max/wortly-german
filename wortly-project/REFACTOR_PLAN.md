@@ -1,6 +1,6 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3, 4 and 5 done (PRs into the refactor branch). Next: Phase 6.
+Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3, 4, 5 and 6 done (PRs into the refactor branch). Next: Phase 7.
 
 Owner decisions (2026-12-21, "apply recommended options"):
 
@@ -164,7 +164,10 @@ Ranked by value. Each is optional and its own PR (or small series).
 - **5.4 SRP and OCP in translation.** Turn the `if` chain in `localizeText` into a table of `[pattern, render]` in `lib/localize.tsx` (it is half done already), so a new dynamic string is one line. Add a `useLocalized()` hook (or a `<Localized>` wrapper) so every component localises its output the same way, which closes trap 1.
 - Not worth it here: class hierarchies, abstract factories or dependency-injection containers. This is a single-page React app; functions, hooks and plain modules are the right size of abstraction.
 
-### Phase 6: CSS split, 2 PRs (+1 optional)
+### Phase 6: CSS split, 2 PRs (+1 optional) - DONE 2026-12-22 (6.1 and 6.2)
+
+**DONE 2026-12-22**, one PR, one commit (6.1 and 6.2 together: the formatted but unsplit file, 3,090 lines, would break the file-size ratchet in between). Every minified line over 200 characters was formatted, one rule per line and a long rule one declaration per line (whitespace only, checked by comparing both files with all whitespace removed; one hand-written rule spread over several lines was left as it was). Then the file was cut at its existing comment boundaries into 21 files in `app/styles/` (`01-base-theme.css` to `21-v27-v28b-result.css`, numbered in cascade order, the largest 296 lines; the comment-free base was cut at `.quiz-card`). Each file got a one-line header comment. Check: the built CSS, and even the whole `dist/index.html`, are byte-identical to the build before the phase. `globals.css` left `CEILING`. 6.3 (folding override blocks per feature) not done, as decided.
+
 
 - **6.1 Format** the minified lines 1 to 128 of `globals.css` (whitespace only). Verify: the built CSS, minified, is identical to the Phase 0 copy.
 - **6.2 Split by block, same order.** `app/styles/` with one file per block group, for example `base.css` (theme, layout), `v68-refresh.css`, `v7-v16-session.css`, `v17-v19-sort-deck.css`, `v20-mascot.css`, `v21-tutorial.css`, `v22-perch.css`, `v23-v24-rounds.css`, `v25-pictures.css`, `v26-desktop-gate.css`, `v27-v28b-result.css`. `globals.css` keeps the Tailwind imports and then imports these in today's order. Keep the `/* vNN */` comments so AGENTS.md references still work. Verify: identical built CSS, visual snapshots unchanged.
