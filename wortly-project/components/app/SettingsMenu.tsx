@@ -1,83 +1,40 @@
-// The Settings menu in the header: language, Animations, Wursti, tutorial, backup (moved verbatim from app/page.tsx).
-import { useContext, type Dispatch, type SetStateAction, type RefObject } from "react";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+// The gear button's quick menu: tutorial, Wursti, and Other settings, which opens the full page
+// (components/app/SettingsPage.tsx). The Wursti switch is the same setting as on the page (hooks/use-settings.ts).
+import { Check, GraduationCap, Settings, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Settings, Check, GraduationCap, Download, Upload } from "lucide-react";
-import { LocaleContext, localizeNode } from "@/lib/localize";
-import { downloadBackup } from "@/lib/backup-file";
-import { STORAGE_KEYS } from "@/lib/storage-keys";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import type { useDisplaySettings } from "@/hooks/use-settings";
+import { useLocalized } from "@/lib/localize";
 
 export type SettingsMenuProps = {
-  changeLocale: (selected: "en" | "uk") => void;
-  animations: boolean;
-  setAnimations: Dispatch<SetStateAction<boolean>>;
-  perchOn: boolean;
-  setPerchOn: Dispatch<SetStateAction<boolean>>;
-  sessionOpen: boolean;
-  setTutorial: Dispatch<SetStateAction<"intro" | "tour" | null>>;
-  backupInputRef: RefObject<HTMLInputElement | null>;
+  settings: ReturnType<typeof useDisplaySettings>;
+  openSettings: () => void;
+  showTutorial: () => void;
 };
 
-export function SettingsMenu({ changeLocale, animations, setAnimations, perchOn, setPerchOn, sessionOpen, setTutorial, backupInputRef }: SettingsMenuProps) {
-  const locale = useContext(LocaleContext);
-  return localizeNode((
+export function SettingsMenu({ settings, openSettings, showTutorial }: SettingsMenuProps) {
+  const { animations, perchOn, changePerchOn } = settings;
+  const localize = useLocalized();
+  return localize((
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          className="header-backup-button"
-          aria-label="Settings"
-          data-tour="settings"
-        >
+        <Button variant="outline" className="header-backup-button" aria-label="Settings" data-tour="settings">
           <Settings size={16} /> Settings
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="practice-word-menu">
-        <DropdownMenuLabel>Language</DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => changeLocale("en")}>
-          <Check style={{ visibility: locale === "en" ? "visible" : "hidden" }} /> English
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => changeLocale("uk")}>
-          <Check style={{ visibility: locale === "uk" ? "visible" : "hidden" }} /> Українська
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() => {
-            const next = !animations;
-            setAnimations(next);
-            try { localStorage.setItem(STORAGE_KEYS.fx, next ? "on" : "off"); } catch {}
-          }}
-        >
-          <Check style={{ visibility: animations ? "visible" : "hidden" }} /> Animations
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={!animations}
-          onSelect={() => {
-            const next = !perchOn;
-            setPerchOn(next);
-            try { localStorage.setItem(STORAGE_KEYS.perch, next ? "on" : "off"); } catch {}
-          }}
-        >
-          <Check style={{ visibility: perchOn ? "visible" : "hidden" }} /> Wursti jumps around
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() => {
-            // Start after the menu has closed and returned focus to the gear button.
-            if (sessionOpen) return;
-            requestAnimationFrame(() => setTutorial("intro"));
-          }}
-        >
+        {/* Start after the menu has closed and returned focus to the gear button. */}
+        <DropdownMenuItem onSelect={() => requestAnimationFrame(showTutorial)}>
           <GraduationCap /> Show tutorial
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>Data safety</DropdownMenuLabel>
-        <DropdownMenuItem onSelect={() => downloadBackup(locale)}>
-          <Download /> Download backup
+        <DropdownMenuItem disabled={!animations} onSelect={() => changePerchOn(!perchOn)}>
+          <Check style={{ visibility: perchOn ? "visible" : "hidden" }} /> Wursti jumps around
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => backupInputRef.current?.click()}>
-          <Upload /> Restore backup
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={openSettings}>
+          <SlidersHorizontal /> Other settings
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  ), locale);
+  ));
 }

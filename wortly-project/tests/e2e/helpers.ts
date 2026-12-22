@@ -29,6 +29,13 @@ export async function waitForScrollEnd(page: Page) {
   ).catch(() => undefined);
 }
 
+// The full-page Settings (components/app/SettingsPage.tsx).
+export async function openSettings(page: Page) {
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("menuitem", { name: "Other settings" }).click();
+  await expect(page.locator(".settings-page")).toBeVisible();
+}
+
 export async function chooseMode(page: Page, mode: string) {
   await page.locator(".practice-mode-list>button").nth(2).click();
   await page.getByRole("menuitem", { name: mode }).click();

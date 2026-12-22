@@ -18,6 +18,8 @@ export type ProgressItem = {
   known?: boolean;
   lastPerfect?: boolean;
   passed?: Partial<Record<Drill, boolean>>;
+  /** Correct answers per drill (lib/mastery.ts). */
+  drillCorrect?: Partial<Record<Drill, number>>;
 };
 export type ProgressMap = Record<string, ProgressItem>;
 export type SavedView = {

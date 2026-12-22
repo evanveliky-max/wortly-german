@@ -1,7 +1,7 @@
 // What the trainer shows: the Ready card, a round break, the question, or the end of the list
 // (Refresh complete, Session complete, Done card, nothing to practice). One component, so React
 // reuses the same DOM between these screens as before the move (moved verbatim from app/page.tsx).
-import { type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { SessionFooterContext } from "@/components/session/SessionFooter";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Play, ArrowRight, Check, RefreshCw, BookOpen } from "lucide-react";
 import { Char, Confetti } from "@/components/pixel-fx";
 import { SortCounts } from "@/components/stats/SortCounts";
 import { SessionSummary } from "@/components/stats/SessionSummary";
+import { ReadyForKnown, type KnownOffer } from "@/components/session/ReadyForKnown";
 import { EMPTY_SESSION_SCORE } from "@/app/config";
 import { QuestionView, type QuestionActions, type SwipeDeck } from "@/components/session/QuestionView";
 import type { CheckedOutcome } from "@/lib/checked-outcome";
@@ -51,9 +52,12 @@ export type SessionScreensProps = {
   showComplete: boolean;
   refreshTotal: number;
   sessionScore: SessionScore;
+  /** The Category picker, inside the start card and the other cards outside a session. */
+  categoryPicker: ReactNode;
+  knownOffer: KnownOffer;
 };
 
-export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, refreshTotal, sessionScore }: SessionScreensProps) {
+export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, refreshTotal, sessionScore, categoryPicker, knownOffer }: SessionScreensProps) {
   const { resetSession, holdKeyboard, openSession, setRoundAck, setSessionOpen, restartRefresh, chooseMode } = flow;
   const { question, resolved } = q;
   const { sessionTotal, inRounds, roundNumber, roundCount, sessionCompleted, sessionProgress, roundBreak, roundStart, roundTotal } = rounds;
@@ -77,6 +81,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
             separable: "Separable verbs",
           }[mode]}
         </h2>
+        {categoryPicker}
         <p>{sessionTotal} words</p>
         {inRounds && (
           <small className="round-info">{`Round ${roundNumber} of ${roundCount}`}</small>
@@ -108,6 +113,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
         ) : (
           <SessionSummary score={roundScore(roundNumber) ?? EMPTY_SESSION_SCORE} />
         )}
+        <ReadyForKnown {...knownOffer} />
         <p>{roundCount - roundNumber === 1 ? "1 round left" : `${roundCount - roundNumber} rounds left`}</p>
         <div className="session-complete-actions">
           <Button onClick={() => { holdKeyboard(); setRoundAck(sessionCompleted); }}>
@@ -148,6 +154,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
         <h2>Session complete</h2>
         <p>You finished every word in this list.</p>
         <SessionSummary score={sessionScore} />
+        <ReadyForKnown {...knownOffer} />
         <div className="session-complete-actions">
           <Button onClick={() => setSessionOpen(false)}>Done</Button>
           <Button variant="ghost" onClick={mode === "refresh" ? restartRefresh : resetSession}>
@@ -160,6 +167,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
       <div className="session-start" data-tour="session-start" data-perch-home>
         <span className="eyebrow">Done</span>
         <h2>Session complete</h2>
+        {categoryPicker}
         <p>{sessionTotal} words</p>
         <Button
           className="primary-action"
@@ -182,6 +190,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
             ? "All new words are sorted"
             : "Nothing to practice here"}
         </h2>
+        {!sessionOpen && categoryPicker}
         <p>
             {drillOf(resolved)?.emptyNote ?? "Try another topic, status, or mode."}
         </p>

@@ -15,6 +15,12 @@ for (const [path, url] of Object.entries(files)) {
   else POSES[id as MascotPose] = url;
 }
 
+/** Every pose image (both frames), the perch poses first, for hooks/use-preload-poses.ts. */
+export const poseUrls = (): string[] => {
+  const perch = (path: string) => (/\/(crouch|jump|sit)/.test(path) ? 0 : 1);
+  return Object.keys(files).sort((a, b) => perch(a) - perch(b)).map((path) => files[path]);
+};
+
 // When a pose is missing, try a close one before the fallback sprite.
 const SUBSTITUTES: Partial<Record<MascotPose, MascotPose[]>> = {
   "point-up": ["point", "talk"],
@@ -50,8 +56,8 @@ export function TutorialMascot({ pose, size = 72, flip = false }: { pose: Mascot
     >
       {found ? (
         <>
-          <img className="f1" src={found.url} alt="" draggable={false} />
-          {found.frame2 && <img className="f2" src={found.frame2} alt="" draggable={false} />}
+          <img className="f1" src={found.url} alt="" decoding="sync" draggable={false} />
+          {found.frame2 && <img className="f2" src={found.frame2} alt="" decoding="sync" draggable={false} />}
         </>
       ) : (
         <Char pose="idle" px={Math.max(2, Math.round(size / 18))} />

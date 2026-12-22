@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { markWords } from "./helpers";
+import { markWords, openSettings } from "./helpers";
 import { DATA_KEYS } from "../../lib/backup";
 import { writeFileSync, mkdtempSync, readFileSync } from "fs";
 import { tmpdir } from "os";
@@ -11,8 +11,8 @@ const readData = (page: Page) =>
 const summary = (page: Page) => page.locator(".status-summary").innerText();
 
 async function settingsItem(page: Page, name: string) {
-  await page.getByRole("button", { name: "Settings" }).click();
-  return page.getByRole("menuitem", { name });
+  await openSettings(page);
+  return page.getByRole("button", { name });
 }
 
 test.describe("backup and restore", () => {
@@ -40,6 +40,7 @@ test.describe("backup and restore", () => {
     await page.reload();
     await expect(page.locator(".status-summary")).toContainText(/0\s*learning/);
 
+    await openSettings(page);
     // Restore (the app reloads itself about 350 ms later)
     await page.locator('input[aria-label="Restore Wortly backup file"]').setInputFiles(file);
     await page.waitForFunction(() => !!localStorage.getItem("wortly-pre-import-backup-v1"));
@@ -64,6 +65,7 @@ test.describe("backup and restore", () => {
     const before = await readData(page);
     const bad = join(mkdtempSync(join(tmpdir(), "wortly-")), "bad.json");
     writeFileSync(bad, JSON.stringify({ format: "something-else", version: 1, data: {} }));
+    await openSettings(page);
     await page.locator('input[aria-label="Restore Wortly backup file"]').setInputFiles(bad);
     await expect(page.getByText("That file is not a valid Wortly backup")).toBeVisible();
     expect(await readData(page)).toEqual(before);

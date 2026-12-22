@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { markWords, chooseMode, startSession, answerAndCheck, nextButton } from "./helpers";
+import { markWords, chooseMode, startSession, answerAndCheck, nextButton, openSettings } from "./helpers";
 import { mkdtempSync, readFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -133,8 +133,8 @@ test.describe("word pictures", () => {
     const value = await page.evaluate((k) => localStorage.getItem(k), key);
 
     const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Settings" }).click();
-    await page.getByRole("menuitem", { name: "Download backup" }).click();
+    await openSettings(page);
+    await page.getByRole("button", { name: "Download backup" }).click();
     const file = join(mkdtempSync(join(tmpdir(), "wortly-")), "backup.json");
     await (await downloadPromise).saveAs(file);
     const payload = JSON.parse(readFileSync(file, "utf8"));
@@ -142,6 +142,7 @@ test.describe("word pictures", () => {
 
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await openSettings(page);
     await page.locator('input[aria-label="Restore Wortly backup file"]').setInputFiles(file);
     await page.waitForFunction(() => !!localStorage.getItem("wortly-pre-import-backup-v1"));
     await page.waitForLoadState("load");

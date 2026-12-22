@@ -7,6 +7,7 @@ import type { ConjugationPerson, VocabWord } from "@/app/word-data";
 import type { SeparablePrompt } from "@/app/separable-prompts";
 import type { Drill, Mode, Status, ProgressMap, SessionScore } from "@/app/types";
 import { answerAccuracySum, answerAccuracyCount, answerCorrect, answerMistakes } from "@/lib/progress";
+import { countAnswer, countsAfterMove } from "@/lib/mastery";
 import { label } from "@/lib/words";
 import { drillContext, drillOf } from "@/lib/drills";
 import { localizeText } from "@/lib/localize";
@@ -69,6 +70,7 @@ export function useGrading(view: QuestionView, answers: ReturnType<typeof useAns
         statsVersion: 2,
         correct: answerCorrect(old) + (perfect ? 1 : 0),
         mistakes: answerMistakes(old) + (perfect ? 0 : 1),
+        drillCorrect: countAnswer(old, resolved as Drill, perfect),
         status: old.status ?? questionStatus,
         known: (old.status ?? questionStatus) === "known",
       },
@@ -150,6 +152,7 @@ export function useGrading(view: QuestionView, answers: ReturnType<typeof useAns
           known: nextStatus === "known",
           lastPerfect: perfect,
           passed: { ...old.passed, [drill]: perfect },
+          ...(moveToPractice && { drillCorrect: countsAfterMove(old, nextStatus) }),
         },
       };
     });

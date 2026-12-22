@@ -5,6 +5,7 @@ import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { toast } from "sonner";
 import type { VocabWord } from "@/app/word-data";
 import type { Mode, Status, ProgressMap } from "@/app/types";
+import { countsAfterMove } from "@/lib/mastery";
 import { label } from "@/lib/words";
 import { stateLabel } from "@/lib/labels";
 import { localizeText } from "@/lib/localize";
@@ -22,6 +23,7 @@ export function useWordStatus({ locale, question, questionToken, mode, setProgre
           statsVersion: 2,
           status: nextStatus,
           known: nextStatus === "known",
+          drillCorrect: countsAfterMove(old, nextStatus),
         },
       };
     });
@@ -38,6 +40,7 @@ export function useWordStatus({ locale, question, questionToken, mode, setProgre
           statsVersion: 2,
           status: nextStatus,
           known: nextStatus === "known",
+          drillCorrect: countsAfterMove(old, nextStatus),
         },
       };
     });
@@ -51,5 +54,16 @@ export function useWordStatus({ locale, question, questionToken, mode, setProgre
     toast.success(localizeText(`${label(question)} moved to ${stateLabel[nextStatus]}`, locale));
     reset();
   };
-  return { changeWordStatus, moveCurrentWordTo };
+  // "Ready for Known" on the round and session stats: one word or all of them. The list on screen is already answered.
+  const moveToKnown = (list: VocabWord[]) => {
+    if (list.length === 1) return changeWordStatus(list[0], "known");
+    setProgress((p) => ({
+      ...p,
+      ...Object.fromEntries(
+        list.map((w) => [w.id, { ...(p[w.id] || { seen: 0, earned: 0, possible: 0 }), statsVersion: 2 as const, status: "known" as const, known: true }]),
+      ),
+    }));
+    toast.success(localizeText(`${list.length} words moved to Known`, locale));
+  };
+  return { changeWordStatus, moveCurrentWordTo, moveToKnown };
 }

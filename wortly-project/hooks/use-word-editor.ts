@@ -98,7 +98,7 @@ export function useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHint
           ...p,
           [editing.id]:
             editStatus === "new"
-              ? { ...old, status: "new", known: false }
+              ? { ...old, status: "new", known: false, drillCorrect: {} }
               : editStatus === "known"
                 ? {
                     ...old,
@@ -119,6 +119,7 @@ export function useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHint
                     status: editStatus,
                     known: false,
                     lastPerfect: editStatus !== "needs",
+                    drillCorrect: {},
                   },
         };
       });
