@@ -132,15 +132,12 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
         </p>
         <SessionSummary score={sessionScore} />
         <div className="session-complete-actions">
-          <Button onClick={restartRefresh}>
+          {/* Done is the main button, the restart the quiet one below it (owner, 2026-12-22). */}
+          <Button onClick={() => setSessionOpen(false)}>Done</Button>
+          <Button variant="ghost" onClick={restartRefresh}>
             <RefreshCw size={17} />
             Refresh again
           </Button>
-          {sessionOpen && (
-            <Button variant="ghost" onClick={() => setSessionOpen(false)}>
-              Done
-            </Button>
-          )}
         </div>
       </div>
     ) : sessionOpen && showComplete ? (
@@ -152,15 +149,11 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
         <p>You finished every word in this list.</p>
         <SessionSummary score={sessionScore} />
         <div className="session-complete-actions">
-          <Button onClick={mode === "refresh" ? restartRefresh : resetSession}>
+          <Button onClick={() => setSessionOpen(false)}>Done</Button>
+          <Button variant="ghost" onClick={mode === "refresh" ? restartRefresh : resetSession}>
             <RefreshCw size={17} />
             {mode === "learn" ? "Start session" : "Practice this list again"}
           </Button>
-          {sessionOpen && (
-            <Button variant="ghost" onClick={() => setSessionOpen(false)}>
-              Done
-            </Button>
-          )}
         </div>
       </div>
     ) : showComplete ? (
