@@ -1,6 +1,6 @@
 # Refactor plan: small files, one job each (SRP), plus SOLID where it pays
 
-Status (2026-12-21): **approved by the owner.** Phases 0, 1 and 2 done (in PR #16), Phases 3 to 7 done (PRs into the refactor branch). Next: Phase 8.
+Status (2026-12-22): **all phases done** (0 to 2 directly in PR #16, 3 to 8 as PRs into the refactor branch). Open: merge PR #16 into `main`, deploy, the owner's iPhone checklist; step 6.3 only if the owner asks. Sections 1 and 2 describe the code as it was before.
 
 Owner decisions (2026-12-21, "apply recommended options"):
 
@@ -181,7 +181,10 @@ Ranked by value. Each is optional and its own PR (or small series).
 - `app/words/source-words.ts` (raw list, exempt), `word-fixes.ts`, `topic-fixes.ts`, `split-words.ts`, `default-hints.ts`, and `app/words/index.ts` that assembles `GOETHE_WORDS`, `TOPICS`, `CONJUGATION_PERSONS`. `app/word-data.ts` stays as a one-line re-export so no import changes.
 - Verify: a test written **before** the move that hashes `JSON.stringify(GOETHE_WORDS)` and `DEFAULT_HINTS`, must give the same hash after.
 
-### Phase 8: docs
+### Phase 8: docs - DONE 2026-12-22
+
+**DONE 2026-12-22.** The AGENTS.md table had been updated in every phase, so this was a check: a script looked up every file path and code name AGENTS.md mentions. One name was stale (`DRILL_MODES`, gone since 5a). Five code comments still sent the reader to `page.tsx` or `globals.css` for things that moved (`ROUND_SIZE`, `WORD_PICTURES_ENABLED`, photo loading, `Result`, the mascot CSS): fixed. The finished plan files keep their old pointers; AGENTS.md says so.
+
 
 - Rewrite the AGENTS.md "Files" table for the new layout (it still says `page.tsx` is "almost the whole app"), update every pointer to a moved name ("top of `app/page.tsx`", "`swipeHandlers` in `app/page.tsx`", "status-signature effect in `app/page.tsx`", CSS block pointers).
 - `FEATURES.md`: no change (nothing user-visible).
@@ -204,6 +207,8 @@ Ranked by value. Each is optional and its own PR (or small series).
 Do not deploy after every PR. Deploy once per finished phase (0, 1+2, 3, 4, 5.x, 6, 7), so the owner checks the phone a few times, not 40. Rollback per AGENTS.md: re-run the last good **Deploy Wortly to GitHub Pages** run. Note the run number of the last deploy before each phase.
 
 ## 7. Size and expected result
+
+**Result (2026-12-22):** `app/page.tsx` 5,497 to 282 lines; `app/word-data.ts` 6,781 to 2 (7 files in `app/words/`); `app/globals.css` 1,140 (3,090 once formatted) to an import list and 21 files. Two code files are still over 300 lines, `Perch.tsx` (352) and `Tutorial.tsx` (322): one job each, held by `CEILING`, to be split when next touched. Unit tests 83 to 156. The plan as written before the start:
 
 About 40 small PRs. Pure moves (Phases 1, 2, 6, 7) are low risk. Phases 3 and 4 are medium (effect order, translation, DOM order), covered by e2e. Phase 5.1 is the largest single change and the biggest long-term gain. End state: `app/page.tsx` 5,497 to under 300 lines; no code file over 300 lines except the exempt data tables; drills, storage and translation each in their own folder with unit tests.
 
