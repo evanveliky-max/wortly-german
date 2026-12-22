@@ -1,5 +1,6 @@
 // Built-in memory tips for a word: article, word family, separable verb, plural (moved from app/page.tsx). Data: app/tips-data.ts.
-import { WORD_FAMILIES, ARTICLE_COMPOUND_TIPS, MASCULINE_PEOPLE, FEMININE_PEOPLE, MASCULINE_TIME, SPECIFIC_MEMORY_TIPS, SEPARABLE_VERBS, SEPARABLE_PREFIXES } from "@/app/tips-data";
+import { MASCULINE_TOOLS, WORD_FAMILIES, ARTICLE_COMPOUND_TIPS, MASCULINE_PEOPLE, FEMININE_PEOPLE, MASCULINE_TIME, SPECIFIC_MEMORY_TIPS, SEPARABLE_VERBS, SEPARABLE_PREFIXES } from "@/app/tips-data";
+import { WORD_TIPS } from "@/app/word-tips";
 import { VocabWord, GOETHE_WORDS } from "@/app/word-data";
 import { clean } from "@/lib/answers";
 
@@ -14,16 +15,26 @@ export const WORD_FAMILY_TIPS = WORD_FAMILIES.reduce<Record<string, string>>(
   },
   {},
 );
+// "Leute (pl.)", "gern(e)" and "(sich) treffen" are looked up as Leute, gern and treffen.
+const tipKey = (german: string) => german.replace(/\(.*?\)/g, "").replace(/^\s*sich\s+/, "").trim();
+// Endings that decide the article, longest first; "always" only where A1 words have no exceptions.
+const ARTICLE_ENDINGS: Array<[article: string, ending: RegExp, always: boolean]> = [
+  ["die", /(heit|keit|schaft|tät)$/i, true],
+  ["die", /(ung|ion|ik|ei|anz|enz|ur)$/i, false],
+  ["das", /(chen|lein)$/i, true],
+  ["das", /(ment|um|ma)$/i, false],
+  ["der", /(ling|ismus|ich|ig)$/i, false],
+];
 export function articleTip(w: VocabWord) {
   if (w.kind !== "noun" || !w.article) return "";
   if (ARTICLE_COMPOUND_TIPS[w.german])
     return `Article tip: ${ARTICLE_COMPOUND_TIPS[w.german]}`;
-  if (w.article === "die" && /(ung|heit|keit|schaft|tät|tion|ik|ei|anz|enz)$/i.test(w.german))
-    return "Article tip: this feminine suffix reliably takes die.";
-  if (w.article === "das" && /(chen|lein|tum|ment|um|ma)$/i.test(w.german))
-    return "Article tip: this neuter suffix reliably takes das.";
-  if (w.article === "der" && /(ling|ismus|ich|ig)$/i.test(w.german))
-    return "Article tip: this masculine suffix normally takes der.";
+  for (const [article, ending, always] of ARTICLE_ENDINGS) {
+    const match = w.article === article && w.german.match(ending);
+    if (match) return `Article tip: nouns ending in -${match[1]} ${always ? "always" : "usually"} take ${article}.`;
+  }
+  if (w.article === "der" && MASCULINE_TOOLS.has(w.german))
+    return "Article tip: names of tools and machines ending in -er take der.";
   if (w.article === "die" && /in$/i.test(w.german))
     return "Article tip: female person nouns ending in -in take die.";
   if (w.article === "der" && MASCULINE_PEOPLE.has(w.german))
@@ -55,28 +66,20 @@ export function articleTip(w: VocabWord) {
 }
 export function builtInTip(w: VocabWord) {
   if (w.family) return w.family;
-  const familyTip = WORD_FAMILY_TIPS[w.german] || "";
-  const genderTip = articleTip(w);
-  const includeFamily = (tip: string) =>
-    [familyTip, genderTip, tip].filter(Boolean).join(" · ");
-  if (SPECIFIC_MEMORY_TIPS[w.german])
-    return includeFamily(SPECIFIC_MEMORY_TIPS[w.german]);
-  const german = w.german.replace(/^\(sich\)\s*/, "");
-  if (SEPARABLE_VERBS.has(german)) {
-    const prefix = SEPARABLE_PREFIXES.find((item) => german.startsWith(item));
-    if (prefix)
-      return includeFamily(
-        `Separable verb: ${prefix}- moves to the end of a main clause.`,
-      );
-  }
-  if (
-    w.kind === "noun" &&
-    w.article === "die" &&
-    /in$/i.test(w.german) &&
-    /innen$/i.test(w.plural || "")
-  )
-    return includeFamily("Plural tip: female nouns ending in -in form the plural with -innen.");
-  return includeFamily("");
+  const german = tipKey(w.german);
+  const family = WORD_FAMILY_TIPS[german] || "";
+  // "Compound: der Brief + die Marke → die Briefmarke." already explains the article.
+  const gender = family.includes("Compound:") && family.includes(`→ ${w.article} ${w.german}.`) ? "" : articleTip(w);
+  const prefix = SEPARABLE_VERBS.has(german) && SEPARABLE_PREFIXES.find((item) => german.startsWith(item));
+  return [
+    family,
+    gender,
+    WORD_TIPS[w.id]?.[0] ?? SPECIFIC_MEMORY_TIPS[german] ?? "",
+    prefix ? `Separable verb: ${prefix}- moves to the end of a main clause.` : "",
+    w.kind === "noun" && w.article === "die" && /in$/i.test(german) && /innen$/i.test(w.plural || "")
+      ? "Plural tip: female nouns ending in -in form the plural with -innen."
+      : "",
+  ].filter(Boolean).join(" · ");
 }
 export const memoryTip = (w: VocabWord, personal: Record<string, string>) =>
   personal[w.id]?.trim() || builtInTip(w);

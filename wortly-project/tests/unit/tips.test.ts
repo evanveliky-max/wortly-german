@@ -1,6 +1,8 @@
 // Characterisation tests for lib/tips.ts.
 import { describe, expect, test } from "vitest";
 import { GOETHE_WORDS } from "@/app/word-data";
+import { WORD_TIPS } from "@/app/word-tips";
+import { localizeNode } from "@/lib/localize";
 import { articleTip, builtInTip, memoryTip } from "@/lib/tips";
 
 const word = (german: string) => GOETHE_WORDS.find((w) => w.german === german)!;
@@ -24,5 +26,34 @@ describe("memory tips", () => {
     const w = word("anrufen");
     expect(memoryTip(w, { [w.id]: " mine " })).toBe("mine");
     expect(memoryTip(w, { [w.id]: "  " })).toBe(builtInTip(w));
+  });
+  test("every built-in word has a tip", () => {
+    expect(GOETHE_WORDS.filter((w) => !builtInTip(w)).map((w) => w.id)).toEqual([]);
+  });
+  test("words written with a bracket find their tip", () => {
+    expect(builtInTip(word("Eltern (pl.)"))).toContain("one parent is ein Elternteil");
+    expect(builtInTip(word("gern(e)"))).toContain("gern follows the verb");
+  });
+  test("a compound explains its article once", () => {
+    expect(builtInTip(word("Briefmarke"))).toBe("Compound: der Brief + die Marke → die Briefmarke.");
+  });
+  test("every tip is Ukrainian in the Ukrainian interface", () => {
+    const english: string[] = [];
+    for (const w of GOETHE_WORDS)
+      for (const part of (localizeNode(builtInTip(w), "uk") as string).split(" · "))
+        if (/\b(the|tip|rule|family|verb|noun|usually|means|with|word|takes?)\b/i.test(part)) english.push(`${w.id}: ${part}`);
+    expect(english).toEqual([]);
+  });
+});
+
+describe("tips by word (WORD_TIPS)", () => {
+  const ids = new Set(GOETHE_WORDS.map((w) => w.id));
+  test("each belongs to a word, has Ukrainian text and no tip separator", () => {
+    for (const [id, [en, uk]] of Object.entries(WORD_TIPS)) {
+      expect(ids.has(id), id).toBe(true);
+      expect(en, id).not.toMatch(/ · |[\u0400-\u04FF]/);
+      expect(uk, id).toMatch(/[\u0400-\u04FF]/);
+      expect(uk, id).not.toContain(" · ");
+    }
   });
 });

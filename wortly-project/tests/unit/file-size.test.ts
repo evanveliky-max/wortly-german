@@ -19,6 +19,8 @@ const EXEMPT = [
   "app/verb-forms.ts",
   "app/separable-prompts.ts",
   "app/tips-data.ts",
+  "app/word-tips.ts",
+  "app/words/meaning-fixes.ts",
   "lib/i18n.ts",
   "lib/uk-meanings.ts",
 ];
