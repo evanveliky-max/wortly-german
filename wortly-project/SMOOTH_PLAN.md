@@ -201,7 +201,39 @@ Wait in ms from the tap to the changed screen: `npm run measure`, median of 3 ru
 | Sort: Add to learning | 35 | 29 |
 | Open Settings page | 104 | 93 |
 
+**The table above was too kind:** one lucky set of runs. See the second comparison below.
+
 - **Targets met:** Word bank search, Show more (nearly), Refresh known, modes, drills, Next, Sort, Settings page, closing a session.
 - **Word bank tab:** 166 instead of the 150 aimed for; the rest of it is the toolbar and stats.
 - **Still slow:** opening a session (E2 has the cause), the status menu and Edit word (most of it is inside the menu and dialog library, which locks the page and moves the focus), and going back to Practice after Show more (180 cards are taken away at once).
 - B8: the header still redraws on Check, because the word counts in it are new each time. It is cheap, so it was left.
+
+### Second comparison, all three builds on the same day and machine (after C1 to C10)
+
+Median (lowest-highest) of 3 runs each, in ms. The machine was busier than for the first table.
+
+| Action | Original | After Part B | After C1 to C10 |
+|---|---|---|---|
+| Refresh known tab | 88 (77-120) | 64 (61-99) | 87 (60-109) |
+| Practice tab | 113 (111-182) | 113 (109-232) | 176 (146-208) |
+| Word bank tab | 496 (390-987) | 348 (234-367) | 281 (248-362) |
+| Word bank: search, one letter | 63 (45-89) | 72 (50-91) | 72 (65-76) |
+| Word bank: clear search | 89 (41-134) | 99 (46-121) | 55 (53-109) |
+| Word bank: open status menu | 246 (152-375) | 269 (194-274) | 323 (273-349) |
+| Word bank: change status | 125 (122-239) | 249 (119-257) | 210 (182-277) |
+| Word bank: Edit word | 233 (127-337) | 241 (139-291) | 279 (266-318) |
+| Word bank: Show more | 598 (253-853) | 155 (115-223) | 153 (144-197) |
+| Back to the Practice tab | 194 (148-273) | 171 (126-184) | 177 (135-224) |
+| Smart mix | 37 (21-59) | 43 (14-61) | 46 (36-62) |
+| Pick a drill | 80 (65-166) | 85 (68-168) | 120 (107-153) |
+| Start session | 248 (186-271) | 274 (189-374) | 229 (207-338) |
+| Check | 158 (151-160) | 122 (116-143) | 163 (130-197) |
+| Next | 31 (24-37) | 33 (28-39) | 20 (19-33) |
+| Close session | 99 (89-109) | 67 (61-83) | 102 (67-106) |
+| Start sorting | 246 (200-273) | 219 (135-276) | 166 (143-212) |
+| Sort: Add to learning | 48 (46-59) | 41 (35-61) | 38 (26-98) |
+| Open Settings page | 85 (85-91) | 91 (87-105) | 78 (75-114) |
+
+- **Sure gains:** the Word bank tab and Show more. All other differences are within the noise, so they are not claimed.
+- **Part C costs no speed** that can be measured.
+- **Word bank tab:** still above the 150 aimed for.
