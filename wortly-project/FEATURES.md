@@ -45,6 +45,8 @@ A menu ("Choose a drill") with focused exercises:
 - **Past tense** – past-tense forms
 - **Separable verbs** – separable-verb practice
 
+Typed answers never need special characters: "cafe" counts for Café, "email" for E-Mail, "oclock" for o'clock, "Eltern" for Eltern (pl.). Umlauts can be typed as ae, oe, ue and ß as ss, but not left out (tur is not Tür).
+
 ### In-session screen
 - Close (**✕**) button, a progress bar with a pixel sausage mascot on it (it stands still, runs along the bar after each answered word and hops and waves on a perfect answer; it celebrates on the complete screen), a streak flame, and a counter (e.g. 0 / 23).
 - Example (Noun forms): the word "Hausfrau" with its English meaning "housewife", three colour-coded article buttons (der – blue, die – red, das – grey), a **Plural** text field, **Skip word**, and a **Check** button that enables once you answer.
