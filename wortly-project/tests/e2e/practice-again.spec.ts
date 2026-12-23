@@ -46,4 +46,48 @@ test.describe("Practice this list again", () => {
       previous = now;
     }
   });
+
+  test("Smart mix: a word with one exercise left does not get it again after Reset session", async ({ page }) => {
+    await markWords(page, "Learning", 1);
+    // two of its three exercises are passed; the reset used to bring the third back every time
+    await page.waitForTimeout(600);
+    await page.evaluate(() => {
+      const progress = JSON.parse(localStorage.getItem("wortly-progress-v4")!);
+      for (const item of Object.values<{ status: string; passed: object }>(progress))
+        if (item.status === "learning") item.passed = { meaning: true, recall: true, forms: false, conjugation: false };
+      localStorage.setItem("wortly-progress-v4", JSON.stringify(progress));
+    });
+    await page.reload();
+    await page.locator("[data-tour=mode-smart]").click();
+    await startSession(page);
+    let previous = await questionText(page);
+    for (let run = 0; run < 4; run++) {
+      await page.locator(".session-header .session-progress-actions button").last().click();
+      await page.getByRole("menuitem", { name: "Reset session" }).click();
+      await page.waitForTimeout(300);
+      const now = await questionText(page);
+      expect(now).not.toBe(previous);
+      previous = now;
+    }
+  });
+
+  test("Refresh known keeps its round when an untouched session is dropped", async ({ page }) => {
+    await markWords(page, "Known", 1);
+    await page.locator(".refresh-main-tab").click();
+    await startSession(page);
+    const first = (await playThrough(page, 1))[0];
+    await page.getByRole("button", { name: "Refresh again" }).click();
+    const second = await questionText(page);
+    expect(second).not.toBe(first);
+    await page.waitForTimeout(600);
+    await page.getByRole("button", { name: "Close session" }).click();
+    // a status change drops the session with nothing answered
+    await page.getByRole("tab", { name: "Word bank" }).click();
+    await page.locator(".card-status-button").nth(5).click();
+    await page.getByRole("menuitem", { name: "Learning" }).click();
+    await page.waitForTimeout(600);
+    await page.locator(".refresh-main-tab").click();
+    await startSession(page);
+    expect(await questionText(page)).toBe(second);
+  });
 });

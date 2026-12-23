@@ -1254,8 +1254,23 @@ export const UI_UK: Record<string, string> = {
   "Ready for Known": "Готові до вивчених",
   "Correct answers before Known": "Правильних відповідей до «Вивчене»",
   "When every exercise of a word has this many correct answers, the stats after a round or session offer to move it to Known.": "Коли кожна вправа слова має стільки правильних відповідей, статистика після раунду чи заняття запропонує перемістити його до вивчених.",
+  "Back to practice": "Знову до практики",
+  "Mistakes before Needs practice": "Помилок до «Потребує повторення»",
+  "When a Known word has this many mistakes, the stats after a round or session offer to move it to Needs practice.": "Коли у вивченого слова стільки помилок, статистика після раунду чи заняття запропонує перемістити його на повторення.",
   "Fewer": "Менше",
   "More": "Більше",
   "Help": "Допомога",
+
+  // Info page
+  "Info": "Довідка",
+  "Typing umlauts": "Як вводити умлаути",
+  "No German keyboard? Type two letters instead.": "Немає німецької клавіатури? Введіть дві літери.",
+  "Just leaving out the dots is a mistake: schon and schön are different words.": "Просто пропустити крапки буде помилкою: schon і schön є різними словами.",
+  "You can leave out": "Можна не вводити",
+  "Capital letters": "Великі літери",
+  "Accents": "Знаки над літерами (é)",
+  "Hyphens": "Дефіси",
+  "Apostrophes": "Апострофи",
+  "Text in brackets": "Текст у дужках",
   "Your progress lives only in this browser. Download a backup now and then.": "Ваш прогрес зберігається лише в цьому браузері. Час від часу завантажуйте резервну копію.",
 };

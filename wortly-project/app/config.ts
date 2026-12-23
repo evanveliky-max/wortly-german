@@ -24,6 +24,9 @@ export const WORD_PICTURES_ENABLED = true;
 // "Ready for Known": how many correct answers every exercise of a word needs before the stats screens offer to move
 // it to Known (Settings, saved as wortly-known-after-v1), and the range Settings allows.
 export const KNOWN_AFTER_DEFAULT = 5;
+// "Back to practice": how many mistakes a Known word may collect before the same screens offer to move it to Needs
+// practice (Settings, saved as wortly-practice-after-v1; same range).
+export const PRACTICE_AFTER_DEFAULT = 5;
 export const KNOWN_AFTER_MIN = 1;
 export const KNOWN_AFTER_MAX = 20;
 // Sort new words: how far (px) a card must be dragged sideways to count as a swipe.

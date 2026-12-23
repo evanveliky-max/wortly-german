@@ -9,7 +9,7 @@ import { Play, ArrowRight, Check, RefreshCw, BookOpen } from "lucide-react";
 import { Char, Confetti } from "@/components/pixel-fx";
 import { SortCounts } from "@/components/stats/SortCounts";
 import { SessionSummary } from "@/components/stats/SessionSummary";
-import { ReadyForKnown, type KnownOffer } from "@/components/session/ReadyForKnown";
+import { WordOffers, type SessionOffers } from "@/components/session/WordOffers";
 import { EMPTY_SESSION_SCORE } from "@/app/config";
 import { QuestionView, type QuestionActions, type SwipeDeck } from "@/components/session/QuestionView";
 import type { CheckedOutcome } from "@/lib/checked-outcome";
@@ -54,10 +54,10 @@ export type SessionScreensProps = {
   sessionScore: SessionScore;
   /** The Category picker, inside the start card and the other cards outside a session. */
   categoryPicker: ReactNode;
-  knownOffer: KnownOffer;
+  offers: SessionOffers;
 };
 
-export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, refreshTotal, sessionScore, categoryPicker, knownOffer }: SessionScreensProps) {
+export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, refreshTotal, sessionScore, categoryPicker, offers }: SessionScreensProps) {
   const { resetSession, holdKeyboard, openSession, setRoundAck, setSessionOpen, restartRefresh, chooseMode } = flow;
   const { question, resolved } = q;
   const { sessionTotal, inRounds, roundNumber, roundCount, sessionCompleted, sessionProgress, roundBreak, roundStart, roundTotal } = rounds;
@@ -113,7 +113,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
         ) : (
           <SessionSummary score={roundScore(roundNumber) ?? EMPTY_SESSION_SCORE} />
         )}
-        <ReadyForKnown {...knownOffer} />
+        <WordOffers {...offers} />
         <p>{roundCount - roundNumber === 1 ? "1 round left" : `${roundCount - roundNumber} rounds left`}</p>
         <div className="session-complete-actions">
           <Button onClick={() => { holdKeyboard(); setRoundAck(sessionCompleted); }}>
@@ -137,6 +137,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
           You refreshed all {refreshTotal} known words in this topic.
         </p>
         <SessionSummary score={sessionScore} />
+        <WordOffers {...offers} />
         <div className="session-complete-actions">
           {/* Done is the main button, the restart the quiet one below it (owner, 2026-12-22). */}
           <Button onClick={() => setSessionOpen(false)}>Done</Button>
@@ -154,7 +155,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
         <h2>Session complete</h2>
         <p>You finished every word in this list.</p>
         <SessionSummary score={sessionScore} />
-        <ReadyForKnown {...knownOffer} />
+        <WordOffers {...offers} />
         <div className="session-complete-actions">
           <Button onClick={() => setSessionOpen(false)}>Done</Button>
           <Button variant="ghost" onClick={mode === "refresh" ? restartRefresh : resetSession}>

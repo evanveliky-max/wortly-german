@@ -6,7 +6,7 @@ import type { Mode, Status, SessionScore } from "@/app/types";
 import { EMPTY_SESSION_SCORE, ROUND_SIZE, WORD_BANK_BATCH } from "@/app/config";
 import { nextSessionOrder, seedCount } from "@/lib/session-order";
 import { restoreRefreshSnapshots, restoreSortSnapshots, restorePracticeSnapshots, restoreSortQueues, restorePracticeQueues, restoreSessionScores } from "@/lib/storage";
-import { hash, seededHash, practiceSessionKey, orderSessionKey, scoreSessionKey, renewOrderSeed, orderSeedFor } from "@/lib/session-keys";
+import { hash, seededHash, practiceSessionKey, orderSessionKey, scoreSessionKey, lastRefreshRound, renewOrderSeed, orderSeedFor } from "@/lib/session-keys";
 
 type Setter<T> = Dispatch<SetStateAction<T>>;
 
@@ -66,7 +66,7 @@ export function useSessionActions({ mode, topic, focus, refreshRound, orderSeed,
   };
   const chooseMode = (m: Mode) => {
     const snapshot = m === "refresh" ? restoreRefreshSnapshots()[topic] : null;
-    const nextRound = snapshot?.round ?? 0;
+    const nextRound = snapshot?.round ?? (m === "refresh" ? lastRefreshRound(topic) : 0);
     const nextSessionKey =
       m === "learn" || m === "refresh"
         ? null
@@ -106,7 +106,7 @@ export function useSessionActions({ mode, topic, focus, refreshRound, orderSeed,
       mode === "refresh" ? restoreRefreshSnapshots()[nextTopic] : null;
     setRefreshIds(snapshot?.ids ?? null);
     setRefreshTotal(snapshot?.total ?? 0);
-    const nextRound = snapshot?.round ?? 0;
+    const nextRound = snapshot?.round ?? (mode === "refresh" ? lastRefreshRound(nextTopic) : 0);
     setRefreshRound(nextRound);
     setOrderSeed(
       orderSeedFor(orderSessionKey(mode, nextTopic, focus, nextRound)),

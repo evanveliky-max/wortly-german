@@ -1,8 +1,10 @@
 import { test, expect } from "./fixtures";
 import { openSettings } from "./helpers";
-import type { Page } from "@playwright/test";
 
-const knownAfter = (page: Page) => page.locator(".settings-stepper output");
+const NUMBERS = [
+  { name: "Correct answers before Known", key: "wortly-known-after-v1" },
+  { name: "Mistakes before Needs practice", key: "wortly-practice-after-v1" },
+];
 
 test("full page: replaces the tabs, Back returns to the same tab", async ({ page }) => {
   await page.goto("/");
@@ -16,29 +18,56 @@ test("full page: replaces the tabs, Back returns to the same tab", async ({ page
   await expect(page.getByRole("tab", { name: "Word bank" })).toHaveAttribute("aria-selected", "true");
 });
 
-test("Correct answers before Known: 5 at first, saved over a reload, stops at 1 and 20", async ({ page }) => {
-  await page.goto("/");
-  await openSettings(page);
-  await expect(knownAfter(page)).toHaveText("5");
-  await page.getByRole("button", { name: "Fewer" }).click();
-  await page.getByRole("button", { name: "Fewer" }).click();
-  await expect(knownAfter(page)).toHaveText("3");
-  await page.reload();
-  await openSettings(page);
-  await expect(knownAfter(page)).toHaveText("3");
-  await page.getByRole("button", { name: "Fewer" }).click();
-  await page.getByRole("button", { name: "Fewer" }).click();
-  await expect(page.getByRole("button", { name: "Fewer" })).toBeDisabled();
-  await page.evaluate(() => localStorage.setItem("wortly-known-after-v1", "20"));
-  await page.reload();
-  await openSettings(page);
-  await expect(page.getByRole("button", { name: "More" })).toBeDisabled();
-});
+for (const { name, key } of NUMBERS)
+  test(`${name}: 5 at first, saved over a reload, stops at 1 and 20`, async ({ page }) => {
+    const group = page.getByRole("group", { name });
+    const other = page.getByRole("group", { name: NUMBERS.find((n) => n.key !== key)!.name });
+    const fewer = group.getByRole("button", { name: "Fewer" });
+    await page.goto("/");
+    await openSettings(page);
+    await expect(group.locator("output")).toHaveText("5");
+    await fewer.click();
+    await fewer.click();
+    await expect(group.locator("output")).toHaveText("3");
+    await page.reload();
+    await openSettings(page);
+    await expect(group.locator("output")).toHaveText("3");
+    await expect(other.locator("output")).toHaveText("5");
+    await fewer.click();
+    await fewer.click();
+    await expect(fewer).toBeDisabled();
+    await page.evaluate((k) => localStorage.setItem(k, "20"), key);
+    await page.reload();
+    await openSettings(page);
+    await expect(group.getByRole("button", { name: "More" })).toBeDisabled();
+  });
 
-test("quick menu: three items; its Wursti switch and the page's are the same setting", async ({ page }) => {
+for (const locale of ["en", "uk"])
+  test(`Info page (${locale}): opens from the quick menu, German samples stay German, Back returns`, async ({ page }) => {
+    await page.addInitScript((l) => {
+      localStorage.setItem("wortly-locale", l);
+      localStorage.setItem("wortly-locale-user-selected", l);
+    }, locale);
+    await page.goto("/");
+    await page.locator(".main-tab").nth(2).click();
+    await page.locator("[data-tour=settings]").click();
+    await page.getByRole("menuitem", { name: locale === "en" ? "Info" : "Довідка", exact: true }).click();
+    const info = page.locator(".info-page");
+    await expect(info.locator("li")).toHaveCount(9);
+    await expect(info.locator("li").first()).toContainText("spät → spaet");
+    await expect(info).toContainText("Café → cafe");
+    await expect(page.locator(".main-tabs")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    if (locale === "uk")
+      for (const text of await info.locator("h2, h3, p, li > span:first-child:not(:has(b)), button").allInnerTexts()) expect(text).toMatch(/[\u0400-\u04FF]/);
+    await info.getByRole("button").first().click();
+    await expect(page.locator(".main-tab").nth(2)).toHaveAttribute("aria-selected", "true");
+  });
+
+test("quick menu: four items; its Wursti switch and the page's are the same setting", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Show tutorial", "Wursti jumps around", "Other settings"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Show tutorial", "Wursti jumps around", "Info", "Other settings"]);
   await page.getByRole("menuitem", { name: "Wursti jumps around" }).click();
   await openSettings(page);
   const wursti = page.getByRole("switch", { name: "Wursti jumps around" });

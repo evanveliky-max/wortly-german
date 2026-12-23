@@ -9,7 +9,7 @@ import { browserLocale } from "@/lib/locale";
 import { readTutorialState, tutorialEntry } from "@/lib/tutorial";
 import { readPictures } from "@/lib/picture";
 import { parseStored, persistWithBackup, restoreProgress, restoreCustom, restoreRefreshSnapshots, restoreSortSnapshots, restorePracticeSnapshots, restoreSortQueues, restorePracticeQueues, restoreSessionScores, restoreSessionHistory } from "@/lib/storage";
-import { practiceSessionKey, scoreSessionKey, orderSeedFor, orderSessionKey } from "@/lib/session-keys";
+import { practiceSessionKey, scoreSessionKey, orderSeedFor, orderSessionKey, lastRefreshRound } from "@/lib/session-keys";
 import { localizeText } from "@/lib/localize";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
@@ -111,12 +111,13 @@ export function useLoadSavedData({ setLocale, setProgress, setCustom, setPicture
           savedMode === "refresh"
             ? restoreRefreshSnapshots()[savedTopic]
             : undefined;
+        const savedRound = savedRefresh?.round ?? (savedMode === "refresh" ? lastRefreshRound(savedTopic) : 0);
         if (savedMode === "refresh") {
+          setRefreshRound(savedRound);
           const snapshot = savedRefresh;
           if (snapshot) {
             setRefreshIds(snapshot.ids);
             setRefreshTotal(snapshot.total);
-            setRefreshRound(snapshot.round ?? 0);
           }
         }
         setSessionScore(
@@ -125,7 +126,7 @@ export function useLoadSavedData({ setLocale, setProgress, setCustom, setPicture
               savedMode,
               savedTopic,
               savedFocus,
-              savedRefresh?.round ?? 0,
+              savedRound,
             )
           ] || EMPTY_SESSION_SCORE,
         );
@@ -136,7 +137,7 @@ export function useLoadSavedData({ setLocale, setProgress, setCustom, setPicture
               savedMode,
               savedTopic,
               savedFocus,
-              savedRefresh?.round ?? 0,
+              savedRound,
             ),
           ),
         );

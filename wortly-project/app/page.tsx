@@ -32,6 +32,7 @@ import { useWordEditor } from "@/hooks/use-word-editor";
 import { WordDialog } from "@/components/word/WordDialog";
 import { AppHeader } from "@/components/app/AppHeader";
 import { SettingsPage } from "@/components/app/SettingsPage";
+import { InfoPage } from "@/components/app/InfoPage";
 import { WordBankTab } from "@/components/bank/WordBankTab";
 import { CategoryPicker } from "@/components/practice/CategoryPicker";
 import { ModePicker } from "@/components/practice/ModePicker";
@@ -40,7 +41,8 @@ import { currentQuestion } from "@/lib/current-question";
 import { SessionScreens } from "@/components/session/SessionScreens";
 import { useWordLists } from "@/hooks/use-word-lists";
 import { checkedOutcome } from "@/lib/checked-outcome";
-import { useReadyForKnown } from "@/hooks/use-ready-for-known";
+import { useStatusOffers } from "@/hooks/use-status-offers";
+import { useMenuPage } from "@/hooks/use-menu-page";
 import { usePreloadPoses } from "@/hooks/use-preload-poses";
 import { useWordStatus } from "@/hooks/use-word-status";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
@@ -59,8 +61,7 @@ export default function Home() {
   // (or the session was opened), so the break shows once per round.
   const [roundAck, setRoundAck] = useState(0);
   const settings = useDisplaySettings();
-  const { animations, perchOn, knownAfter } = settings;
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { animations, perchOn, knownAfter, practiceAfter } = settings;
   const mascot = useMascotState();
   const { setStreak, setStreakBroke, setCheer, setCharRun, streak } = mascot;
   const exitingRef = useRef(false);
@@ -68,6 +69,7 @@ export default function Home() {
   const [ready, setReady] = useState(false);
   // First-run intro and guided tour (components/tutorial, lib/tutorial.ts). Never shown over an open session.
   const { tutorial, setTutorial, tourReturn } = useTutorialState();
+  const { menuPage, openPage, closePage, showTutorial } = useMenuPage(setTutorial);
   const [tab, setTab] = useState("practice");
   const [topic, setTopic] = useState<string>("All words");
   const [categoryOpen, setCategoryOpen] = useState(false);
@@ -140,7 +142,7 @@ export default function Home() {
   const skip = withExit(skipNow);
   const { flyCard, swipeHandlers } = useSwipeDeck({ exitingRef, animations, addLearningNow, skipNow });
   const speak = (w: VocabWord) => playWord(w);
-  const { changeWordStatus, moveCurrentWordTo, moveToKnown } = useWordStatus({ locale, question, questionToken, mode, setProgress, setRefreshIds, setSessionDone, setHistoryEvent, reset });
+  const { changeWordStatus, moveCurrentWordTo, moveWords } = useWordStatus({ locale, question, questionToken, mode, setProgress, setRefreshIds, setSessionDone, setHistoryEvent, reset });
   const rounds = sessionRounds({ mode, refreshTotal, pool, queue, sessionOpen, question, roundAck });
   const { sessionTotal, sessionCompleted, roundBreak, roundNumber } = rounds;
   const { roundScore } = useRoundMarks({ ready, mode, topic, focus, refreshRound, orderSeed, roundBreak, roundNumber, sessionScore });
@@ -153,7 +155,7 @@ export default function Home() {
   const showComplete =
     !question &&
     ((mode === "refresh" && refreshTotal > 0) || (pool.length > 0 && queue.length === 0));
-  const readyWords = useReadyForKnown({ mode, pool, sessionDone, progress, rounds, showComplete, knownAfter });
+  const { readyWords, slippedWords } = useStatusOffers({ mode, pool, sessionDone, refreshIds, progress, rounds, showComplete, knownAfter, practiceAfter });
   useBlurOnComplete(showComplete, proxyRef);
   useCharRun(sessionOpen, sessionCompleted, setCharRun);
   useSessionHistoryLog({ ready, historyEvent, lastHistoryEvent, sessionTotal, sessionCompleted, sessionScore, mode, topic, focus, refreshRound, orderSeed, setSessionHistory });
@@ -166,14 +168,6 @@ export default function Home() {
     } catch { /* Keep the current selection even if storage is unavailable. */ }
     document.documentElement.lang = selected;
   };
-  const openSettings = () => {
-    setSettingsOpen(true);
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
-  const showTutorial = () => {
-    setSettingsOpen(false);
-    setTutorial("intro");
-  };
   const categoryStrip = (
     <CategoryPicker categoryOpen={categoryOpen} setCategoryOpen={setCategoryOpen} topic={topic} topicWords={topicWords} selectTopic={selectTopic} topicCounts={topicCounts} />
   );
@@ -182,6 +176,10 @@ export default function Home() {
   const outcome = checkedOutcome({ checked, result, q, answers: answerForm, progress, locale });
   const actions = { moveCurrentWordTo, resetSession, keepFocusDown, keepFieldFocus, speak, advance, skip, check };
   const flow = { resetSession, holdKeyboard, openSession, setRoundAck, setSessionOpen, restartRefresh, chooseMode };
+  const offers = {
+    known: { words: readyWords, times: knownAfter, move: (list: VocabWord[]) => moveWords(list, "known") },
+    practice: { words: slippedWords, times: practiceAfter, move: (list: VocabWord[]) => moveWords(list, "needs") },
+  };
   const tr = (text: string) => localizeText(text, locale);
   const { startTour, enterTourStep, closeTour } = useTourActions({ tourReturn, setTutorial, tab, setTab, mode, chooseMode });
   return (
@@ -204,9 +202,11 @@ export default function Home() {
           e.target.value = "";
         }}
       />
-      <AppHeader counts={counts} menu={{ settings, openSettings, showTutorial }} openNew={openNew} />
-      {settingsOpen ? (
-        <SettingsPage settings={settings} changeLocale={changeLocale} showTutorial={showTutorial} onBack={() => setSettingsOpen(false)} />
+      <AppHeader counts={counts} menu={{ settings, openPage, showTutorial }} openNew={openNew} />
+      {menuPage === "settings" ? (
+        <SettingsPage settings={settings} changeLocale={changeLocale} showTutorial={showTutorial} onBack={closePage} />
+      ) : menuPage === "info" ? (
+        <InfoPage onBack={closePage} />
       ) : tab === "history" ? (
         <SessionHistory history={sessionHistory} onBack={() => setTab("bank")} />
       ) : (
@@ -263,7 +263,7 @@ export default function Home() {
                   <X size={20} strokeWidth={2.6} />
                 </button>
               )}
-              <SessionScreens flow={flow} sessionOpen={sessionOpen} inlineActions={inlineActions} footerEl={footerEl} mode={mode} sortCounts={sortCounts} roundScore={roundScore} actions={actions} outcome={outcome} swipe={swipe} answerForm={answerForm} q={q} mascot={mascot} rounds={rounds} animations={animations} progress={progress} tips={tips} showComplete={showComplete} refreshTotal={refreshTotal} sessionScore={sessionScore} categoryPicker={categoryStrip} knownOffer={{ words: readyWords, times: knownAfter, moveToKnown }} />
+              <SessionScreens flow={flow} sessionOpen={sessionOpen} inlineActions={inlineActions} footerEl={footerEl} mode={mode} sortCounts={sortCounts} roundScore={roundScore} actions={actions} outcome={outcome} swipe={swipe} answerForm={answerForm} q={q} mascot={mascot} rounds={rounds} animations={animations} progress={progress} tips={tips} showComplete={showComplete} refreshTotal={refreshTotal} sessionScore={sessionScore} categoryPicker={categoryStrip} offers={offers} />
               {sessionOpen && <div className="session-footer" ref={setFooterEl} />}
             </div>
           </section>

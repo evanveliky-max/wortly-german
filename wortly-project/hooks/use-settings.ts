@@ -1,7 +1,8 @@
-// Settings saved in localStorage: Animations (wortly-fx-v1), Wursti jumps around (wortly-perch-v1) and
-// Correct answers before Known (wortly-known-after-v1), plus the html.fx-off class (moved verbatim from app/page.tsx).
+// Settings saved in localStorage: Animations (wortly-fx-v1), Wursti jumps around (wortly-perch-v1),
+// the two numbers for the stats offers, Correct answers before Known (wortly-known-after-v1) and Mistakes before
+// Needs practice (wortly-practice-after-v1), plus the html.fx-off class (moved verbatim from app/page.tsx).
 import { useEffect, useState } from "react";
-import { clampKnownAfter } from "@/lib/mastery";
+import { clampKnownAfter, clampPracticeAfter } from "@/lib/mastery";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 
 const save = (key: string, value: string) => {
@@ -34,6 +35,13 @@ export function useDisplaySettings() {
       return clampKnownAfter(null);
     }
   });
+  const [practiceAfter, setPracticeAfter] = useState<number>(() => {
+    try {
+      return clampPracticeAfter(localStorage.getItem(STORAGE_KEYS.practiceAfter));
+    } catch {
+      return clampPracticeAfter(null);
+    }
+  });
   // Each change is saved at once; the quick menu and the Settings page both use these.
   const changeAnimations = (on: boolean) => {
     setAnimations(on);
@@ -48,7 +56,12 @@ export function useDisplaySettings() {
     setKnownAfter(value);
     save(STORAGE_KEYS.knownAfter, String(value));
   };
-  return { animations, changeAnimations, perchOn, changePerchOn, knownAfter, changeKnownAfter };
+  const changePracticeAfter = (next: number) => {
+    const value = clampPracticeAfter(next);
+    setPracticeAfter(value);
+    save(STORAGE_KEYS.practiceAfter, String(value));
+  };
+  return { animations, changeAnimations, perchOn, changePerchOn, knownAfter, changeKnownAfter, practiceAfter, changePracticeAfter };
 }
 
 export function useFxOffClass(animations: boolean) {

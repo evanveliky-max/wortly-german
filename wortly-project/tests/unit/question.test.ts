@@ -34,6 +34,30 @@ describe("currentQuestion", () => {
     expect(currentQuestion({ ...base, mode: "conjugation_irregular", queue: [verb] }).resolved).toBe("conjugation");
   });
 
+  // Owner, 2026-12-23: this must never change (AGENTS.md, Decisions). The old rule asked only the drills not passed
+  // yet, so a word with one of them left got that same exercise after every reset.
+  test("Smart mix: every restart gives a word another exercise, whatever was right or wrong before", () => {
+    const repeated: string[] = [];
+    // every 20th word (all kinds, about 35) with every pattern of right and wrong answers
+    for (const word of GOETHE_WORDS.filter((_, i) => i % 20 === 0))
+      for (let results = 0; results < 64; results++) {
+        let passed: Record<string, boolean> = {};
+        let previous = "";
+        const asked = new Set<string>();
+        for (let run = 0; run < 6; run++) {
+          const progress: ProgressMap = { [word.id]: { seen: run, earned: 0, possible: run, status: "learning", passed } };
+          const drill = currentQuestion({ ...base, mode: "smart", queue: [word], progress, orderSeed: `x~${run}` }).resolved;
+          if (drill === previous) repeated.push(`${word.id}: ${drill}`);
+          previous = drill;
+          if (run < required(word).length) asked.add(drill);
+          passed = { ...passed, [drill]: Boolean(results & (1 << run)) };
+        }
+        // and each exercise has its turn before one comes back
+        if (asked.size !== required(word).length) repeated.push(`${word.id}: not all asked`);
+      }
+    expect(repeated.length, repeated.slice(0, 3).join(", ")).toBe(0);
+  });
+
   test("Conjugation rows, and Check is ready only when every row is filled", () => {
     const q = currentQuestion({ ...base, mode: "conjugation", queue: [verb] });
     expect(q.conjugationRows.map(([person]) => person)).toEqual(["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"]);

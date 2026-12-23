@@ -31,14 +31,12 @@ export function currentQuestion({ queue, mode, progress, orderSeed, refreshRound
   const questionStatus = question ? state(question, progress[question.id]) : "new";
   const resolved: Mode = question
     ? mode === "smart"
-      ? (() => {
-          // Mix exercise types: pick one of the word's unfinished drills, stable for this session.
-          // Each restart of the list moves every word on to its next drill (no repeat of last time).
-          const all = required(question);
-          const open = all.filter((m) => !progress[question.id]?.passed?.[m]);
-          const pool = open.length ? open : all;
-          return pool[(hash(question.id) + seedCount(orderSeed)) % pool.length] || "recall";
-        })()
+      // Mix exercise types: stable for this session, and each restart of the list moves every word on to its
+      // next drill. Never pick by what is already passed: a word with one drill left would get it every time.
+      ? required(question)[
+          (hash(question.id) + seedCount(orderSeed)) % required(question).length
+        ] ||
+        "recall"
       : mode === "refresh"
         ? required(question)[
             (hash(question.id) + refreshRound) % required(question).length

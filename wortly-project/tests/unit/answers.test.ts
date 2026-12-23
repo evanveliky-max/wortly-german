@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { clean, matchesConjugation, matchesGerman, matchesMeaning, matchesPlural } from "@/lib/answers";
-import type { VocabWord } from "@/app/word-data";
+import { GOETHE_WORDS, type VocabWord } from "@/app/word-data";
 
 // These tests record the CURRENT behaviour. Lines marked "owner to decide" document behaviour
 // that may be unintended; do not change the app to make them different without asking.
@@ -23,6 +23,61 @@ describe("clean", () => {
   test("curly apostrophes and quotes from the iPhone keyboard become straight", () => {
     expect(clean("doctor\u2019s")).toBe("doctor's");
     expect(clean("\u201Chi\u201D")).toBe('"hi"');
+  });
+});
+
+describe("special characters are never needed", () => {
+  test("accents are optional, umlauts are not", () => {
+    const cafe = word("Café", { plural: "Cafés" });
+    for (const answer of ["cafe", "Cafe", "café", "Cafe\u0301"])
+      expect(matchesGerman(answer, cafe), answer).toBe(true);
+    expect(matchesPlural("Cafes", cafe)).toBe(true);
+    expect(matchesMeaning("café", "cafe")).toBe(true);
+    expect(matchesGerman("schon", word("schön"))).toBe(false);
+    expect(matchesGerman("scho\u0308n", word("schön"))).toBe(true);
+  });
+  test("Cyrillic й and ї stay letters of their own", () => {
+    expect(clean("її чай")).toBe("її чай");
+    expect(matchesMeaning("чаи", "tea", "чай")).toBe(false);
+  });
+  test("hyphens: none, a space or any dash", () => {
+    for (const answer of ["E-Mail", "email", "e mail", "E\u2013Mail"])
+      expect(matchesGerman(answer, word("E-Mail")), answer).toBe(true);
+    expect(matchesPlural("s bahnen", word("S-Bahn", { plural: "S-Bahnen" }))).toBe(true);
+    expect(matchesGerman("all", word("all-"))).toBe(true);
+    expect(matchesMeaning("self employed", "independent / self-employed")).toBe(true);
+    expect(matchesMeaning("ball point pen", "ball-point pen")).toBe(true);
+  });
+  test("apostrophes", () => {
+    expect(matchesMeaning("oclock", "clock / watch / o'clock")).toBe(true);
+    expect(matchesMeaning("сімя", "family", "сім'я")).toBe(true);
+    expect(matchesMeaning("youre welcome", "please / you're welcome")).toBe(true);
+  });
+  test("brackets and slashes in the German word", () => {
+    expect(matchesGerman("Eltern", word("Eltern (pl.)"))).toBe(true);
+    for (const answer of ["gern", "gerne", "gern(e)"])
+      expect(matchesGerman(answer, word("gern(e)")), answer).toBe(true);
+    for (const answer of ["circa", "ca", "ca.", "circa/ca."])
+      expect(matchesGerman(answer, word("circa/ca.")), answer).toBe(true);
+    for (const answer of ["zum Beispiel", "z. B.", "z.B.", "zb"])
+      expect(matchesGerman(answer, word("zum Beispiel/z. B.")), answer).toBe(true);
+    expect(matchesGerman("ihm ihr", word("ihm/ihr"))).toBe(true);
+    expect(matchesGerman("ihm", word("ihm/ihr"))).toBe(false);
+    expect(matchesGerman("der", word("der/die Bekannte"))).toBe(false);
+  });
+  test("every built-in word can be typed without é, hyphens, brackets or apostrophes", () => {
+    for (const w of GOETHE_WORDS) {
+      const plain = (text: string) =>
+        text.replace(/\([^)]*\)/g, "").replace(/é/g, "e").replace(/['’-]/g, "").trim();
+      expect(matchesGerman(plain(w.german), w), w.german).toBe(true);
+      if (w.plural && w.plural !== "—") expect(matchesPlural(plain(w.plural), w), w.plural).toBe(true);
+    }
+  });
+  test("punctuation alone is not an answer", () => {
+    for (const answer of ["-", "'", "/", "…"]) {
+      expect(matchesGerman(answer, word("E-Mail")), answer).toBe(false);
+      expect(matchesMeaning(answer, "flat"), answer).toBe(false);
+    }
   });
 });
 
