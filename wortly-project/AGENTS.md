@@ -61,6 +61,7 @@ A German A1 vocabulary trainer (about 699 built-in words, Goethe A1) with an Eng
 | `index.html`, `main.tsx` | Entry. The viewport meta includes `interactive-widget=resizes-content`. Keep it. |
 | `README.md` | Deploy and run instructions for humans. |
 | `REFACTOR_PLAN.md` | History of the split into small files (rule 10) and the SOLID changes, all phases done 2026-12-22. Open: step 6.3 (merging the CSS override blocks), only if the owner asks. |
+| `NOTIFICATIONS_PLAN.md` | Plan for practice reminders (web push), 2026-12-23. Not started: waits for the owner's answers in its section 3. |
 | `TESTING_PLAN.md`, `TUTORIAL_PLAN.md`, `PERCH_PLAN.md`, `IMAGES_PLAN.md` | Finished plans, kept for their decisions and findings. They were written before the split: "in `app/page.tsx`" and line numbers there are out of date, the table above is right. |
 | `FEATURES.md` | Product feature guide: every screen, mode, drill, filter and setting, as the user sees it. **Keep it up to date with every user-visible change** (same change, same commit). |
 
