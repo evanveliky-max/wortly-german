@@ -27,8 +27,21 @@ const row = (id: string, name: string, note: string | null, control: ReactNode, 
   </div>
 );
 
+/** A number from KNOWN_AFTER_MIN to KNOWN_AFTER_MAX with minus and plus. */
+const stepper = (id: string, value: number, change: (next: number) => void) => (
+  <div className="settings-stepper" role="group" aria-labelledby={id}>
+    <button type="button" aria-label="Fewer" disabled={value <= KNOWN_AFTER_MIN} onClick={() => change(value - 1)}>
+      <Minus size={16} />
+    </button>
+    <output aria-live="polite">{value}</output>
+    <button type="button" aria-label="More" disabled={value >= KNOWN_AFTER_MAX} onClick={() => change(value + 1)}>
+      <Plus size={16} />
+    </button>
+  </div>
+);
+
 export function SettingsPage({ settings, changeLocale, showTutorial, onBack }: SettingsPageProps) {
-  const { animations, changeAnimations, perchOn, changePerchOn, knownAfter, changeKnownAfter } = settings;
+  const { animations, changeAnimations, perchOn, changePerchOn, knownAfter, changeKnownAfter, practiceAfter, changePracticeAfter } = settings;
   const locale = useContext(LocaleContext);
   const backupInputRef = useRef<HTMLInputElement>(null);
   return localizeNode((
@@ -108,15 +121,13 @@ export function SettingsPage({ settings, changeLocale, showTutorial, onBack }: S
           "set-known",
           "Correct answers before Known",
           "When every exercise of a word has this many correct answers, the stats after a round or session offer to move it to Known.",
-          <div className="settings-stepper" role="group" aria-labelledby="set-known">
-            <button type="button" aria-label="Fewer" disabled={knownAfter <= KNOWN_AFTER_MIN} onClick={() => changeKnownAfter(knownAfter - 1)}>
-              <Minus size={16} />
-            </button>
-            <output aria-live="polite">{knownAfter}</output>
-            <button type="button" aria-label="More" disabled={knownAfter >= KNOWN_AFTER_MAX} onClick={() => changeKnownAfter(knownAfter + 1)}>
-              <Plus size={16} />
-            </button>
-          </div>,
+          stepper("set-known", knownAfter, changeKnownAfter),
+        )}
+        {row(
+          "set-practice",
+          "Mistakes before Needs practice",
+          "When a Known word has this many mistakes, the stats after a round or session offer to move it to Needs practice.",
+          stepper("set-practice", practiceAfter, changePracticeAfter),
         )}
       </section>
     </section>

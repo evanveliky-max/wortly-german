@@ -1,5 +1,5 @@
 /* v29 (2026-12-22): category picker inside the start card, the full-page Settings (components/app/SettingsPage.tsx) and
-   the "Ready for Known" offer on the round and session stats (components/session/ReadyForKnown.tsx). */
+   the "Ready for Known" offer on the round and session stats (components/session/WordOffers.tsx). */
 /* Category picker in the start card (Ready, Session complete, nothing to practice) */
 .trainer .category-picker-shell{width:min(320px,100%);margin:10px 0 6px;padding:0;border:0;display:block}
 /* the card shows its own word count */
@@ -38,14 +38,20 @@
 /* Ready for Known. "safe": a list taller than the window scrolls from its top instead of being cut off. */
 .session-window>.session-complete{justify-content:safe center}
 .session-window>.session-complete>*{flex-shrink:0}
-.ready-known{width:min(100%,420px);margin:14px auto 18px;padding:14px;display:grid;gap:8px;border:1px solid #d2e9c6;border-radius:16px;background:#f5fbf1;text-align:left}
-.ready-known h3{margin:0;font-size:16px;font-weight:850;color:var(--ink)}
-.ready-known>p{margin:0;color:var(--muted-ink);font-size:13px;line-height:1.35}
-.ready-known ul{margin:0;padding:0;display:grid;gap:6px;list-style:none}
-.ready-known li{padding:6px 6px 6px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;background:#fff}
-.ready-known li>span{min-width:0;display:flex;flex-direction:column}
-.ready-known li b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
-.ready-known li small{color:var(--muted-ink);font-size:13px;line-height:1.3;overflow-wrap:anywhere}
-.ready-known li button{flex:0 0 auto;min-height:40px;border-radius:10px}
-.ready-known .ready-known-all{min-height:44px;border-radius:12px}
-.ready-known svg{color:inherit}
+.word-offer{width:min(100%,420px);margin:14px auto 18px;padding:14px;display:grid;gap:8px;border:1px solid #d2e9c6;border-radius:16px;background:#f5fbf1;text-align:left}
+.word-offer h3{margin:0;font-size:16px;font-weight:850;color:var(--ink)}
+.word-offer>p{margin:0;color:var(--muted-ink);font-size:13px;line-height:1.35}
+.word-offer ul{margin:0;padding:0;display:grid;gap:6px;list-style:none}
+.word-offer li{padding:6px 6px 6px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;background:#fff}
+.word-offer li>span{min-width:0;display:flex;flex-direction:column}
+.word-offer li b{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.word-offer li small{color:var(--muted-ink);font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.word-offer li button{flex:0 0 auto;min-height:40px;border-radius:10px}
+.word-offer .word-offer-all{min-height:44px;border-radius:12px}
+.word-offer svg{color:inherit}
+/* v31 (2026-12-23): Back to practice (the same box in the warm colour of a mistake) and the Info page (components/app/InfoPage.tsx) */
+.word-offer.back-to-practice{border-color:#f3d9b8;background:#fff9f0}
+.info-list{margin:0;padding:0;display:grid;list-style:none}
+.info-list li{min-height:44px;padding:8px 0;display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:12px;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.info-list li:first-child{border-top:0}
+.info-list b{font-weight:800}

@@ -28,6 +28,7 @@ export const STORAGE_KEYS = {
   fx: "wortly-fx-v1",
   perch: "wortly-perch-v1",
   knownAfter: "wortly-known-after-v1",
+  practiceAfter: "wortly-practice-after-v1",
   locale: "wortly-locale",
   localeUserSelected: "wortly-locale-user-selected",
   tutorial: "wortly-tutorial-v1",

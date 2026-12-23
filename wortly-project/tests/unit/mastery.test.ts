@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { GOETHE_WORDS } from "@/app/word-data";
 import type { ProgressItem, Status } from "@/app/types";
-import { availableDrills, clampKnownAfter, countAnswer, countsAfterMove, drillCounts, readyForKnown } from "@/lib/mastery";
+import { availableDrills, backToPractice, clampKnownAfter, clampPracticeAfter, countAnswer, countKnownMistake, countsAfterMove, drillCounts, movedTo, readyForKnown } from "@/lib/mastery";
 import { restoreProgress } from "@/lib/storage";
 import { STORAGE_KEYS } from "@/lib/storage-keys";
 import { installMemoryStorage } from "./memory-storage";
@@ -46,5 +46,30 @@ describe("ready for Known", () => {
   test("the counts survive a load", () => {
     installMemoryStorage({ [STORAGE_KEYS.progress]: JSON.stringify({ [noun.id]: item("learning", { drillCorrect: { meaning: 3 } }) }) });
     expect(restoreProgress()[noun.id].drillCorrect).toEqual({ meaning: 3 });
+  });
+});
+
+describe("back to practice", () => {
+  test("only Known words with enough mistakes", () => {
+    const at = (knownMistakes: number | undefined, status: Status = "known") =>
+      backToPractice([noun], { [noun.id]: item(status, { knownMistakes }) }, 5).length;
+    expect([at(4), at(5), at(6), at(undefined), at(5, "learning"), at(5, "needs")]).toEqual([0, 1, 1, 0, 0, 0]);
+    expect(backToPractice([noun], {}, 1)).toEqual([]);
+  });
+  test("counting: only wrong answers of a Known word, older mistakes do not count", () => {
+    const old = item("known", { mistakes: 9 });
+    expect(countKnownMistake(old, "known", false)).toBe(1);
+    expect(countKnownMistake({ ...old, knownMistakes: 3 }, "known", false)).toBe(4);
+    expect(countKnownMistake({ ...old, knownMistakes: 3 }, "known", true)).toBe(3);
+    expect(countKnownMistake(old, "learning", false)).toBe(0);
+  });
+  test("a move by hand starts the count again and keeps the statistics", () => {
+    const old = item("known", { knownMistakes: 5, mistakes: 7, drillCorrect: { meaning: 5 } });
+    expect(movedTo(old, "needs")).toMatchObject({ status: "needs", known: false, knownMistakes: 0, mistakes: 7, drillCorrect: {} });
+    expect(movedTo(item("needs", { drillCorrect: { meaning: 5 } }), "known")).toMatchObject({ status: "known", known: true, knownMistakes: 0, drillCorrect: { meaning: 5 } });
+    expect(movedTo(undefined, "known")).toMatchObject({ status: "known", seen: 0 });
+  });
+  test("the setting is a whole number from 1 to 20, 5 by default", () => {
+    expect([null, "abc", "0", "7", "99"].map((v) => clampPracticeAfter(v))).toEqual([5, 5, 1, 7, 20]);
   });
 });

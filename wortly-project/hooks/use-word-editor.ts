@@ -105,6 +105,7 @@ export function useWordEditor({ locale, hintsRef, setWordEdits, setTips, setHint
                     statsVersion: 2,
                     status: "known",
                     known: true,
+                    knownMistakes: 0,
                     lastPerfect: true,
                     passed: {
                       ...old.passed,

@@ -28,6 +28,13 @@ export const orderSessionKey = (
     : mode === "refresh"
       ? JSON.stringify(["refresh", topic, refreshRound])
       : JSON.stringify(["practice", mode, topic, focus]);
+/** Refresh known's round when the topic has no saved session: the last one it had, so its exercises and order do not
+ * start over from round 0 (an untouched saved session is dropped when a word's status changes). */
+export const lastRefreshRound = (topic: string, store: KeyValueStore = localStorage) =>
+  Object.keys(restoreOrderSeeds(store)).reduce((last, key) => {
+    const round = Number(/,(\d+)\]$/.exec(key)?.[1] ?? 0);
+    return round > last && key === orderSessionKey("refresh", topic, "learning", round) ? round : last;
+  }, 0);
 export const scoreSessionKey = (
   mode: Mode,
   topic: string,

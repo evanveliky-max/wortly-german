@@ -1,7 +1,7 @@
 // Key formats are stored in localStorage: these tests freeze them.
 import { beforeEach, describe, expect, test } from "vitest";
 import { installMemoryStorage } from "./memory-storage";
-import { hash, orderSeedFor, orderSessionKey, practiceSessionKey, renewOrderSeed, scoreSessionKey, seededHash } from "@/lib/session-keys";
+import { hash, orderSeedFor, orderSessionKey, practiceSessionKey, renewOrderSeed, scoreSessionKey, seededHash, lastRefreshRound } from "@/lib/session-keys";
 import { seedCount } from "@/lib/session-order";
 
 let store: Map<string, string>;
@@ -31,4 +31,10 @@ describe("session keys", () => {
     const renewed = renewOrderSeed("k", 3);
     expect(seedCount(renewed)).toBe(3);
   });
+});
+
+test("Refresh known goes on from its last round when the saved session is gone", () => {
+  const store = { getItem: () => JSON.stringify({ '["refresh","Food",0]': "a", '["refresh","Food",12]': "b", '["refresh","All words",30]': "c", '["practice","smart","Food","learning"]': "d" }), setItem: () => {}, removeItem: () => {} };
+  expect(lastRefreshRound("Food", store)).toBe(12);
+  expect(lastRefreshRound("Travel", store)).toBe(0);
 });
