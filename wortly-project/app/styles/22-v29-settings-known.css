@@ -55,3 +55,5 @@
 .info-list li{min-height:44px;padding:8px 0;display:grid;grid-template-columns:1fr 1.35fr;align-items:center;gap:12px;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
 .info-list li:first-child{border-top:0}
 .info-list b{font-weight:800}
+/* v32 (2026-12-27): Reset session on the start card, the quiet button under Continue */
+.session-start .session-start-reset{min-height:44px;margin-top:4px;color:var(--muted-ink)}

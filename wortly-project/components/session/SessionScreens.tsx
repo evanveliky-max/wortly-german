@@ -50,6 +50,8 @@ export type SessionScreensProps = {
   progress: ProgressMap;
   tips: Record<string, string>;
   showComplete: boolean;
+  /** Words a restarted session would have now: the finished list without the words moved out of it since. */
+  nextTotal: number;
   refreshTotal: number;
   sessionScore: SessionScore;
   /** The Category picker, inside the start card and the other cards outside a session. */
@@ -57,7 +59,7 @@ export type SessionScreensProps = {
   offers: SessionOffers;
 };
 
-export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, refreshTotal, sessionScore, categoryPicker, offers }: SessionScreensProps) {
+export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, nextTotal, refreshTotal, sessionScore, categoryPicker, offers }: SessionScreensProps) {
   const { resetSession, holdKeyboard, openSession, setRoundAck, setSessionOpen, restartRefresh, chooseMode } = flow;
   const { question, resolved } = q;
   const { sessionTotal, inRounds, roundNumber, roundCount, sessionCompleted, sessionProgress, roundBreak, roundStart, roundTotal } = rounds;
@@ -103,6 +105,12 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
           <Play size={18} />
           {sessionCompleted > 0 ? "Continue" : "Start session"}
         </Button>
+        {sessionCompleted > 0 && (
+          <Button variant="ghost" className="session-start-reset" onClick={resetSession}>
+            <RefreshCw size={16} />
+            Reset session
+          </Button>
+        )}
       </div>
     ) : question && roundBreak ? (
       <div className="empty-state session-complete round-break">
@@ -164,12 +172,12 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
           </Button>
         </div>
       </div>
-    ) : showComplete ? (
+    ) : showComplete && nextTotal > 0 ? (
       <div className="session-start" data-tour="session-start" data-perch-home>
         <span className="eyebrow">Done</span>
         <h2>Session complete</h2>
         {categoryPicker}
-        <p>{sessionTotal} words</p>
+        <p>{nextTotal} words</p>
         <Button
           className="primary-action"
           onClick={() => {
