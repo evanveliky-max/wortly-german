@@ -49,7 +49,7 @@ for (const locale of ["en", "uk"])
       localStorage.setItem("wortly-locale-user-selected", l);
     }, locale);
     await page.goto("/");
-    await page.locator(".main-tab").nth(2).click();
+    await page.locator(".main-tab").nth(1).click();
     await page.locator("[data-tour=settings]").click();
     await page.getByRole("menuitem", { name: locale === "en" ? "Info" : "Довідка", exact: true }).click();
     const info = page.locator(".info-page");
@@ -61,7 +61,7 @@ for (const locale of ["en", "uk"])
     if (locale === "uk")
       for (const text of await info.locator("h2, h3, p, li > span:first-child:not(:has(b)), button").allInnerTexts()) expect(text).toMatch(/[\u0400-\u04FF]/);
     await info.getByRole("button").first().click();
-    await expect(page.locator(".main-tab").nth(2)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".main-tab").nth(1)).toHaveAttribute("aria-selected", "true");
   });
 
 test("quick menu: four items; its Wursti switch and the page's are the same setting", async ({ page }) => {

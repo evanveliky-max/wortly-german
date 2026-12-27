@@ -57,7 +57,7 @@ test.describe("Add to practice", () => {
 
   test("offered for a Known word", async ({ page }) => {
     await markWords(page, "Known", 1);
-    await page.getByText("Refresh known", { exact: true }).first().click();
+    await chooseMode(page, "Refresh known");
     await startSession(page);
     await answerAndCheck(page);
     await expect(page.locator(".session-window [data-result].retry")).toBeVisible();

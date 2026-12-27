@@ -24,7 +24,7 @@ async function answerWrong(page: Page, count: number) {
   }
 }
 const openRefresh = async (page: Page) => {
-  await page.locator(".refresh-main-tab").click();
+  await chooseMode(page, "Refresh known");
   await startSession(page);
 };
 
@@ -80,7 +80,8 @@ test("Ukrainian: the offer has no English text", async ({ page }) => {
     localStorage.setItem("wortly-locale-user-selected", "uk");
   });
   await seed(page, [4, 4]);
-  await page.locator(".refresh-main-tab").click();
+  await page.locator("[data-tour=drills]").click();
+  await page.getByRole("menuitem", { name: "Повторити вивчене" }).click();
   await page.locator(".session-start .primary-action").click();
   await answerWrong(page, 2);
   const texts = await page.locator(".back-to-practice").evaluate((root) =>

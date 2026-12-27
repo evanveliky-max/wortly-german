@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { answerAndCheck, counter, markWords, charLeft, startSession } from "./helpers";
+import { answerAndCheck, chooseMode, counter, markWords, charLeft, startSession } from "./helpers";
 
 // Regression for the bug "progress and char don't move in Refresh known and Sort new words".
 test.describe("progress bar and char move in every mode", () => {
@@ -23,7 +23,7 @@ test.describe("progress bar and char move in every mode", () => {
   test("Refresh known: counter and char advance", async ({ page }) => {
     await markWords(page, "Known", 12);
     await page.getByRole("tab", { name: "Practice" }).click();
-    await page.getByText("Refresh known", { exact: true }).first().click();
+    await chooseMode(page, "Refresh known");
     await startSession(page);
 
     const start = await charLeft(page);
