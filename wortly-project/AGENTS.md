@@ -164,7 +164,7 @@ All six phases of `TESTING_PLAN.md` are done (the plan file keeps the history an
 ```bash
 npm run typecheck   # tsc --noEmit
 npm test            # unit tests (Vitest): 190 tests, about 5 seconds
-npm run test:e2e    # Playwright regression: 120 tests, about 8 minutes (under 3 in four parts, see "Rules")
+npm run test:e2e    # Playwright regression: 126 tests, about 8 minutes (under 3 in four parts, see "Rules")
 npm run test:all    # typecheck, unit and e2e
 ```
 
@@ -182,6 +182,7 @@ npm run test:all    # typecheck, unit and e2e
 | Pictures | `tests/unit/word-pictures.test.ts`, `tests/e2e/pictures.spec.ts` | every emoji id is a real word, one emoji each, count; photo keys, stored values (raster data URLs only), file check (SVG refused, size), scaling; emoji on the Word bank and Sort card, none on a drill question before Check and shown in the result, add/show/reload/remove an own photo, photo replaces the emoji, Close without Save keeps nothing, SVG refused and not run, backup includes photos and Restore brings them back (safety copy without photos) |
 | Ready for Known | `tests/unit/mastery.test.ts`, `tests/e2e/ready-for-known.spec.ts` | available drills, counting, restart after a move, older progress; the offer on the end screen and round break (one, all, Show all, 332 and 700 px), none after a wrong answer, the Settings number, Ukrainian; category picker only inside the card, also on an empty list |
 | Back to practice | `tests/unit/mastery.test.ts`, `tests/e2e/back-to-practice.spec.ts` | counting, reset after a move, the setting; the offer in Refresh known (end screen, round break) and in a drill, one or all, offered again when left alone, Ukrainian |
+| Card outside a session | `tests/e2e/session-card.spec.ts` | word count after a move on the stats screens (drill, Refresh known, none left), Reset session on the card (drill, Refresh known, Sort in Ukrainian, after a reload) |
 | Settings and Info pages | `tests/unit/typing-info.test.ts`, `tests/e2e/settings.spec.ts` | Info page in both languages, its examples are really accepted; quick menu and page share the same settings, opens in place of the tabs, Back, the two steppers and their limits, language switch, every Wursti pose ready before its first use |
 | Desktop gate | `tests/unit/desktop-gate.test.ts`, `tests/e2e/desktop-gate.spec.ts` | computer on GitHub Pages gated; phones, iPad desktop mode, Android, Claude, localhost not; `?desktop=1` remembered, `?desktop=0` undoes it; texts in both languages; QR code and link shown, app not rendered |
 | Data in the browser | `tests/e2e/backup.spec.ts` | backup download, wipe, restore round trip, invalid file, v3 to v4 migration |
@@ -235,6 +236,7 @@ npm run test:all    # typecheck, unit and e2e
 - The gear opens a quick menu (Show tutorial, Wursti jumps around, Info, Other settings); Other settings opens the full page with every setting, the Practice group last; the Category picker on Practice sits inside the start card (owner, 2026-12-22).
 - Ready for Known (owner, 2026-12-22): once every exercise available for a Learning or Needs practice word has 5 correct answers (number in Settings), the round break and end screens list it and offer to move it. Nothing moves by itself.
 - Back to practice (owner, 2026-12-23): the same mechanism the other way round. A Known word with 5 mistakes (number in Settings), counted from this version on, is offered for Needs practice on the same screens, Refresh known's end screen included. Nothing moves by itself.
+- The finished card outside a session counts the words the next session will have (`nextTotal`, the eligible pool), not the old list, so moves on the stats screens show at once; with none left the empty-list card shows instead. A started session still keeps its words, moved ones included, until it is reset. **Reset session** also sits on the start card, under Continue, once something is answered; it calls `resetSession()` in every mode and stays on the card (owner, 2026-12-27).
 - Info page in the gear menu (owner, 2026-12-23): typing umlauts and what can be left out.
 - "Skip word" is a small grey underlined link next to Check.
 - Check without an article (Recall, Noun forms) shakes the article picker instead of checking; Check stays tappable.
