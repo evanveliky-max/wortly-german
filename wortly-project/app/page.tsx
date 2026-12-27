@@ -171,6 +171,13 @@ export default function Home() {
   const categoryStrip = (
     <CategoryPicker categoryOpen={categoryOpen} setCategoryOpen={setCategoryOpen} topic={topic} topicWords={topicWords} selectTopic={selectTopic} topicCounts={topicCounts} />
   );
+  // Both pickers sit in the start card, so the mode buttons above it never move.
+  const practicePickers = (
+    <>
+      {categoryStrip}
+      {mode !== "refresh" && mode !== "learn" && <PracticeListPicker focus={focus} chooseFocus={chooseFocus} />}
+    </>
+  );
   // QuestionView's groups of props.
   const swipe = { swipeDemoFor, swipeHandlers, setSwipeDemoFor, flyCard };
   const outcome = checkedOutcome({ checked, result, q, answers: answerForm, progress, locale });
@@ -246,11 +253,6 @@ export default function Home() {
         {tab === "bank" && categoryStrip}
         <TabsContent value="practice">
           <section className={`practice-layout ${mode === "refresh" ? "refresh-layout" : ""}`}>
-            {mode !== "refresh" && mode !== "learn" && (
-              <div className="practice-filters">
-                <PracticeListPicker focus={focus} chooseFocus={chooseFocus} />
-              </div>
-            )}
             {mode !== "refresh" && <ModePicker mode={mode} chooseMode={chooseMode} />}
             <div className={`trainer${sessionOpen ? " session-window" : ""}${inlineActions ? " session-inline" : ""}`}>
               {sessionOpen && (!question || roundBreak) && (
@@ -263,7 +265,7 @@ export default function Home() {
                   <X size={20} strokeWidth={2.6} />
                 </button>
               )}
-              <SessionScreens flow={flow} sessionOpen={sessionOpen} inlineActions={inlineActions} footerEl={footerEl} mode={mode} sortCounts={sortCounts} roundScore={roundScore} actions={actions} outcome={outcome} swipe={swipe} answerForm={answerForm} q={q} mascot={mascot} rounds={rounds} animations={animations} progress={progress} tips={tips} showComplete={showComplete} nextTotal={eligiblePool.length} refreshTotal={refreshTotal} sessionScore={sessionScore} categoryPicker={categoryStrip} offers={offers} />
+              <SessionScreens flow={flow} sessionOpen={sessionOpen} inlineActions={inlineActions} footerEl={footerEl} mode={mode} sortCounts={sortCounts} roundScore={roundScore} actions={actions} outcome={outcome} swipe={swipe} answerForm={answerForm} q={q} mascot={mascot} rounds={rounds} animations={animations} progress={progress} tips={tips} showComplete={showComplete} nextTotal={eligiblePool.length} refreshTotal={refreshTotal} sessionScore={sessionScore} pickers={practicePickers} offers={offers} />
               {sessionOpen && <div className="session-footer" ref={setFooterEl} />}
             </div>
           </section>

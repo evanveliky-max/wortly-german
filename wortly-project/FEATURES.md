@@ -18,7 +18,7 @@ The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **s
 
 ### Filters
 - **Category picker** – inside the start card (also on the "Session complete" and empty-list cards): a searchable dropdown ("Search categories") that limits practice to one word group, with word counts. Examples: All words (699), Everyday actions (87), Everyday communication (131), Grammar helpers (70), Modal verbs (7), People (56), Home (35), and more. Each word is in the category of its meaning (Milch in Food & drink, Bruder in People, gestern in Time & calendar).
-- **Status picker** – appears for Smart mix and drills; choose which words to practice: **Learning**, **Needs practice**, or **Known**.
+- **Status picker** – inside the start card under the Category picker (same cards), for Smart mix and drills; choose which words to practice: **Learning**, **Needs practice**, or **Known**.
 
 ### Modes
 Three mode buttons sit above the start card:

@@ -6,10 +6,11 @@
 .trainer .category-picker-label,.trainer .category-picker-trigger-copy small{display:none}
 .trainer .category-picker-trigger{width:100%;margin:0;min-height:46px}
 .trainer .category-picker-trigger svg{color:inherit}
-/* No filters above the modes in Sort new words and Refresh known: no empty row on wide screens */
-@media(min-width:761px){
-  .practice-layout:not(:has(>.practice-filters))>aside,.practice-layout:not(:has(>.practice-filters))>.trainer{grid-row:1}
-}
+/* v33 (2026-12-27): the Practice list (Learning, Needs practice, Known) sits under it, same size, so the modes above never move */
+.trainer .practice-focus-control{width:min(320px,100%);margin:0 0 6px}
+.trainer .practice-focus-control>span{display:none}
+.trainer .practice-focus-control .focus-status-select{height:46px!important;border-color:#ccd7e4!important;border-radius:12px!important;font-size:14px!important}
+.trainer .practice-focus-control .focus-status-select>svg{color:inherit;opacity:1}
 /* Settings page */
 .settings-page{max-width:640px;margin:0 auto 24px;display:grid;gap:12px}
 .settings-page>.settings-back{justify-self:start;min-height:40px;padding:0 6px;color:#607087}

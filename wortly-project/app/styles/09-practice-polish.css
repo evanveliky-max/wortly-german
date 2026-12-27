@@ -1,20 +1,9 @@
 /* Decluttered practice setup, word dialog, header buttons, tabs, mode cards, Refresh known. Moved unchanged from globals.css; the files load in their number order, and later rules win. */
-/* Decluttered practice setup: one filter row, grouped drills, settings menu */
-.practice-layout>.practice-filters{grid-column:1/-1;grid-row:1;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch}
-.practice-layout>.practice-filters.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.practice-filters .category-picker-shell{margin:0;padding:0;border:0;display:block;max-width:none;width:100%}
-.practice-filters .category-picker-label{display:none}
-.practice-filters .category-picker-trigger{width:100%;margin-left:0;min-height:48px}
-.practice-filters .practice-focus-control{margin:0;padding:0;border:0;background:transparent;display:block;grid-column:auto;grid-row:auto}
-.practice-filters .practice-focus-control>span{display:none}
-.practice-filters .practice-focus-control .focus-status-select{width:100%!important;height:100%!important;min-height:48px}
+/* Decluttered practice setup: grouped drills, settings menu */
 .drill-chevron{margin-left:auto;flex:0 0 auto}
 .practice-mode-list>button .drill-chevron{opacity:.6}
-@media(min-width:761px){.practice-layout>aside,.practice-layout>.trainer{grid-row:2}.practice-layout.refresh-layout>.trainer{grid-row:2}}
-@media(max-width:760px){.practice-layout>.practice-filters{grid-column:1;grid-row:auto}}
-@media(max-width:359px){.practice-layout>.practice-filters.two{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:761px){.practice-layout>aside,.practice-layout>.trainer{grid-row:1}.practice-layout.refresh-layout>.trainer{grid-row:1}}
 @media(max-width:760px){
-.practice-filters .category-picker-trigger,.practice-filters .practice-focus-control .focus-status-select{min-height:46px;padding-left:10px;padding-right:10px}
 .practice-layout aside{display:block;overflow:visible;padding:8px}
 .practice-layout aside>.eyebrow{display:none}
 .practice-mode-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
