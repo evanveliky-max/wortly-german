@@ -56,7 +56,7 @@ describe("currentQuestion", () => {
         if (asked.size !== required(word).length) repeated.push(`${word.id}: not all asked`);
       }
     expect(repeated.length, repeated.slice(0, 3).join(", ")).toBe(0);
-  });
+  }, 20_000); // about 3 s on the GitHub runner, once over the default 5 s
 
   test("Conjugation rows, and Check is ready only when every row is filled", () => {
     const q = currentQuestion({ ...base, mode: "conjugation", queue: [verb] });
