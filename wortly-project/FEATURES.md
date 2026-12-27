@@ -36,7 +36,8 @@ Three mode buttons sit above the start card:
 - **Rounds of 15** (Smart mix, every drill and Refresh known too): the start card shows "Round 1 of 4" and the bar and counter show the current round. After each round a break screen shows "Round 1 done" with that round's results (Answered, Correct, With mistakes, Accuracy), how many rounds are left, and **Next round** or **Done**; the keyboard closes on the break and opens again with Next round. The complete screen shows the results of the whole session, as before. Round results are kept when you close the session or reload. A list of 15 words or fewer is one round.
 
 #### More drills
-A menu with **Refresh known** pinned on top (see section 2) and, under "Choose a drill", focused exercises:
+A menu ("Choose a drill") with focused exercises:
+- **Refresh known** – the first item, tinted light green (see section 2)
 - **Meaning** – German ↔ English meaning
 - **Recall** – recall the word
 - **Noun forms** – pick the article (**der / die / das**) and type the plural form
@@ -60,7 +61,7 @@ Typed answers never need special characters: "cafe" counts for Café, "email" fo
 ---
 
 ## 2. Refresh known
-Opens from the top of the **More drills** menu; the third mode button then shows "Refresh known". Reviews words you've already learned (e.g. "237 words") so they don't fade from memory. Supports the category filter and a **Start session** button.
+The first item of the **More drills** menu; the third mode button then shows "Refresh known". Reviews words you've already learned (e.g. "237 words") so they don't fade from memory. Supports the category filter and a **Start session** button.
 
 ---
 
