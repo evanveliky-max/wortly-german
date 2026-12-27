@@ -236,8 +236,8 @@ test.describe("desktop", () => {
   test("jumps onto a tab", async ({ page }) => {
     await page.goto("/");
     await settled(page);
-    await page.getByRole("button", { name: "Refresh known" }).click();
-    await expectSitsOn(page, "[data-tour=refresh]");
+    await page.getByRole("tab", { name: "Practice" }).click();
+    await expectSitsOn(page, ".main-tab");
   });
 });
 

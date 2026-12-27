@@ -2,7 +2,7 @@
 /* Decluttered practice setup: grouped drills, settings menu */
 .drill-chevron{margin-left:auto;flex:0 0 auto}
 .practice-mode-list>button .drill-chevron{opacity:.6}
-@media(min-width:761px){.practice-layout>aside,.practice-layout>.trainer{grid-row:1}.practice-layout.refresh-layout>.trainer{grid-row:1}}
+@media(min-width:761px){.practice-layout>aside,.practice-layout>.trainer{grid-row:1}}
 @media(max-width:760px){
 .practice-layout aside{display:block;overflow:visible;padding:8px}
 .practice-layout aside>.eyebrow{display:none}
@@ -85,7 +85,7 @@ button,button span,button b,button strong,button small,[role="tab"],[role="tab"]
 .practice-mode-list>button span{min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;text-align:left;}
 
 /* Main navigation: equal-width tabs with consistently aligned icons and labels. */
-.main-tabs{width:100%;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;min-height:48px;overflow:hidden;}
+.main-tabs{width:100%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;min-height:48px;overflow:hidden;}
 .main-tabs .main-tab{
   width:100%;
   min-width:0;
@@ -110,7 +110,7 @@ button,button span,button b,button strong,button small,[role="tab"],[role="tab"]
 .practice-mode-list>button b,.practice-mode-list>button small{display:block;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;line-height:1.3;}
 .practice-mode-list>button .drill-chevron{flex:0 0 14px;margin-left:auto;}
 @media(max-width:760px){
-  .main-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;}
+  .main-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;}
   .main-tabs .main-tab{gap:4px;padding:7px 4px;font-size:clamp(9px,2.7vw,11px);}
   .main-tabs .main-tab svg{width:14px;height:14px;flex-basis:14px;}
   .practice-mode-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;}

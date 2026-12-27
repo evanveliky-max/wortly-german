@@ -4,12 +4,11 @@ Wortly is a flash card style app that helps you memorize Goethe A1 German vocabu
 
 ## App layout
 
-The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **settings** (gear) menu and a **+** button to add your own words. Below it, three main tabs:
+The header shows the Wortly logo and tagline ("Goethe A1 memory trainer"), a **settings** (gear) menu and a **+** button to add your own words. Below it, two main tabs:
 
 | Tab | Purpose |
 | --- | --- |
-| **Practice** | Learn and drill words |
-| **Refresh known** | Review words you've already marked as known |
+| **Practice** | Learn, drill and refresh words |
 | **Word bank** | Browse, search, filter, edit and see stats |
 
 ---
@@ -38,6 +37,7 @@ Three mode buttons sit above the start card:
 
 #### More drills
 A menu ("Choose a drill") with focused exercises:
+- **Refresh known** – the first item, tinted light green (see section 2)
 - **Meaning** – German ↔ English meaning
 - **Recall** – recall the word
 - **Noun forms** – pick the article (**der / die / das**) and type the plural form
@@ -61,7 +61,7 @@ Typed answers never need special characters: "cafe" counts for Café, "email" fo
 ---
 
 ## 2. Refresh known
-Reviews words you've already learned (e.g. "237 words") so they don't fade from memory. Supports the category filter and a **Start session** button.
+The first item of the **More drills** menu; the third mode button then shows "Refresh known". Reviews words you've already learned (e.g. "237 words") so they don't fade from memory. Supports the category filter and a **Start session** button.
 
 ---
 

@@ -1,6 +1,7 @@
 // Ukrainian interface strings. Moved unchanged from app/page.tsx (only `export` added).
 export const UI_UK: Record<string, string> = {
   "Refresh known": "Повторити вивчене",
+  "Review known words": "Повторення вивчених слів",
   "Word bank": "Словник",
   "Data backup": "Резервне копіювання даних",
   "Animations": "Анімації",
@@ -1221,8 +1222,8 @@ export const UI_UK: Record<string, string> = {
   "Show tutorial": "Показати навчальний огляд",
   "Wortly tutorial": "Навчальний огляд Wortly",
   "Wursti, the Wortly mascot": "Вурсті, талісман Wortly",
-  "Three places": "Три розділи",
-  "Practice to learn, Refresh known to keep old words fresh, Word bank to see everything.": "Практика, щоб вчити, Повторити вивчене, щоб не забувати старі слова, Словник, щоб бачити все.",
+  "Two places": "Два розділи",
+  "Practice to learn words and keep them fresh, Word bank to see everything.": "Практика, щоб вчити слова й не забувати їх, Словник, щоб бачити все.",
   "Pick a topic": "Виберіть тему",
   "Choose a word group, like food or family, or keep All words.": "Виберіть групу слів, наприклад їжа чи сім’я, або залиште Усі слова.",
   "Start here. I show you new words one by one. Swipe right to learn a word, swipe left to skip it.": "Почніть тут. Я показую нові слова по одному. Проведіть праворуч, щоб вчити слово, ліворуч, щоб пропустити.",
@@ -1230,7 +1231,7 @@ export const UI_UK: Record<string, string> = {
   "Focused drills: meaning, recall, der/die/das and plurals, conjugation, past tense, separable verbs.": "Окремі вправи: значення, пригадування, der/die/das і множина, відмінювання, минулий час, відокремлювані дієслова.",
   "In a session": "Під час заняття",
   "The bar shows your progress (I run along it!) and the flame counts perfect answers in a row. Tap X any time, your place is saved.": "Смужка показує ваш прогрес (я бігаю по ній!), а вогник рахує ідеальні відповіді поспіль. Натисніть X будь-коли, місце збережеться.",
-  "Known words fade if you never see them. Refresh them here now and then.": "Вивчені слова забуваються, якщо їх не бачити. Час від часу повторюйте їх тут.",
+  "Known words fade if you never see them. Refresh them now and then: it is first in More drills.": "Вивчені слова забуваються, якщо їх не бачити. Час від часу повторюйте їх: це перший пункт в «Інші вправи».",
   "Every word with its meaning, example and audio. Search and filter by status, type or accuracy.": "Кожне слово зі значенням, прикладом і вимовою. Шукайте й фільтруйте за статусом, типом або точністю.",
   "How many words are known or still learning, and your accuracy. View history shows past sessions.": "Скільки слів вивчено чи ще вивчається, і ваша точність. Історія показує минулі заняття.",
   "Word cards": "Картки слів",

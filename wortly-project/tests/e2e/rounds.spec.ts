@@ -117,7 +117,7 @@ test.describe("Practice and Refresh known: rounds", () => {
   test("Refresh known: round 2 shows only its own answers, also after a reload", async ({ page }) => {
     test.setTimeout(180_000);
     await markWords(page, "Known", 31);
-    await page.getByText("Refresh known", { exact: true }).first().click();
+    await chooseMode(page, "Refresh known");
     await startSession(page);
     const answerRound = async () => {
       for (let i = 0; i < 15; i++) {
@@ -135,7 +135,7 @@ test.describe("Practice and Refresh known: rounds", () => {
     await page.waitForTimeout(600);
     await page.reload();
     await page.waitForTimeout(800);
-    await page.getByText("Refresh known", { exact: true }).first().click();
+    await chooseMode(page, "Refresh known");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     await expect(counter(page)).toHaveText("1 / 15");
     for (let i = 0; i < 14; i++) {

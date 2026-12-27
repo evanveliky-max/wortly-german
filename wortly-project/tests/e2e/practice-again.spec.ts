@@ -73,7 +73,7 @@ test.describe("Practice this list again", () => {
 
   test("Refresh known keeps its round when an untouched session is dropped", async ({ page }) => {
     await markWords(page, "Known", 1);
-    await page.locator(".refresh-main-tab").click();
+    await chooseMode(page, "Refresh known");
     await startSession(page);
     const first = (await playThrough(page, 1))[0];
     await page.getByRole("button", { name: "Refresh again" }).click();
@@ -86,7 +86,8 @@ test.describe("Practice this list again", () => {
     await page.locator(".card-status-button").nth(5).click();
     await page.getByRole("menuitem", { name: "Learning" }).click();
     await page.waitForTimeout(600);
-    await page.locator(".refresh-main-tab").click();
+    await page.getByRole("tab", { name: "Practice" }).click();
+    await chooseMode(page, "Refresh known");
     await startSession(page);
     expect(await questionText(page)).toBe(second);
   });

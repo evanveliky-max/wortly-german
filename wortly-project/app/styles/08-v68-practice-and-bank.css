@@ -15,7 +15,6 @@
   background:#f8fbfd
 }
 .practice-layout>aside,.practice-layout>.trainer{grid-row:3}
-.practice-layout.refresh-layout>.trainer{grid-row:2}
 .practice-focus-control>span{color:#718096;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
 .practice-focus-control .focus-status-select{
   width:100%!important;
@@ -90,7 +89,7 @@
 .practice-mode-list>button small{margin-top:2px;font-size:8px;opacity:.68}
 @media(max-width:760px){
   main{width:100%;max-width:100%;min-width:0;overflow:visible}
-  .main-tabs{max-width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:hidden}
+  .main-tabs{max-width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden}
   .main-tabs .main-tab{width:100%;min-width:0;padding:0 6px;gap:5px;font-size:clamp(10px,3vw,12px)}
   .practice-layout{width:100%;max-width:100%;min-width:0;display:block}
   .practice-layout>.category-picker-shell,.practice-layout>.practice-focus-control,.practice-layout>aside,.practice-layout>.trainer{width:100%;max-width:100%;min-width:0}
@@ -99,7 +98,7 @@
   .practice-layout aside{display:block;margin-bottom:12px;overflow:visible}
   .practice-layout aside>.eyebrow{display:block;margin:5px 3px 0}
   .practice-layout>.practice-focus-control{width:100%;min-width:0;margin:0;padding:10px;grid-column:1;grid-row:auto;grid-template-columns:1fr;gap:7px}
-  .practice-layout>aside,.practice-layout>.trainer,.practice-layout.refresh-layout>.trainer{grid-row:auto}
+  .practice-layout>aside,.practice-layout>.trainer{grid-row:auto}
   .practice-layout>.practice-focus-control{margin-bottom:12px}
   .practice-mode-list{
     width:100%;

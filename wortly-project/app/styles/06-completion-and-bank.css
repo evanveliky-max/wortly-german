@@ -100,6 +100,9 @@
 .practice-word-menu [data-slot=dropdown-menu-label]{padding:6px 8px;color:#8b887f;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
 .practice-word-menu [data-slot=dropdown-menu-item]{min-height:38px;border-radius:8px;font-size:12px;font-weight:750}
 .practice-word-menu [data-slot=dropdown-menu-item][data-disabled]{opacity:.42}
+/* Refresh known, first in the drills menu: a faint green so it can be told from the drills (owner, 2026-12-27) */
+.practice-word-menu .refresh-item:not([data-highlighted]){background:#f5fbf1}
+.practice-word-menu .refresh-item svg{color:#65a044!important}
 .plural-with-audio,.result-answer-line,.plural-card-line{display:flex!important;align-items:center;gap:5px}
 .plural-with-audio{justify-content:center}
 .plural-with-audio>p{margin:0}

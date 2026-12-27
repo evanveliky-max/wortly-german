@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BookOpen, Brain, RefreshCw, X } from "lucide-react";
+import { BookOpen, Brain, X } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/sonner";
 import { VocabWord } from "./word-data";
@@ -221,27 +221,11 @@ export default function Home() {
         <TabsList className="main-tabs" data-tour="tabs">
           <TabsTrigger
             value="practice"
-            className={`main-tab ${tab === "practice" && mode !== "refresh" ? "tab-active" : ""}`}
-            onClick={() => {
-              if (mode === "refresh") chooseMode("smart");
-            }}
+            className={`main-tab ${tab === "practice" ? "tab-active" : ""}`}
           >
             <Brain size={16} />
             Practice
           </TabsTrigger>
-          <button
-            type="button"
-            className={`main-tab refresh-main-tab ${tab === "practice" && mode === "refresh" ? "tab-active" : ""}`}
-            data-tour="refresh"
-            aria-pressed={tab === "practice" && mode === "refresh"}
-            onClick={() => {
-              setTab("practice");
-              chooseMode("refresh");
-            }}
-          >
-            <RefreshCw size={16} />
-            Refresh known
-          </button>
           <TabsTrigger
             value="bank"
             className={`main-tab ${tab === "bank" ? "tab-active" : ""}`}
@@ -252,8 +236,8 @@ export default function Home() {
         </TabsList>
         {tab === "bank" && categoryStrip}
         <TabsContent value="practice">
-          <section className={`practice-layout ${mode === "refresh" ? "refresh-layout" : ""}`}>
-            {mode !== "refresh" && <ModePicker mode={mode} chooseMode={chooseMode} />}
+          <section className="practice-layout">
+            <ModePicker mode={mode} chooseMode={chooseMode} />
             <div className={`trainer${sessionOpen ? " session-window" : ""}${inlineActions ? " session-inline" : ""}`}>
               {sessionOpen && (!question || roundBreak) && (
                 <button

@@ -42,8 +42,8 @@ test("Ukrainian interface: no English labels on the main screens and in a sessio
   await expect(page.locator(".main-tab").first()).toBeVisible();
   await collect(page, "Practice screen");
 
-  // Word bank (tabs by position: Practice, Refresh known, Word bank)
-  await page.locator(".main-tab").nth(2).click();
+  // Word bank (tabs by position: Practice, Word bank)
+  await page.locator(".main-tab").nth(1).click();
   await collect(page, "Word bank");
   for (let i = 0; i < 2; i++) {
     await page.locator(".card-status-button").nth(i).click();
@@ -51,10 +51,10 @@ test("Ukrainian interface: no English labels on the main screens and in a sessio
   }
   await page.locator(".main-tab").nth(0).click();
 
-  // Meaning mode (first item of the mode menu), start
+  // Meaning mode (second item of the mode menu, after Refresh known), start
   await page.locator(".practice-mode-list>button").nth(2).click();
   await collect(page, "Mode menu");
-  await page.locator('[role="menuitem"]').first().click();
+  await page.locator('[role="menuitem"]').nth(1).click();
   await collect(page, "Start card");
   await page.locator(".session-start .primary-action").click();
   await expect(page.locator(".session-window")).toBeVisible();
@@ -88,14 +88,14 @@ for (const [index, name] of MODE_ITEMS.entries()) {
       localStorage.setItem("wortly-locale-user-selected", "uk");
     });
     await page.goto("/");
-    await page.locator(".main-tab").nth(2).click();
+    await page.locator(".main-tab").nth(1).click();
     for (let i = 0; i < 10; i++) {
       await page.locator(".card-status-button").nth(i).click();
       await page.locator('[role="menuitem"]').nth(1).click();
     }
     await page.locator(".main-tab").nth(0).click();
     await page.locator(".practice-mode-list>button").nth(2).click();
-    await page.locator('[role="menuitem"]').nth(index).click();
+    await page.locator('[role="menuitem"]').nth(index + 1).click(); // Refresh known comes first
     await page.locator(".session-start .primary-action").click();
     await expect(primaryCheck(page)).toBeVisible();
     expect(await primaryCheck(page).innerText()).not.toMatch(/бал/);

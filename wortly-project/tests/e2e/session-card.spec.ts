@@ -43,7 +43,7 @@ test.describe("the card counts the words of the next session", () => {
 
   test("Move to practice on the Refresh known stats screen", async ({ page }) => {
     await seed(page, "known", 4, 3);
-    await page.locator(".refresh-main-tab").click();
+    await chooseMode(page, "Refresh known");
     await startSession(page);
     await answer(page, 4);
     await page.getByRole("button", { name: "Move all to practice (3)" }).click();
@@ -92,7 +92,7 @@ test.describe("Reset session on the card", () => {
 
   test("Refresh known", async ({ page }) => {
     await seed(page, "known", 3, 0);
-    await page.locator(".refresh-main-tab").click();
+    await chooseMode(page, "Refresh known");
     await startSession(page);
     await answer(page, 1);
     await page.getByRole("button", { name: "Close session" }).first().click();

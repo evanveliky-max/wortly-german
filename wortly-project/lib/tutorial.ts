@@ -74,8 +74,8 @@ export const TOUR_STEPS: TourStep[] = [
     id: "tabs",
     target: "tabs",
     pose: "talk",
-    title: "Three places",
-    text: "Practice to learn, Refresh known to keep old words fresh, Word bank to see everything.",
+    title: "Two places",
+    text: "Practice to learn words and keep them fresh, Word bank to see everything.",
     before: { tab: "practice", mode: "learn" },
   },
   {
@@ -120,10 +120,10 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     id: "refresh",
-    target: "refresh",
+    target: "drills",
     pose: "think",
     title: "Refresh known",
-    text: "Known words fade if you never see them. Refresh them here now and then.",
+    text: "Known words fade if you never see them. Refresh them now and then: it is first in More drills.",
     before: { tab: "practice", mode: "learn" },
   },
   {

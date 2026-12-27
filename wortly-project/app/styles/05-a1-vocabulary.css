@@ -118,12 +118,9 @@ main>.topic-strip{max-width:1160px;margin:0 auto;padding:9px 0 13px;border:0}
 .practice-layout aside>button b{font-size:11px}
 .practice-layout aside>button small{margin-top:2px;font-size:8px;opacity:.68}
 .practice-layout aside>[role=combobox]{margin-top:12px;width:100%}
-.practice-layout.refresh-layout{grid-template-columns:minmax(0,1fr)}
 .practice-layout>.content-topic-strip{grid-column:1/-1;grid-row:1;margin:0;padding:0 0 10px}
 .practice-layout>aside{grid-column:1;grid-row:2}
 .practice-layout>.trainer{grid-column:2;grid-row:2}
-.practice-layout.refresh-layout>.content-topic-strip,.practice-layout.refresh-layout>.trainer{grid-column:1}
-.practice-layout.refresh-layout>.trainer{grid-row:2}
 .trainer{min-width:0}
 .mode-banner{
   min-height:62px;

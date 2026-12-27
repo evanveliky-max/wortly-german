@@ -1,18 +1,21 @@
-// Choose a mode: Sort new words, Smart mix and the drills menu, plus the irregular-verbs switch (moved verbatim from app/page.tsx).
+// Choose a mode: Sort new words, Smart mix and the menu with Refresh known and the drills, plus the irregular-verbs switch (moved verbatim from app/page.tsx).
 import { useContext } from "react";
-import { Eye, Brain, MoreHorizontal, ChevronDown } from "lucide-react";
+import { Eye, Brain, MoreHorizontal, ChevronDown, RefreshCw } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import type { Mode } from "@/app/types";
 import { LocaleContext, localizeNode } from "@/lib/localize";
 import { DRILL_LIST } from "@/lib/drills";
 
+// Not a drill (it picks one per word, like Smart mix); the first item of the drills menu, with a faint tint.
+const REFRESH = { id: "refresh", name: "Refresh known", note: "Review known words", icon: RefreshCw } as const;
+
 export type ModePickerProps = {
-  mode: Exclude<Mode, "refresh">;
+  mode: Mode;
   chooseMode: (m: Mode) => void;
 };
 
 export function ModePicker({ mode, chooseMode }: ModePickerProps) {
-  const activeDrill = DRILL_LIST.find(
+  const activeDrill = mode === "refresh" ? REFRESH : DRILL_LIST.find(
     (m) => m.id === mode || (m.id === "conjugation" && mode === "conjugation_irregular"),
   );
   const locale = useContext(LocaleContext);
@@ -62,6 +65,9 @@ export function ModePicker({ mode, chooseMode }: ModePickerProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="practice-word-menu">
             <DropdownMenuLabel>Choose a drill</DropdownMenuLabel>
+            <DropdownMenuItem className="refresh-item" onSelect={() => chooseMode("refresh")}>
+              <RefreshCw /> {REFRESH.name}
+            </DropdownMenuItem>
             {DRILL_LIST.map((m) => (
               <DropdownMenuItem key={m.id} onSelect={() => chooseMode(m.id)}>
                 <m.icon /> {m.name}

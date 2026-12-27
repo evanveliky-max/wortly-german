@@ -44,9 +44,26 @@ test("the Practice list works from the card, on an empty list too, and is not in
   await expect(list(page)).toHaveCount(0);
 });
 
-test("Refresh known has no Practice list", async ({ page }) => {
+test("Refresh known is first in the drills menu; the mode buttons stay and there is no Practice list", async ({ page }) => {
   await markWords(page, "Known", 2);
-  await page.locator("[data-tour=refresh]").click();
+  await expect(page.locator(".main-tab")).toHaveText(["Practice", "Word bank"]);
+  await page.locator("[data-tour=mode-learn]").click();
+  const before = await tops(page);
+  await page.locator("[data-tour=drills]").click();
+  await expect(page.getByRole("menuitem").first()).toHaveText("Refresh known");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await chooseMode(page, "Refresh known");
   await expect(page.locator(".session-start h2")).toHaveText("Refresh known");
+  await expect(page.locator(".session-start")).toContainText("2 words");
   await expect(list(page)).toHaveCount(0);
+  await expect(page.locator("[data-tour=drills]")).toHaveClass(/selected/);
+  await expect(page.locator("[data-tour=drills]")).toContainText("Refresh known");
+  expect(await tops(page)).toEqual(before);
+  // The Word bank and back, or a reload, returns to it.
+  await page.getByRole("tab", { name: "Word bank" }).click();
+  await page.getByRole("tab", { name: "Practice" }).click();
+  await expect(page.locator(".session-start h2")).toHaveText("Refresh known");
+  await page.reload();
+  await expect(page.locator(".session-start h2")).toHaveText("Refresh known");
 });
