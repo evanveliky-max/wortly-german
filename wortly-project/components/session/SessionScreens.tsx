@@ -54,12 +54,12 @@ export type SessionScreensProps = {
   nextTotal: number;
   refreshTotal: number;
   sessionScore: SessionScore;
-  /** The Category picker, inside the start card and the other cards outside a session. */
-  categoryPicker: ReactNode;
+  /** The Category picker and (Smart mix, drills) the Practice list, inside the start card and the other cards outside a session. */
+  pickers: ReactNode;
   offers: SessionOffers;
 };
 
-export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, nextTotal, refreshTotal, sessionScore, categoryPicker, offers }: SessionScreensProps) {
+export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, footerEl, mode, sortCounts, roundScore, actions, outcome, swipe, answerForm, mascot, animations, progress, tips, showComplete, nextTotal, refreshTotal, sessionScore, pickers, offers }: SessionScreensProps) {
   const { resetSession, holdKeyboard, openSession, setRoundAck, setSessionOpen, restartRefresh, chooseMode } = flow;
   const { question, resolved } = q;
   const { sessionTotal, inRounds, roundNumber, roundCount, sessionCompleted, sessionProgress, roundBreak, roundStart, roundTotal } = rounds;
@@ -83,7 +83,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
             separable: "Separable verbs",
           }[mode]}
         </h2>
-        {categoryPicker}
+        {pickers}
         <p>{sessionTotal} words</p>
         {inRounds && (
           <small className="round-info">{`Round ${roundNumber} of ${roundCount}`}</small>
@@ -176,7 +176,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
       <div className="session-start" data-tour="session-start" data-perch-home>
         <span className="eyebrow">Done</span>
         <h2>Session complete</h2>
-        {categoryPicker}
+        {pickers}
         <p>{nextTotal} words</p>
         <Button
           className="primary-action"
@@ -199,7 +199,7 @@ export function SessionScreens({ flow, q, rounds, sessionOpen, inlineActions, fo
             ? "All new words are sorted"
             : "Nothing to practice here"}
         </h2>
-        {!sessionOpen && categoryPicker}
+        {!sessionOpen && pickers}
         <p>
             {drillOf(resolved)?.emptyNote ?? "Try another topic, status, or mode."}
         </p>
